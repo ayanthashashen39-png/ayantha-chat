@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="si-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1030">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ayantha Chat</title>
+<style>
+:root{--bg:linear-gradient(165deg,#10245c 0%,#0a1030 45%,#04050f 100%);--panel:rgba(255,255,255,.07);--input:rgba(255,255,255,.1);--text:#fff;--line:rgba(255,255,255,.12);--nav:rgba(18,28,64,.78);--bubble:#007aff;--other:#2c2f40;--chatBg:linear-gradient(180deg,#101c46,#04050f);--font:15px;--radius:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#04050f}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0 auto;max-width:520px;min-height:100vh;min-height:100dvh;background:var(--bg);background-attachment:fixed;color:var(--text);font-size:var(--font);padding:env(safe-area-inset-top) 0 calc(100px + env(safe-area-inset-bottom));overscroll-behavior:none}
+input,button{font:inherit;font-size:16px;padding:11px 13px;margin:3px;border-radius:14px;border:0;color:var(--text)}
+input{background:var(--input);max-width:100%}
+input[type=file]{font-size:13px;padding:6px}
+input[type=checkbox]{width:18px;height:18px}
+button{background:#007aff;color:#fff;font-weight:600;cursor:pointer}
+button:active{transform:scale(.95)}
+:focus-visible{outline:2px solid #6cb4ff;outline-offset:2px}
+.box{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:14px;margin:10px;border-radius:24px}
+.pfp{width:46px;height:46px;border-radius:50%;object-fit:cover;vertical-align:middle}
+small{opacity:.7}
+.row{display:flex;align-items:center;gap:6px}
+.row input:not([type=file]){flex:1;min-width:0}
+.chatItem{background:var(--input);padding:13px;margin:7px 0;border-radius:18px;cursor:pointer;overflow-wrap:anywhere}
+
+#chatBox{display:none;position:fixed;z-index:40;top:0;left:0;right:0;max-width:520px;margin:0 auto;height:calc(100dvh - 88px - env(safe-area-inset-bottom));background:var(--bg);flex-direction:column;padding-top:env(safe-area-inset-top)}
+#chatBox.open{display:flex}
+#chatHead{padding:8px;border-bottom:1px solid var(--line)}
+#chatHead h3{margin:0;flex:1;font-size:16px}
+#chatHead .pfp{width:36px;height:36px}
+#status{font-size:12px;opacity:.75;min-height:15px;padding-left:8px}
+#msgSearch{width:100%;margin:4px 0 0;padding:7px 12px;border-radius:10px}
+#chat{flex:1;overflow:auto;padding:16px 6px;background:var(--chatBg)}
+#composer{padding:4px 6px;border-top:1px solid var(--line)}
+.mini{background:var(--input);padding:5px 12px}
+.icon{background:var(--input);color:var(--text);padding:10px;border-radius:50%;margin:0;line-height:1.2;cursor:pointer;user-select:none;-webkit-user-select:none}
+#voiceBtn{touch-action:none;-webkit-touch-callout:none}
+.msg{position:relative;background:var(--other);padding:8px 14px;margin:8px 10px;border-radius:var(--radius);border-bottom-left-radius:5px;max-width:76%;width:fit-content;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.pop{animation:pop .28s cubic-bezier(.2,1.5,.5,1)}
+.me{background:var(--bubble);color:#fff;border-bottom-left-radius:var(--radius);border-bottom-right-radius:5px;margin-left:auto}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.msg img{max-width:100%;border-radius:14px;display:block;pointer-events:none}
+.msg audio{width:210px;max-width:100%}
+.msg small{display:block;font-size:10px;text-align:right}
+.seen{color:#bfe3ff;font-weight:700}
+.reaction{position:absolute;top:-14px;right:-8px;background:#2c2c2e;border:2px solid var(--line);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.me .reaction{right:auto;left:-8px}
+.quote{background:rgba(255,255,255,.18);border-left:3px solid currentColor;padding:4px 8px;border-radius:8px;font-size:12px;margin-bottom:5px}
+
+.screen{display:none}.screen.active{display:block}
+#bottomNav{position:fixed;left:12px;right:12px;max-width:496px;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--nav);border:1px solid var(--line);backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);border-radius:32px;display:none;justify-content:space-around;padding:6px;z-index:50}
+.navBtn{background:transparent;color:var(--text);border-radius:22px;padding:7px 12px;font-size:12px}
+.navBtn.active{background:#007aff;color:#fff}
+#bubbleMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:190px;background:rgba(44,44,46,.95);backdrop-filter:blur(25px);padding:10px 12px;border-radius:30px;display:none;z-index:99;font-size:24px;white-space:nowrap}
+#bubbleMenu span{cursor:pointer;margin:0 4px}
+#replyBar{display:none;background:var(--input);padding:5px 12px;border-radius:12px;margin:3px;font-size:13px}
+
+.venomWrap{position:relative;width:280px;height:120px;margin:14px auto;display:flex;align-items:center;justify-content:center}
+.goo{position:absolute;inset:0;filter:url(#goo)}
+.core{position:absolute;left:25px;top:28px;width:230px;height:64px;border-radius:999px;background:#000}
+.blob{position:absolute;background:#000;border-radius:50%}
+.b1{width:52px;height:52px;left:28px;top:34px;animation:venom1 2.2s infinite ease-in-out}
+.b2{width:38px;height:38px;right:24px;top:22px;animation:venom2 1.9s infinite ease-in-out}
+.b3{width:28px;height:28px;right:58px;bottom:14px;animation:venom1 2.6s infinite ease-in-out reverse}
+.b4{width:22px;height:22px;left:62px;bottom:18px;animation:venom2 2.4s infinite ease-in-out}
+@keyframes venom1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-26px,-10px) scale(1.25)}}
+@keyframes venom2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(28px,-14px) scale(1.3)}}
+.venomBtn{position:relative;width:226px;height:60px;border-radius:999px;background:#000;color:#fff;font-size:18px;font-weight:800;letter-spacing:3px;box-shadow:inset 0 8px 14px rgba(255,255,255,.16)}
+.googleBtn{background:#fff;color:#000;width:260px;border-radius:999px;font-weight:700}
+#authBox{text-align:center;margin-top:30px}
+#authBox input{width:100%;margin:4px 0}
+.setRow{background:var(--input);padding:14px;margin:8px 0;border-radius:18px;line-height:2}
+@media (prefers-reduced-motion:reduce){.blob,.msg.pop{animation:none}}
+
+/* iPhone UI */
+:root{--bg:#000;--panel:#000;--input:#1c1c1e;--other:#262629;--bubble:#0a84ff;--chatBg:#000;--nav:rgba(22,22,23,.9);--line:rgba(128,128,128,.28);--font:17px;--radius:20px}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
+.icon{background:none;color:#0a84ff;width:38px;height:38px;padding:0;display:inline-grid;place-items:center;flex:none}
+.box{backdrop-filter:none;-webkit-backdrop-filter:none;border:0}
+.chatItem{background:none;border-radius:0;border-bottom:1px solid var(--line);margin:0;min-height:68px}
+.av{float:left;width:44px;height:44px;margin-right:12px;border-radius:50%;background:#8e8e93;color:#fff;display:grid;place-items:center;font-weight:600}
+#bottomNav{left:0;right:0;bottom:0;border-radius:0;padding:4px 0 env(safe-area-inset-bottom)}
+.navBtn,.navBtn.active{background:none;font-size:11px;color:#8e8e93}.navBtn.active{color:#0a84ff}
+#chatBox{height:100dvh;z-index:60;padding-bottom:env(safe-area-inset-bottom)}
+#chatHead{background:var(--nav)}#chatHead .row{align-items:center}
+#chatWith{display:flex;flex-direction:column;align-items:center;font-size:12px!important;font-weight:500;padding-left:38px}
+#chatHead #chatWith .pfp{width:46px;height:46px}#status{text-align:center;padding:0;font-size:11px}
+#msgSearch{display:none}#msgSearch.show{display:block}
+#more{position:relative}#more summary{list-style:none}#more div{position:absolute;right:0;z-index:5;background:var(--input);border-radius:14px;width:160px;overflow:hidden}
+#more div button{width:100%;margin:0;background:none;color:var(--text);text-align:left;border-radius:0;border-bottom:1px solid var(--line)}
+#chat{padding:8px 4px}.day{text-align:center;font-size:11px;color:#8e8e93;margin:14px 0 6px}
+.msg{margin:3px 12px;padding:8px 13px;line-height:1.3;border-radius:20px;max-width:75%}.me{border-radius:20px}
+.msg::after{content:"";position:absolute;bottom:0;left:-6px;width:14px;height:14px;background:var(--other);clip-path:path("M14 0C13 9 8 13 0 14C6 16 11 14 14 11Z")}
+.msg.me::after{left:auto;right:-6px;background:var(--bubble);transform:scaleX(-1)}
+.msg small{margin-top:2px}.reaction{color:#fff;background:#3a3a3c}.reaction .i{width:16px;height:16px}
+#composer{border:0}#composer .row{gap:4px}
+#text{border:1px solid var(--line);background:none;border-radius:22px;padding:8px 14px}
+#sendBtn{background:#0a84ff;color:#fff;width:34px;height:34px}
+#text:placeholder-shown~#sendBtn,#text:not(:placeholder-shown)~#voiceBtn{display:none}
+#voiceBtn.rec{background:#ff3b30;color:#fff;border-radius:50%}
+#quick{display:flex;gap:6px;overflow-x:auto}#quick button{background:var(--input);color:var(--text);font-size:13px;font-weight:400;padding:5px 12px;margin:2px;white-space:nowrap}
+#down{display:none;position:absolute;right:12px;bottom:110px;width:38px;height:38px;padding:0;border-radius:50%;background:var(--input);color:#0a84ff}#down.show{display:block}
+#bubbleMenu{color:#fff;font-size:15px;text-align:center;border-radius:20px}#bubbleMenu div{display:flex;justify-content:center;gap:10px;padding:5px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs><filter id="goo">
+<feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>
+<feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -10"/>
+</filter></defs></svg>
+
+<div id="authBox" class="box">
+<h1>Ayantha Chat</h1><p><small>Ayeth sadarayen piligannawa</small></p>
+<input id="username" placeholder="Username (register walata)" maxlength="20" autocapitalize="none">
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<div class="venomWrap">
+<div class="goo"><div class="core"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+<button class="venomBtn" onclick="login()">LOGIN</button>
+</div>
+<button onclick="register()">Register</button><br><br>
+<button class="googleBtn" onclick="googleLogin()">G &nbsp; Continue with Google</button>
+<p><small>Developed by Ayantha</small></p>
+</div>
+
+<div id="appBox" style="display:none">
+<div class="box row">
+<img id="myPfp" class="pfp" alt="">
+<div style="flex:1"><b id="myName"></b><br><small style="color:#34c759">● Online</small></div>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div id="screen-chats" class="screen active">
+<div class="box">
+<div class="row"><input id="search" placeholder="Username search" autocapitalize="none"><button onclick="searchUser()">Search</button></div>
+<div id="result"></div>
+<h3>Chats</h3>
+<small>Chat ekak select karapan</small>
+<div id="chatList"></div>
+</div>
+<div id="chatBox">
+<div id="chatHead">
+<div class="row"><button class="icon" onclick="closeChat()" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="chatWith">Chat ekak select karapan</h3><button class="icon" aria-label="Search" onclick="$s()"><svg class="i" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 .1 0M16 16l5 5"/></svg></button><details id="more"><summary class="icon" aria-label="More"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1"/></svg></summary><div onclick="this.parentNode.open=false"><button onclick="blockUser()">Block</button><button onclick="unblockUser()">Unblock</button><button onclick="reportUser()">Report</button><button onclick="clearChat()">Clear chat</button></div></details></div>
+<div id="status"></div>
+<input id="msgSearch" placeholder="Messages search" oninput="searchMsgs()">
+</div>
+<div id="chat"></div>
+<button id="down" aria-label="Scroll down" onclick="goDown()"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+<div id="composer">
+<div id="replyBar"></div>
+<div id="quick"><button onclick="addEmoji('Hari')">Hari</button><button onclick="addEmoji('Ela')">Ela</button><button onclick="addEmoji('Enawa')">Enawa</button><button onclick="addEmoji('Passe kiyannam')">Passe kiyannam</button></div>
+<div class="row">
+<label class="icon" aria-label="Photo"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 1 0 .1 0"/></svg><input type="file" accept="image/*" hidden onchange="sendPhoto(event)"></label>
+<input id="text" placeholder="iMessage" maxlength="2000" oninput="typingNow()" onkeydown="if(event.key==='Enter')sendMsg()">
+<button id="voiceBtn" class="icon" aria-label="Voice"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button id="sendBtn" class="icon" onclick="sendMsg()" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+</div>
+</div>
+</div>
+</div>
+
+<div id="screen-status" class="screen"><div class="box">
+<h3>Status</h3>
+<div class="row"><input id="statusText" placeholder="Status ekak danna" maxlength="300"><button onclick="addStatus()">Post</button></div>
+<div id="statusList"></div>
+</div></div>
+
+<div id="screen-groups" class="screen"><div class="box">
+<h3>Groups</h3>
+<input id="groupName" placeholder="Group name" maxlength="50"><br>
+<input id="groupUsers" placeholder="usernames, comma dala"><br>
+<button onclick="createGroup()">Create Group</button>
+<p><small>Group eka haduwama Chats walata enawa</small></p>
+</div></div>
+
+<div id="screen-settings" class="screen"><div class="box">
+<h2>Settings</h2>
+<div class="setRow"><b>Profile</b><br>
+<label>Profile Photo <input type="file" accept="image/*" onchange="setPfp(event)"></label></div>
+
+<div class="setRow"><b>Appearance</b><br>
+<button onclick="setTheme('dark')">Dark</button>
+<button onclick="setTheme('light')">Light</button>
+<button onclick="setTheme('amoled')">AMOLED</button>
+<button onclick="setTheme('whatsapp')">WhatsApp</button>
+<button onclick="setTheme('telegram')">Telegram</button>
+<button onclick="setTheme('iphone')">iPhone</button><br>
+Bubble:
+<button class="mini" onclick="setVar('--bubble','#007aff')" style="background:#007aff;width:30px;height:30px" aria-label="#007aff"></button>
+<button class="mini" onclick="setVar('--bubble','#00a884')" style="background:#00a884;width:30px;height:30px" aria-label="#00a884"></button>
+<button class="mini" onclick="setVar('--bubble','#af52de')" style="background:#af52de;width:30px;height:30px" aria-label="#af52de"></button>
+<button class="mini" onclick="setVar('--bubble','#ff375f')" style="background:#ff375f;width:30px;height:30px" aria-label="#ff375f"></button>
+<button class="mini" onclick="setVar('--bubble','#ff9500')" style="background:#ff9500;width:30px;height:30px" aria-label="#ff9500"></button>
+<input type="color" value="#007aff" onchange="setVar('--bubble',this.value)"><br>
+Background:
+<button class="mini" onclick="setBg('black')" style="background:#000;width:30px;height:30px;border:1px solid #888" aria-label="black"></button>
+<button class="mini" onclick="setBg('gradient')" style="background:#2b1055;width:30px;height:30px;border:1px solid #888" aria-label="gradient"></button>
+<button class="mini" onclick="setBg('green')" style="background:#0b3d2e;width:30px;height:30px;border:1px solid #888" aria-label="green"></button>
+<button class="mini" onclick="setBg('purple')" style="background:#3b0764;width:30px;height:30px;border:1px solid #888" aria-label="purple"></button>
+<label>Photo <input type="file" accept="image/*" onchange="setBgPhoto(event)"></label><br>
+Font:
+<button class="mini" onclick="setVar('--font','13px')">Small</button>
+<button class="mini" onclick="setVar('--font','15px')">Normal</button>
+<button class="mini" onclick="setVar('--font','18px')">Large</button><br>
+Bubble Round <input type="range" min="4" max="30" value="20" oninput="setVar('--radius',this.value+'px')"><br>
+<button onclick="resetDesign()">↩Reset Design</button></div>
+
+<div class="setRow"><b>Privacy</b><br>
+<label><input type="checkbox" id="hideOnline" onchange="savePrivacy()"> Hide Online</label><br>
+<label><input type="checkbox" id="hideLastSeen" onchange="savePrivacy()"> Hide Last Seen</label><br>
+<label><input type="checkbox" id="hidePhoto" onchange="savePrivacy()"> Hide Profile Photo</label><br>
+<label><input type="checkbox" id="privateAcc" onchange="savePrivacy()"> Private Account</label><br>
+<label><input type="checkbox" id="disappear" onchange="savePrivacy()"> Disappearing Messages 24h</label></div>
+
+<div class="setRow"><b>About</b><br>
+<small>Ayantha Chat v1.1<br>Developed by Ayantha</small><br>
+<button onclick="deleteAccount()" style="background:#ff3b30">Delete Account</button></div>
+</div></div>
+</div>
+
+<nav id="bottomNav">
+<button class="navBtn active" onclick="showScreen('chats',this)"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><br>Chats</button>
+<button class="navBtn" onclick="showScreen('status',this)"><svg class="i" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 .1 0M12 9a3 3 0 1 0 .1 0"/></svg><br>Status</button>
+<button class="navBtn" onclick="showScreen('groups',this)"><svg class="i" viewBox="0 0 24 24"><path d="M9 5a3 3 0 1 0 .1 0M3 19c0-7 12-7 12 0M16 6a3 3 0 0 1 0 6M17 14c3 0 4 2 4 5"/></svg><br>Groups</button>
+<button class="navBtn" onclick="showScreen('settings',this)"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg><br>Settings</button>
+</nav>
+
+<div id="bubbleMenu"><div><span data-r="heart" aria-label="heart"><svg class="i" viewBox="0 0 24 24"><path d="M12 20C-4 10 6 0 12 7c6-7 16 3 0 13"/></svg></span><span data-r="like" aria-label="like"><svg class="i" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-8c3 0 2 4 2 6h6l-2 11H7"/></svg></span><span data-r="haha" aria-label="haha"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .1 0M7 13q5 7 10 0zM8 9h1M15 9h1"/></svg></span><span data-r="wow" aria-label="wow"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .1 0M12 13a2 2 0 1 0 .1 0M8 9h1M15 9h1"/></svg></span><span data-r="fire" aria-label="fire"><svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 5 7 6 6 12a6 6 0 0 1-12 0c0-4 3-4 3-7 2 1 3 3 3 4 1-2 1-6 0-9"/></svg></span></div><div><span onclick="startReply()">Reply</span><span onclick="copyMsg()">Copy</span><span onclick="editMsg()">Edit</span><span onclick="delSelected()">Delete</span></div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeAppCheck,ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,GoogleAuthProvider,signInWithPopup}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,updateDoc,deleteDoc,collection,query,where,getDocs,addDoc,onSnapshot,orderBy,serverTimestamp,writeBatch}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// UBE FIREBASE CONFIG EKA DANNA
+const firebaseConfig={apiKey:"AIzaSyD8B5nk8fSOLpQujN_0GhKkEZ_3_GJy2w8",authDomain:"ayantha-chat.firebaseapp.com",projectId:"ayantha-chat",appId:"1:623923656964:web:776eb5b5cbaf2df3b6b851"};
+const RECAPTCHA_KEY="UBE_RECAPTCHA_KEY";
+
+const app=initializeApp(firebaseConfig);
+if(!RECAPTCHA_KEY.startsWith("UBE_"))initializeAppCheck(app,{provider:new ReCaptchaV3Provider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true});
+const auth=getAuth(app),db=getFirestore(app);
+
+const DEF="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#3a4470"/><circle cx="20" cy="15" r="8" fill="#cfd6ff"/><ellipse cx="20" cy="36" rx="14" ry="11" fill="#cfd6ff"/></svg>');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=(u,re)=>typeof u==="string"&&re.test(u)?esc(u):"";
+const pic=d=>d?.privacy?.hidePhoto?esc(DEF):(safe(d?.photo,/^(data:image\/|https:\/\/)/)||esc(DEF));
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},
+ set:(k,v)=>{try{localStorage.setItem(k,v)}catch{alert("Phone storage eke ida madi")}},
+ del:k=>{try{localStorage.removeItem(k)}catch{}}};
+
+let me=null,myData=null,chatId=null,otherId=null,otherUser=null,chatData=null,msgSnap=null;
+let selectedMsg=null,replyTo=null,msgTexts={},unsubs=[],busy=false,started=false;
+let shown=new Set(),typingTimer=null,amTyping=false;
+
+/* ---------- Design ---------- */
+let design={};try{design=JSON.parse(store.get("design"))||{}}catch{}
+const applyDesign=()=>Object.entries(design).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));
+applyDesign();
+window.setVar=(k,v)=>{design[k]=v;applyDesign();store.set("design",JSON.stringify(design));};
+const theme=(bg,panel,input,other,bubble,chat,radius,text="#fff",line="rgba(255,255,255,.12)",nav="rgba(20,24,40,.85)")=>
+ ({"--bg":bg,"--panel":panel,"--input":input,"--other":other,"--bubble":bubble,"--chatBg":chat,"--radius":radius,"--text":text,"--line":line,"--nav":nav});
+const THEMES={
+ dark:theme("#000","#000","#1c1c1e","#262629","#0a84ff","#000","20px"),
+ light:theme("linear-gradient(180deg,#dfe8ff,#f5f6fb)","rgba(255,255,255,.75)","#e3e6ef","#e9e9eb","#007aff","#f2f2f7","20px","#000","rgba(0,0,0,.08)","rgba(255,255,255,.85)"),
+ amoled:theme("#000","#000","#111","#1a1a1a","#0066cc","#000","18px"),
+ whatsapp:theme("#0b141a","#111b21","#202c33","#202c33","#005c4b","#0b141a","12px"),
+ telegram:theme("#0e1621","#17212b","#242f3d","#182533","#2b5278","#0e1621","16px"),
+ iphone:theme("#000","#111","#1c1c1e","#3a3a3c","#007aff","#000","20px")};
+window.setTheme=t=>{Object.assign(design,THEMES[t]);applyDesign();store.set("design",JSON.stringify(design));};
+window.setBg=b=>setVar("--chatBg",{black:"#000",gradient:"linear-gradient(180deg,#2b1055,#000)",green:"linear-gradient(180deg,#0b3d2e,#000)",purple:"linear-gradient(180deg,#3b0764,#000)"}[b]);
+window.resetDesign=()=>{store.del("design");location.reload();};
+
+const toBase64=file=>new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,600/Math.max(img.width,img.height));
+  c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.7));};
+ img.onerror=()=>{alert("Photo eka kiyawanna baha");rej();};img.src=url;});
+window.setBgPhoto=async e=>{const f=e.target.files[0];if(f)setVar("--chatBg",`url(${await toBase64(f)}) center/cover`);};
+
+window.showScreen=(name,btn)=>{
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id==="screen-"+name));
+ document.querySelectorAll(".navBtn").forEach(b=>b.classList.toggle("active",b===btn));
+ $("bubbleMenu").style.display="none";window.scrollTo(0,0);if(name==="chats")renderMsgs();};
+
+/* ---------- Auth ---------- */
+const validName=u=>/^[a-z0-9._]{3,20}$/.test(u.toLowerCase());
+const findUser=async n=>(await getDocs(query(collection(db,"users"),where("usernameLower","==",n.toLowerCase())))).docs[0];
+
+async function claim(user,username,loginType){
+ if(await findUser(username))throw new Error("Username eka aran!");
+ const low=username.toLowerCase(),b=writeBatch(db);
+ const photo=(user.photoURL||"").startsWith("https://")?user.photoURL:"";
+ b.set(doc(db,"usernames",low),{uid:user.uid});
+ b.set(doc(db,"users",user.uid),{username,usernameLower:low,photo,online:true,lastSeen:Date.now(),privacy:{},loginType});
+ await b.commit();}
+
+window.register=async()=>{
+ const u=$("username").value.trim();
+ if(!validName(u))return alert("Username eka akuru 3-20 (a-z, 0-9, . _) wenna one");
+ busy=true;let user;
+ try{
+  user=(await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)).user;
+  await claim(user,u,"email");busy=false;start(user);
+ }catch(e){if(user)await user.delete().catch(()=>{});busy=false;alert(e.message);}};
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert("Login fail: "+e.message)}};
+window.googleLogin=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){alert(e.message)}};
+
+async function ensureProfile(user){
+ if((await getDoc(doc(db,"users",user.uid))).exists())return true;
+ while(true){
+  let n=prompt("Username ekak danna");
+  if(n===null){await signOut(auth);return false;}
+  n=n.trim().toLowerCase();
+  if(!validName(n)){alert("Akuru 3-20 (a-z, 0-9, . _)");continue;}
+  try{await claim(user,n,user.providerData[0]?.providerId==="google.com"?"google":"email");return true;}
+  catch(e){alert(e.message);}
+ }}
+
+onAuthStateChanged(auth,async user=>{
+ if(busy)return;
+ if(!user){me=null;$("authBox").style.display="block";$("appBox").style.display="none";$("bottomNav").style.display="none";return;}
+ try{if(await ensureProfile(user))start(user);}catch(e){alert(e.message);}});
+
+function start(user){
+ if(started)return;started=true;me=user;
+ $("authBox").style.display="none";$("appBox").style.display="block";$("bottomNav").style.display="flex";
+ let first=true;
+ onSnapshot(doc(db,"users",me.uid),s=>{myData=s.data();if(!myData)return;
+  $("myName").textContent="@"+myData.username;
+  $("myPfp").src=/^(data:image\/|https:\/\/)/.test(myData.photo)?myData.photo:DEF;
+  const p=myData.privacy||{};
+  ["hideOnline","hideLastSeen","hidePhoto","privateAcc","disappear"].forEach(k=>$(k).checked=!!p[k]);
+  if(first){first=false;beat();}});
+ loadChatList();loadStatus();
+ setInterval(()=>{beat();renderMsgs();},30000);}
+
+function beat(){
+ if(!me||!myData)return;const p=myData.privacy||{};
+ updateDoc(doc(db,"users",me.uid),{online:!p.hideOnline&&!document.hidden,lastSeen:p.hideLastSeen?0:Date.now()}).catch(()=>{});}
+document.addEventListener("visibilitychange",()=>{beat();if(!document.hidden)renderMsgs();});
+
+window.logout=async()=>{
+ await updateDoc(doc(db,"users",me.uid),{online:false,lastSeen:myData?.privacy?.hideLastSeen?0:Date.now()}).catch(()=>{});
+ await signOut(auth);location.reload();};
+
+window.setPfp=async e=>{const f=e.target.files[0];if(!f)return;
+ try{await updateDoc(doc(db,"users",me.uid),{photo:await toBase64(f)});alert("Photo update una ");}catch{alert("Photo update una naha");}};
+window.addEmoji=e=>{$("text").value+=e;typingNow();};
+
+/* ---------- Search + chat list ---------- */
+window.searchUser=async()=>{
+ const n=$("search").value.trim();if(!n)return;
+ const o=await findUser(n);if(!o)return $("result").innerHTML="User na ";
+ const d=o.data();
+ if(d.privacy?.privateAcc&&o.id!==me.uid)return $("result").innerHTML="Private account";
+ $("result").innerHTML=`<div class="chatItem" data-chat="${esc(o.id)}"><img class="pfp" src="${pic(d)}" alt=""> @${esc(d.username)}
+  <small>${d.privacy?.hideOnline?"":isOnline(d)?"Online":"Offline"}</small></div>`;};
+const isOnline=u=>u.online&&Date.now()-u.lastSeen<90000||u.online&&!u.lastSeen;
+
+$("screen-chats").addEventListener("click",e=>{
+ const el=e.target.closest("[data-chat],[data-group]");if(!el)return;
+ (el.dataset.chat?openChat(el.dataset.chat):openGroup(el.dataset.group)).catch(err=>alert(err.message));});
+
+function loadChatList(){
+ onSnapshot(query(collection(db,"chats"),where("participants","array-contains",me.uid)),snap=>{
+  $("chatList").innerHTML=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(c=>{
+   const last=(+store.get("cleared_"+c.id)||0)>=(c.updatedAt||0)?"":c.lastMessage||"";
+   if(c.isGroup)return `<div class="chatItem" data-group="${esc(c.id)}"><span class="av">${esc((c.groupName||"G")[0].toUpperCase())}</span><b>${esc(c.groupName)}</b><br><small>${esc(last)}</small></div>`;
+   const oid=c.participants.find(x=>x!==me.uid)||me.uid;
+   return `<div class="chatItem" data-chat="${esc(oid)}"><span class="av">${esc((c.names?.[oid]||"u")[0].toUpperCase())}</span><b>${esc(c.names?.[oid]||"user")}</b><br><small>${esc(last)}</small></div>`;}).join("");});}
+
+/* ---------- Open chat ---------- */
+window.closeChat=()=>{
+ stopTyping();unsubs.forEach(u=>u());unsubs=[];
+ chatId=otherId=otherUser=chatData=msgSnap=null;msgTexts={};shown=new Set();
+ cancelReply();$("chatBox").classList.remove("open");$("bubbleMenu").style.display="none";
+ $("chat").innerHTML="";$("status").textContent="";$("text").value="";$("msgSearch").value="";$("msgSearch").classList.remove("show");$("down").classList.remove("show");};
+
+window.openChat=async uid=>{
+ closeChat();
+ const d=(await getDoc(doc(db,"users",uid))).data();
+ if(!d)return alert("Me account eka delete karala");
+ const ids=[me.uid,uid].sort(),id=ids.join("_");
+ await setDoc(doc(db,"chats",id),{participants:ids,names:{[me.uid]:myData.username,[uid]:d.username}},{merge:true});
+ chatId=id;otherId=uid;otherUser=d;
+ $("chatWith").innerHTML=`<img class="pfp" src="${pic(d)}" alt=""> @${esc(d.username)}`;
+ unsubs.push(onSnapshot(doc(db,"users",uid),s=>{otherUser=s.data();renderStatus();}));
+ listenChat();};
+
+window.openGroup=async gid=>{
+ closeChat();
+ const c=(await getDoc(doc(db,"chats",gid))).data();
+ chatId=gid;chatData=c;
+ $("chatWith").textContent=""+c.groupName;
+ listenChat();};
+
+function renderStatus(){
+ const t=chatData?.typing||{};
+ if(Object.keys(t).some(k=>k!==me.uid&&t[k]))return $("status").textContent="typing...";
+ if(!otherId)return $("status").textContent=(chatData?.participants.length||0)+" members";
+ const u=otherUser,p=u?.privacy||{};
+ $("status").textContent=!u||p.hideOnline?"":isOnline(u)?"Online":
+  p.hideLastSeen||!u.lastSeen?"Offline":"Last seen: "+new Date(u.lastSeen).toLocaleString();}
+
+function listenChat(){
+ $("chatBox").classList.add("open");
+ unsubs.push(onSnapshot(doc(db,"chats",chatId),s=>{chatData=s.data();renderStatus();}));
+ unsubs.push(onSnapshot(query(collection(db,"chats",chatId,"messages"),orderBy("createdAt")),{includeMetadataChanges:true},
+  s=>{msgSnap=s;renderMsgs();},e=>alert(e.message)));}
+
+function renderMsgs(){
+ if(!msgSnap||!chatId)return;
+ const box=$("chat"),bottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+ const cleared=+store.get("cleared_"+chatId)||0;
+ if([...box.querySelectorAll("audio")].some(a=>!a.paused))return;
+ let html="",added=false,day="";msgTexts={};
+ msgSnap.forEach(m=>{const x=m.data({serverTimestamps:"estimate"}),mine=x.from===me.uid;
+  if(x.expire&&x.expire<Date.now()){if(mine)deleteDoc(m.ref).catch(()=>{});return;}
+  if(x.createdAt.toMillis()<=cleared)return;
+  const at=x.createdAt.toDate();if(at.toDateString()!==day){day=at.toDateString();html+=`<div class="day">${at.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}</div>`;}
+  msgTexts[m.id]={raw:x.text,text:x.text||(x.audio?"Voice":"Photo"),from:x.from};
+  if(!mine&&!x.seen&&!document.hidden&&$("screen-chats").classList.contains("active"))updateDoc(m.ref,{seen:true}).catch(()=>{});
+  const fresh=!shown.has(m.id);if(fresh){shown.add(m.id);added=true;}
+  const img=safe(x.image,/^data:image\//),aud=safe(x.audio,/^data:(audio|video)\//);
+  const tick=!mine?"":m.metadata.hasPendingWrites?"":x.seen?'<span class="seen">Seen ✓✓</span>':"Delivered ✓✓";
+  html+=`<div class="msg ${mine?"me":""} ${fresh?"pop":""}" data-id="${esc(m.id)}">`+
+   (x.reaction?`<div class="reaction">${RI[x.reaction]?`<svg class="i" viewBox="0 0 24 24"><path d="${RI[x.reaction]}"/></svg>`:esc(x.reaction)}</div>`:"")+
+   (x.replyTo?`<div class="quote">↩${esc(x.replyTo)}</div>`:"")+
+   (img?`<img src="${img}" alt="Photo">`:"")+(aud?`<audio controls src="${aud}"></audio>`:"")+
+   esc(x.text)+`<small>${x.edited?"Edited ":""}${at.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} ${tick}</small></div>`;});
+ box.innerHTML=html;searchMsgs();
+ if(added||bottom)box.scrollTop=box.scrollHeight;}
+
+window.searchMsgs=()=>{const q=$("msgSearch").value.toLowerCase();
+ $("chat").querySelectorAll(".msg").forEach(m=>m.style.display=m.textContent.toLowerCase().includes(q)?"":"none");};
+
+/* ---------- Typing + send ---------- */
+const setTyping=v=>{if(chatId)updateDoc(doc(db,"chats",chatId),{[`typing.${me.uid}`]:v}).catch(()=>{});};
+function stopTyping(){clearTimeout(typingTimer);if(amTyping){amTyping=false;setTyping(false);}}
+window.typingNow=()=>{if(!chatId)return;
+ if(!amTyping){amTyping=true;setTyping(true);}
+ clearTimeout(typingTimer);typingTimer=setTimeout(stopTyping,1500);};
+
+async function pushMsg(data,last,target=chatId){
+ if(!target)return alert("Mulimma chat ekak open karapan"),false;
+ const gone=!!myData?.privacy?.disappear;
+ try{
+  await addDoc(collection(db,"chats",target,"messages"),{...data,from:me.uid,seen:false,expire:gone?Date.now()+86400000:null,createdAt:serverTimestamp()});
+  await updateDoc(doc(db,"chats",target),{lastMessage:gone?"⏳ Disappearing message":last.slice(0,100),updatedAt:Date.now()});
+  return true;
+ }catch(e){alert(e.code==="permission-denied"?"Message yawanna baha (block karala wenna puluwan)":e.message);return false;}}
+
+window.sendMsg=async()=>{const t=$("text").value.trim();if(!t||!chatId)return;
+ const r=replyTo;$("text").value="";cancelReply();stopTyping();
+ if(!await pushMsg({text:t,replyTo:r},t))$("text").value=t;};
+window.sendPhoto=async e=>{const f=e.target.files[0],target=chatId;e.target.value="";if(!f)return;
+ const image=await toBase64(f);
+ if(image.length>900000)return alert("Photo eka loku wadi");
+ await pushMsg({image,text:""},"Photo",target);};
+
+/* ---------- Voice (hold) ---------- */
+let recorder=null,holding=false,voiceLimit;
+const vb=$("voiceBtn");
+vb.onpointerdown=async e=>{
+ if(!chatId||recorder||holding)return;
+ holding=true;vb.setPointerCapture(e.pointerId);
+ const target=chatId;
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const release=()=>stream.getTracks().forEach(t=>t.stop());
+  if(!holding)return release();
+  const chunks=[],rec=new MediaRecorder(stream,{audioBitsPerSecond:32000});
+  rec.ondataavailable=ev=>chunks.push(ev.data);
+  rec.onstop=()=>{release();const r=new FileReader();
+   r.onload=()=>r.result.length>900000?alert("Voice eka digai wadi"):pushMsg({audio:r.result,text:""},"Voice",target);
+   r.readAsDataURL(new Blob(chunks,{type:(rec.mimeType||"audio/webm").split(";")[0]}));};
+  rec.start();recorder=rec;vb.classList.add("rec");voiceLimit=setTimeout(stopVoice,60000);
+ }catch{holding=false;alert("Mic permission denna");}};
+function stopVoice(){holding=false;clearTimeout(voiceLimit);vb.classList.remove("rec");
+ if(recorder){recorder.stop();recorder=null;}}
+vb.onpointerup=vb.onpointercancel=stopVoice;
+vb.oncontextmenu=e=>e.preventDefault();
+
+/* ---------- Tapback menu ---------- */
+let pressTimer,menuAt=0,startX=0,startY=0;
+const cancelPress=()=>clearTimeout(pressTimer);
+$("chat").addEventListener("pointerdown",e=>{
+ const m=e.target.closest(".msg");if(!m||e.target.closest("audio"))return;
+ startX=e.clientX;startY=e.clientY;cancelPress();
+ pressTimer=setTimeout(()=>{selectedMsg=m.dataset.id;menuAt=Date.now();
+  $("bubbleMenu").style.display="block";navigator.vibrate?.(30);},450);});
+$("chat").addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>10)cancelPress();});
+["pointerup","pointercancel","scroll"].forEach(n=>$("chat").addEventListener(n,cancelPress));
+$("chat").addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("click",e=>{
+ if(Date.now()-menuAt>500&&!$("bubbleMenu").contains(e.target))$("bubbleMenu").style.display="none";});
+
+const RI={"heart": "M12 20C-4 10 6 0 12 7c6-7 16 3 0 13", "like": "M7 11v9H4v-9zM7 11l4-8c3 0 2 4 2 6h6l-2 11H7", "haha": "M12 3a9 9 0 1 0 .1 0M7 13q5 7 10 0zM8 9h1M15 9h1", "wow": "M12 3a9 9 0 1 0 .1 0M12 13a2 2 0 1 0 .1 0M8 9h1M15 9h1", "fire": "M12 3c1 5 7 6 6 12a6 6 0 0 1-12 0c0-4 3-4 3-7 2 1 3 3 3 4 1-2 1-6 0-9"};
+window.copyMsg=()=>{$("bubbleMenu").style.display="none";navigator.clipboard.writeText(msgTexts[selectedMsg]?.raw||"").catch(()=>alert("Copy karanna baha"));};
+window.editMsg=async()=>{$("bubbleMenu").style.display="none";const m=msgTexts[selectedMsg];
+ if(m?.from!==me.uid||!m.raw)return alert("Ube text message witharai edit karanna puluwan");
+ const ref=msgRef(),t=prompt("Edit message",m.raw)?.trim();
+ if(t)await updateDoc(ref,{text:t.slice(0,2000),edited:true}).catch(e=>alert(e.message));};
+window.$s=()=>{const i=$("msgSearch");i.classList.toggle("show");i.value="";searchMsgs();i.focus();};
+window.goDown=()=>$("chat").scrollTo({top:$("chat").scrollHeight,behavior:"smooth"});
+$("chat").addEventListener("scroll",()=>{const c=$("chat");$("down").classList.toggle("show",c.scrollHeight-c.scrollTop-c.clientHeight>200);});
+window.addEventListener("pagehide",stopTyping);
+const msgRef=()=>doc(db,"chats",chatId,"messages",selectedMsg);
+$("bubbleMenu").addEventListener("click",async e=>{const r=e.target.closest("[data-r]")?.dataset.r;if(!r)return;
+ $("bubbleMenu").style.display="none";
+ await updateDoc(msgRef(),{reaction:r}).catch(()=>alert("React karanna baha"));});
+window.startReply=()=>{$("bubbleMenu").style.display="none";
+ replyTo=msgTexts[selectedMsg]?.text?.slice(0,200)||null;if(!replyTo)return;
+ $("replyBar").style.display="block";
+ $("replyBar").innerHTML=`Reply: ${esc(replyTo)} <button class="mini" onclick="cancelReply()">Cancel</button>`;
+ $("text").focus();};
+window.cancelReply=()=>{replyTo=null;$("replyBar").style.display="none";};
+window.delSelected=async()=>{$("bubbleMenu").style.display="none";
+ if(msgTexts[selectedMsg]?.from!==me.uid)return alert("Ube message witharai delete karanna puluwan");
+ if(confirm("Delete karannada?"))await deleteDoc(msgRef()).catch(e=>alert(e.message));};
+
+/* ---------- Status ---------- */
+window.addStatus=async()=>{const text=$("statusText").value.trim();if(!text)return;
+ try{await addDoc(collection(db,"status"),{uid:me.uid,name:myData.username,text,at:Date.now(),expire:Date.now()+86400000});
+  $("statusText").value="";}catch(e){alert(e.message);}};
+function loadStatus(){
+ let docs=[];
+ const draw=()=>$("statusList").innerHTML=docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.expire>Date.now()).sort((a,b)=>b.at-a.at)
+  .map(s=>`<div class="chatItem">@${esc(s.name)}: ${esc(s.text)}<br><small>${new Date(s.at).toLocaleTimeString()}</small>
+   ${s.uid===me.uid?`<button class="mini" data-del="${esc(s.id)}">Delete</button>`:""}</div>`).join("");
+ onSnapshot(collection(db,"status"),snap=>{docs=snap.docs;draw();});
+ setInterval(draw,60000);}
+$("statusList").addEventListener("click",e=>{const id=e.target.dataset.del;
+ if(id&&confirm("Delete karannada?"))deleteDoc(doc(db,"status",id)).catch(err=>alert(err.message));});
+
+/* ---------- Groups ---------- */
+window.createGroup=async()=>{
+ const names=$("groupUsers").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+ const ids=new Set([me.uid]),missing=[];
+ try{
+  for(const n of names){const u=await findUser(n);u?ids.add(u.id):missing.push(n);}
+  if(ids.size<2)return alert("Wena usernames denna");
+  if(ids.size>50)return alert("Members 50 i uparima");
+  await setDoc(doc(db,"chats",`group_${Date.now()}_${me.uid}`),{participants:[...ids],isGroup:true,
+   groupName:$("groupName").value.trim()||"Group",updatedAt:Date.now(),lastMessage:"Group created "});
+  $("groupName").value=$("groupUsers").value="";
+  alert("Group haduwa "+(missing.length?" (hambune na: "+missing.join(", ")+")":""));
+ }catch(e){alert(e.message);}};
+
+/* ---------- Privacy + safety ---------- */
+window.savePrivacy=async()=>{
+ const privacy={};["hideOnline","hideLastSeen","hidePhoto","privateAcc","disappear"].forEach(k=>privacy[k]=$(k).checked);
+ try{await updateDoc(doc(db,"users",me.uid),{privacy});myData.privacy=privacy;beat();alert("Privacy save una ");}catch(e){alert(e.message);}};
+window.blockUser=async()=>{if(!otherId)return alert("Chat ekak open karapan");
+ await setDoc(doc(db,"users",me.uid,"blocked",otherId),{at:Date.now()});alert("Block kala ");};
+window.unblockUser=async()=>{if(!otherId)return alert("Chat ekak open karapan");
+ await deleteDoc(doc(db,"users",me.uid,"blocked",otherId));alert("Unblock kala ");};
+window.reportUser=async()=>{if(!otherId)return alert("Chat ekak open karapan");
+ await addDoc(collection(db,"reports"),{from:me.uid,against:otherId,at:Date.now()});alert("Report kala ");};
+window.clearChat=async()=>{
+ if(!chatId)return alert("Chat ekak open karapan");
+ if(!confirm("Chat eka clear karannada? Ube messages delete wenawa, anith ayage messages ube phone eken hide wenawa."))return;
+ const id=chatId,s=await getDocs(collection(db,"chats",id,"messages"));
+ store.set("cleared_"+id,Date.now());
+ await Promise.all(s.docs.filter(d=>d.data().from===me.uid).map(d=>deleteDoc(d.ref)));
+ renderMsgs();alert("Clear una ");};
+window.deleteAccount=async()=>{
+ if(Date.now()-Date.parse(me.metadata.lastSignInTime)>240000)return alert("Arakshawata: logout wela ayeth login wela, winadi 4k athulatha delete karapan");
+ if(!confirm("Account delete karannada?"))return;
+ try{
+  const blocked=await getDocs(collection(db,"users",me.uid,"blocked"));
+  await Promise.all(blocked.docs.map(d=>deleteDoc(d.ref)));
+  const st=await getDocs(query(collection(db,"status"),where("uid","==",me.uid)));
+  await Promise.all(st.docs.map(d=>deleteDoc(d.ref)));
+  const b=writeBatch(db);
+  b.delete(doc(db,"usernames",myData.usernameLower));b.delete(doc(db,"users",me.uid));
+  await b.commit();await me.delete();alert("Account delete una");location.reload();
+ }catch(e){alert(e.message);}};
+</script>
+</body>
+</html>
