@@ -108,6 +108,7 @@ h2{font-size:28px;margin:18px 0 12px}
 #authBox button{width:100%;margin-top:10px;border-radius:999px;padding:14px}
 #authBox .regBtn{background:none;border:1px solid #f3d9a4;color:#f3d9a4}
 #authBox .googleBtn{background:#fff;color:#111}
+#authBox .githubBtn{background:#24292f;color:#fff;border:1px solid #555}
 .links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin:8px 2px}.links span{text-decoration:underline;cursor:pointer}
 #viewer{display:none;position:fixed;inset:0;z-index:200;background:#000;align-items:center;justify-content:center}#viewer img{max-width:100%;max-height:100%}
 
@@ -253,6 +254,7 @@ body[data-premium="amoled"]{--bg:#000;--card:#050505;--input:#101010;--other:#09
 <button onclick="login()">Login</button>
 <button class="regBtn" onclick="register()">Register</button>
 <button class="googleBtn" onclick="googleLogin()">G &nbsp; Continue with Google</button>
+<button class="githubBtn" onclick="githubLogin()">● &nbsp; Continue with GitHub</button>
 <button class="regBtn langBtn" onclick="toggleLang()"></button>
 <p><small>Developed by Ayantha</small></p>
 </div>
@@ -339,7 +341,7 @@ body[data-premium="amoled"]{--bg:#000;--card:#050505;--input:#101010;--other:#09
 </details>
 
 <details class="group"><summary><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Security Center</summary>
-<div class="premiumPanel"><h3>Two-step verification</h3><div id="mfaStatus" class="securityHint">Checking account security…</div><p class="securityHint">True MFA enrollment requires enabling a supported second factor in Firebase Authentication. This panel will not pretend a simple toggle is real MFA.</p><button class="mini" onclick="openMfaGuide()">Setup guide</button></div>
+<div class="premiumPanel"><h3>Two-step verification · Authenticator</h3><div id="mfaStatus" class="securityHint">Checking account security…</div><p class="securityHint">Google Authenticator, Microsoft Authenticator හෝ වෙනත් TOTP app එකක් භාවිතා කරන්න.</p><div class="row" style="flex-wrap:wrap"><button class="mini" id="mfaEnrollBtn" onclick="beginTotpEnrollment()">Enable 2FA</button><button class="mini danger" id="mfaUnenrollBtn" onclick="removeTotpFactor()" hidden>Disable 2FA</button></div><p class="securityHint">Enable කිරීමට verified email එකක් සහ Firebase Authentication with Identity Platform තුළ TOTP MFA සක්‍රිය කර තිබිය යුතුයි.</p><button class="mini" id="verifyEmailBtn" onclick="sendAccountVerification()" hidden>Send email verification</button></div>
 <div class="premiumPanel"><h3>Active sessions</h3><div id="activeSessions"></div><button class="mini" onclick="refreshSecurityCenter()">Refresh</button></div>
 <div class="premiumPanel"><h3>Login history</h3><div id="loginHistory"></div></div>
 </details>
@@ -398,10 +400,11 @@ addEventListener("click",e=>{if(e.target.matches("#chat img.ph")&&Date.now()-dow
 function invite(){const url=location.href.split(/[?#]/)[0];
  if(navigator.share)navigator.share({title:"Ayantha Chat",url}).catch(()=>{});else prompt("Link eka copy karanna",url);}
 </script>
+<div id="totpDialog" class="modal" style="display:none;position:fixed;inset:0;z-index:150;background:#080612ee;align-items:center;justify-content:center;padding:18px"><div class="premiumPanel" style="width:min(100%,430px);max-height:85dvh;overflow:auto"><h3 id="totpTitle">Authenticator setup</h3><p id="totpHelp" class="securityHint"></p><div id="totpSecretBox" style="display:none"><label class="securityHint">Secret key · Authenticator app එකට manually add කරන්න</label><div id="totpSecret" style="word-break:break-all;background:var(--input);padding:12px;border-radius:10px;font-weight:700;letter-spacing:1px"></div><button class="mini" onclick="copyTotpSecret()">Copy secret</button><p class="securityHint">Account name: AYANTHA CHAT PRO<br>Time-based (TOTP), 6 digits, 30 seconds</p></div><input id="totpCode" class="wide" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><div class="row" style="margin-top:12px"><button class="wide" id="totpSubmit" onclick="submitTotpCode()">Verify</button><button class="mini" onclick="closeTotpDialog()">Cancel</button></div></div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeAppCheck,ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendPasswordResetEmail}
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendPasswordResetEmail,sendEmailVerification,multiFactor,TotpMultiFactorGenerator,getMultiFactorResolver}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,setDoc,getDoc,updateDoc,deleteDoc,collection,query,where,getDocs,addDoc,onSnapshot,orderBy,serverTimestamp,writeBatch,increment,limitToLast,arrayUnion,arrayRemove}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -413,6 +416,16 @@ const RECAPTCHA_KEY="UBE_RECAPTCHA_KEY";
 const app=initializeApp(firebaseConfig);
 if(!RECAPTCHA_KEY.startsWith("UBE_"))initializeAppCheck(app,{provider:new ReCaptchaV3Provider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true});
 const auth=getAuth(app),db=getFirestore(app);
+let pendingTotpSecret=null,pendingTotpResolver=null,pendingTotpHint=null,totpMode=null;
+window.closeTotpDialog=()=>{$("totpDialog").style.display="none";pendingTotpSecret=null;pendingTotpResolver=null;pendingTotpHint=null;totpMode=null;};
+window.copyTotpSecret=async()=>{if(!pendingTotpSecret)return;try{await navigator.clipboard.writeText(pendingTotpSecret.secretKey);alert("Secret key copied. Keep it private.");}catch{prompt("Copy this private key into your Authenticator app",pendingTotpSecret.secretKey);}};
+function showTotpDialog(mode,title,help){totpMode=mode;$("totpTitle").textContent=title;$("totpHelp").textContent=help;$("totpCode").value="";$("totpSecretBox").style.display=mode==="enroll"?"block":"none";$("totpDialog").style.display="flex";setTimeout(()=>$("totpCode").focus(),100);}
+async function handleMfaRequired(error){const resolver=getMultiFactorResolver(auth,error);const hint=resolver.hints.find(h=>h.factorId===TotpMultiFactorGenerator.FACTOR_ID);if(!hint)throw new Error("This account requires another MFA method, not TOTP.");pendingTotpResolver=resolver;pendingTotpHint=hint;showTotpDialog("signin","Two-step verification","Authenticator app එකේ දැනට පෙන්වන ඉලක්කම් 6ක code එක ඇතුළත් කරන්න.");}
+window.submitTotpCode=async()=>{const code=$("totpCode").value.trim();if(!/^\d{6}$/.test(code))return alert("6-digit code එකක් ඇතුළත් කරන්න.");$("totpSubmit").disabled=true;try{if(totpMode==="enroll"){if(!pendingTotpSecret)throw Error("Setup session expired. Start again.");const assertion=TotpMultiFactorGenerator.assertionForEnrollment(pendingTotpSecret,code);await multiFactor(auth.currentUser).enroll(assertion,"Authenticator app");alert("Two-step verification enabled successfully!");closeTotpDialog();await refreshSecurityCenter();}else if(totpMode==="signin"){const assertion=TotpMultiFactorGenerator.assertionForSignIn(pendingTotpHint.uid,code);await pendingTotpResolver.resolveSignIn(assertion);closeTotpDialog();}else if(totpMode==="unenroll"){const factors=multiFactor(auth.currentUser).enrolledFactors;const factor=factors.find(f=>f.factorId===TotpMultiFactorGenerator.FACTOR_ID);if(!factor)throw Error("No TOTP factor is enrolled.");await multiFactor(auth.currentUser).unenroll(factor);alert("Two-step verification disabled.");closeTotpDialog();await refreshSecurityCenter();}}catch(e){alert(e.code==="auth/invalid-verification-code"?"Code එක වැරදියි හෝ කල් ඉකුත් වෙලා.":e.message||"Verification failed");}finally{$("totpSubmit").disabled=false;}};
+window.sendAccountVerification=async()=>{try{await sendEmailVerification(auth.currentUser);alert("Verification email sent. Inbox/Spam පරීක්ෂා කරන්න.");}catch(e){alert("Email verification send failed: "+e.message);}};
+window.beginTotpEnrollment=async()=>{if(!auth.currentUser)return alert("Please sign in first.");if(!auth.currentUser.emailVerified)return alert("මුලින් email address එක verify කරන්න. Security Center එකේ Send email verification ඔබන්න.");try{const enrolled=multiFactor(auth.currentUser).enrolledFactors;if(enrolled.some(f=>f.factorId===TotpMultiFactorGenerator.FACTOR_ID))return alert("Authenticator 2FA is already enabled.");const session=await multiFactor(auth.currentUser).getSession();pendingTotpSecret=await TotpMultiFactorGenerator.generateSecret(session);$("totpSecret").textContent=pendingTotpSecret.secretKey;showTotpDialog("enroll","Set up Authenticator","Authenticator app එකේ Add account → Enter setup key තෝරලා පහත key එක ඇතුළත් කරන්න. ඉන්පසු app එකේ ලැබෙන code එක මෙහි දාන්න.");}catch(e){alert(e.code==="auth/requires-recent-login"?"Security reason එකකට logout වෙලා නැවත login වෙලා මේක කරන්න.":"TOTP setup failed: "+(e.message||e));}};
+window.removeTotpFactor=async()=>{if(!auth.currentUser)return;const factor=multiFactor(auth.currentUser).enrolledFactors.find(f=>f.factorId===TotpMultiFactorGenerator.FACTOR_ID);if(!factor)return alert("Authenticator 2FA is not enabled.");if(!confirm("Disable Authenticator two-step verification?"))return;try{await multiFactor(auth.currentUser).unenroll(factor);alert("Two-step verification disabled.");await refreshSecurityCenter();}catch(e){alert("Could not disable 2FA: "+e.message);}};
+
 
 const DEF="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#3a4470"/><circle cx="20" cy="15" r="8" fill="#cfd6ff"/><ellipse cx="20" cy="36" rx="14" ry="11" fill="#cfd6ff"/></svg>');
 const $=id=>document.getElementById(id);
@@ -516,18 +529,22 @@ window.register=async()=>{
  finally{locked(false);}};
 window.login=async()=>{if(busy||!filled())return;locked(true);
  try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}
- catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(authMsg(e))}
+ catch(e){if(e.code==="auth/multi-factor-auth-required"){try{await handleMfaRequired(e);}catch(x){alert(x.message||x);}}else{if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(authMsg(e));}}
  finally{locked(false);}};
 window.googleLogin=async()=>{if(busy)return;const p=new GoogleAuthProvider();locked(true);
  try{await (location.hostname===firebaseConfig.authDomain?signInWithRedirect(auth,p):signInWithPopup(auth,p))}
- catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e.code))alert(authMsg(e))}
+ catch(e){if(e.code==="auth/multi-factor-auth-required"){try{await handleMfaRequired(e);}catch(x){alert(x.message||x);}}else{if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e.code))alert(authMsg(e));}}
+ finally{locked(false);}};
+window.githubLogin=async()=>{if(busy)return;const p=new GithubAuthProvider();p.addScope("read:user");p.addScope("user:email");locked(true);
+ try{await (location.hostname===firebaseConfig.authDomain?signInWithRedirect(auth,p):signInWithPopup(auth,p))}
+ catch(e){if(e.code==="auth/multi-factor-auth-required"){try{await handleMfaRequired(e);}catch(x){alert(x.message||x);}}else{if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e.code))alert(authMsg(e));}}
  finally{locked(false);}};
 ["username","email","pass"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")login();}));
-getRedirectResult(auth).catch(e=>alert(authMsg(e)));
+getRedirectResult(auth).catch(async e=>{if(e.code==="auth/multi-factor-auth-required"){try{await handleMfaRequired(e);}catch(x){alert(x.message||x);}}else alert(authMsg(e));});
 
 async function ensureProfile(user){
  if((await getDoc(doc(db,"users",user.uid))).exists())return true;
- try{await claim(user,await autoName(user.email),user.providerData[0]?.providerId==="google.com"?"google":"email");return true;}
+ try{await claim(user,await autoName(user.email),user.providerData[0]?.providerId==="google.com"?"google":user.providerData[0]?.providerId==="github.com"?"github":"email");return true;}
  catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);await signOut(auth);return false;}}
 
 const born=Date.now();
@@ -1070,8 +1087,8 @@ window.voteGroupPoll=async(id,option)=>{try{await updateDoc(doc(db,"chats",chatI
 window.setPremiumStyle=v=>{document.body.dataset.premium=v;localStorage.setItem("ay_premium_style",v);};
 window.setProfileAccent=v=>{document.documentElement.style.setProperty('--accent',v);localStorage.setItem("ay_profile_accent",v);};
 window.saveGroupPrivacy=async v=>{try{await updateDoc(doc(db,"users",me.uid),{groupPrivacy:v});myData.groupPrivacy=v;alert("Group privacy saved");}catch(e){alert(e.message);}};
-window.openMfaGuide=()=>alert("Two-step verification setup: Firebase Console → Authentication → Sign-in method → enable Multi-factor Authentication and configure a supported second factor. Client UI alone cannot activate MFA.");
-window.refreshSecurityCenter=async()=>{if(!me)return;const sessions=$("activeSessions"),history=$("loginHistory"),mfa=$("mfaStatus");if(mfa)mfa.textContent=me.emailVerified?"Email verified. Multi-factor enrollment is not confirmed by this app.":"Email is not verified yet. Verify your email before enabling stronger account protection.";try{const ref=collection(db,"users",me.uid,"loginHistory");const q=query(ref,orderBy("at","desc"));const snap=await getDocs(q);history.innerHTML=snap.empty?'<p class="securityHint">No recorded login history yet.</p>':snap.docs.slice(0,8).map(d=>`<div class="item">${esc(d.data().device||"Browser session")} · ${new Date(d.data().at||0).toLocaleString()}</div>`).join('');sessions.innerHTML='<div class="item">This browser <span class="tag">Current session</span></div><p class="securityHint">Other-device session revocation needs a trusted server function; this page cannot securely sign out other devices by itself.</p>';}catch(e){history.textContent="Security history unavailable: "+e.message;sessions.textContent="Session details unavailable";}};
+
+window.refreshSecurityCenter=async()=>{if(!me)return;const sessions=$("activeSessions"),history=$("loginHistory"),mfa=$("mfaStatus");if(mfa){const factors=auth.currentUser?multiFactor(auth.currentUser).enrolledFactors:[];const verifyBtn=$("verifyEmailBtn");if(verifyBtn)verifyBtn.hidden=!!auth.currentUser?.emailVerified;const hasTotp=factors.some(f=>f.factorId===TotpMultiFactorGenerator.FACTOR_ID);mfa.textContent=hasTotp?"Authenticator two-step verification is ENABLED on this account.":"Authenticator two-step verification is currently OFF.";const eb=$("mfaEnrollBtn"),dbtn=$("mfaUnenrollBtn");if(eb)eb.hidden=hasTotp;if(dbtn)dbtn.hidden=!hasTotp;}try{const ref=collection(db,"users",me.uid,"loginHistory");const q=query(ref,orderBy("at","desc"));const snap=await getDocs(q);history.innerHTML=snap.empty?'<p class="securityHint">No recorded login history yet.</p>':snap.docs.slice(0,8).map(d=>`<div class="item">${esc(d.data().device||"Browser session")} · ${new Date(d.data().at||0).toLocaleString()}</div>`).join('');sessions.innerHTML='<div class="item">This browser <span class="tag">Current session</span></div><p class="securityHint">Other-device session revocation needs a trusted server function; this page cannot securely sign out other devices by itself.</p>';}catch(e){history.textContent="Security history unavailable: "+e.message;sessions.textContent="Session details unavailable";}};
 function applyV25Prefs(){const st=localStorage.getItem("ay_premium_style");if(st)document.body.dataset.premium=st;const ac=localStorage.getItem("ay_profile_accent");if(ac)document.documentElement.style.setProperty('--accent',ac);}
 applyV25Prefs();
 
