@@ -272,6 +272,15 @@ body[data-premium="amoled"]{--bg:#000;--card:#050505;--input:#101010;--other:#09
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<style>#sv{display:none;position:fixed;inset:0;z-index:210;max-width:520px;margin:0 auto;background:#000;color:#fff;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#svBars{display:flex;gap:4px;padding:10px 10px 4px}#svBars i{flex:1;height:3px;background:#ffffff44;border-radius:3px;overflow:hidden}
+#svBars i b{display:block;height:100%;width:0;background:#fff}#svBars i.done b{width:100%}#svBars i.now b{animation:svfill 5s linear forwards}@keyframes svfill{to{width:100%}}
+#svHead,#svReply{display:flex;align-items:center;gap:10px;padding:6px 12px}#svHead span{flex:1}
+#svBody{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center;overflow-wrap:anywhere}
+#svBody img{max-width:100%;max-height:88%;pointer-events:none}#svBody p{font-size:26px;padding:0 22px;margin:10px 0}#svBody img+p{font-size:16px}
+#svReply input{flex:1;min-width:0;background:#222;color:#fff}
+.statusRow.seenAll .av{border-color:#777;box-shadow:none}.statusRow{cursor:pointer}
+</style>
 </head>
 <body>
 
@@ -336,6 +345,7 @@ body[data-premium="amoled"]{--bg:#000;--card:#050505;--input:#101010;--other:#09
 <h2>Status</h2>
 <div class="myCard" onclick="document.getElementById('statusText').focus()"><span class="statusAddIcon"><svg class="svgIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><div><b>My Status</b><br><small>Status update ekak danna</small></div></div>
 <div class="row"><input id="statusText" placeholder="Status ekak danna" maxlength="300"><button onclick="addStatus()">Post</button></div>
+<div class="row"><label class="mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Photo status<input type="file" accept="image/*" hidden onchange="addPhotoStatus(event)"></label><label>Paata <input type="color" id="statusBg" value="#5b16c9" style="width:52px;padding:2px"></label></div>
 <h4>Recent Updates</h4><div id="statusList"></div>
 </div></div>
 
@@ -455,7 +465,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {initializeAppCheck,ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,setPersistence,browserLocalPersistence,browserSessionPersistence,sendPasswordResetEmail,sendEmailVerification,multiFactor,TotpMultiFactorGenerator,getMultiFactorResolver}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,setDoc,getDoc,updateDoc,deleteDoc,collection,query,where,getDocs,addDoc,onSnapshot,orderBy,serverTimestamp,writeBatch,increment,limitToLast,arrayUnion,arrayRemove}
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,terminate,clearIndexedDbPersistence,getFirestore,doc,setDoc,getDoc,updateDoc,deleteDoc,collection,query,where,getDocs,addDoc,onSnapshot,orderBy,serverTimestamp,writeBatch,increment,limitToLast,arrayUnion,arrayRemove}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // UBE FIREBASE CONFIG EKA DANNA
@@ -464,7 +474,7 @@ const RECAPTCHA_KEY="UBE_RECAPTCHA_KEY";
 
 const app=initializeApp(firebaseConfig);
 if(!RECAPTCHA_KEY.startsWith("UBE_"))initializeAppCheck(app,{provider:new ReCaptchaV3Provider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true});
-const auth=getAuth(app),db=getFirestore(app);
+const auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 let pendingTotpSecret=null,pendingTotpResolver=null,pendingTotpHint=null,totpMode=null;
 window.closeTotpDialog=()=>{$("totpDialog").style.display="none";pendingTotpSecret=null;pendingTotpResolver=null;pendingTotpHint=null;totpMode=null;};
 window.copyTotpSecret=async()=>{if(!pendingTotpSecret)return;try{await navigator.clipboard.writeText(pendingTotpSecret.secretKey);alert("Secret key copied. Keep it private.");}catch{prompt("Copy this private key into your Authenticator app",pendingTotpSecret.secretKey);}};
@@ -633,7 +643,7 @@ document.addEventListener("visibilitychange",()=>{beat();if(!document.hidden)ren
 
 window.logout=async()=>{
  await updateDoc(doc(db,"users",me.uid),{online:false,lastSeen:myData?.privacy?.hideLastSeen?0:Date.now()}).catch(()=>{});
- await signOut(auth);location.reload();};
+ await signOut(auth);try{await terminate(db);await clearIndexedDbPersistence(db);}catch{}location.reload();};
 
 window.setPfp=async e=>{const f=e.target.files[0];if(!f)return;
  try{await updateDoc(doc(db,"users",me.uid),{photo:await toBase64(f)});alert("Photo update una ");}catch{alert("Photo update una naha");}};
@@ -727,6 +737,13 @@ $("screen-chats").addEventListener("click",e=>{
  (el.dataset.chat?openChat(el.dataset.chat):openGroup(el.dataset.group)).catch(err=>alert(err.message));});
 
 let chatDocs=[],filter="all";const people={};
+/* Touch fix: angilla screen eke thiyeddi list aluth karanne na (nathnam tap eka nathi wenawa) */
+var touching=false,touchTimer,paintTimer,paintQueue=new Set();
+function queue(fn){paintQueue.add(fn);if(!paintTimer)paintTimer=setTimeout(flush,30);}
+function flush(){paintTimer=0;if(touching)return;const jobs=[...paintQueue];paintQueue.clear();jobs.forEach(f=>{try{f()}catch(e){console.error(e)}});}
+function release(ms){clearTimeout(touchTimer);touchTimer=setTimeout(()=>{touching=false;flush();},ms);}
+addEventListener("pointerdown",()=>{touching=true;release(1500);},true);
+["pointerup","pointercancel"].forEach(n=>addEventListener(n,()=>release(150),true));
 function need(uid){if(!uid||uid in people)return;people[uid]=null;
  onSnapshot(doc(db,"users",uid),s=>{people[uid]=s.data();drawChats();renderMsgs();drawStatus();});}
 const face=u=>u?.photo&&!u.privacy?.hidePhoto?safe(u.photo,/^(data:image\/|https:\/\/)/):"";
@@ -748,7 +765,8 @@ const markRead=id=>{store.set("read_"+id,Date.now());
 const pins=()=>{try{return JSON.parse(store.get("pins"))||[]}catch{return[]}};
 window.togglePin=()=>{if(!chatId)return;const p=pins(),on=!p.includes(chatId);
  store.set("pins",JSON.stringify(on?[...p,chatId]:p.filter(x=>x!==chatId)));$("pinBtn").style.opacity=on?1:.4;drawChats();};
-function drawChats(){
+function drawChats(){queue(paintChats);}
+function paintChats(){
  const p=pins(),list=$("chatList");
  const html=chatDocs.filter(c=>list_("archived").includes(c.id)===(filter==="arch")&&(filter==="all"||filter==="arch"||(filter==="group")===!!c.isGroup)).sort((a,b)=>p.includes(b.id)-p.includes(a.id)||(b.updatedAt||0)-(a.updatedAt||0)).map(c=>{
   const last=(+store.get("cleared_"+c.id)||0)>=(c.updatedAt||0)?"":c.lastMessage||"";
@@ -826,7 +844,8 @@ function listenChat(){
  unsubs.push(onSnapshot(doc(db,"chats",chatId),s=>{chatData=s.data();renderStatus();paintPinned();}));
  listenMsgs();}
 
-function renderMsgs(){
+function renderMsgs(){queue(paintMsgs);}
+function paintMsgs(){
  if(!msgSnap||!chatId)return;
  const box=$("chat"),bottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;
  const cleared=+store.get("cleared_"+chatId)||0;
@@ -910,6 +929,11 @@ window.sendPhoto=async e=>{const f=e.target.files[0],target=chatId;e.target.valu
  const image=await toBase64(f);
  if(image.length>900000)return alert("Photo eka loku wadi");
  await pushMsg({image,text:""},"Photo",target);};
+
+/* ---------- Stickers ---------- */
+["<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><path fill='#ff375f' d='M50 88C-20 45 20-5 50 28C80-5 120 45 50 88z'/></svg>", "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><path fill='#ffc93c' d='M50 5l13 29 32 3-24 22 7 33-28-17-28 17 7-33L5 37l32-3z'/></svg>", "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#ffd93b'/><circle cx='34' cy='40' r='6'/><circle cx='66' cy='40' r='6'/><path d='M28 60q22 30 44 0z'/></svg>", "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><path fill='#ffc93c' d='M10 30l22 18 18-33 18 33 22-18-9 52H19z'/></svg>", "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><path fill='#ff7a18' d='M52 5c4 26 32 30 28 60a30 30 0 0 1-60 0c0-22 17-20 16-38 10 7 13 15 13 21 8-10 8-28 3-43z'/></svg>"].forEach(s=>{const src="data:image/svg+xml,"+encodeURIComponent(s),b=document.createElement("button");
+ b.setAttribute("aria-label","Sticker");b.innerHTML=`<img src="${src}" width="32" height="32" alt="">`;
+ b.onclick=()=>pushMsg({image:src,text:""},"Sticker");$("quick").prepend(b);});
 
 /* ---------- Voice (hold) ---------- */
 let recorder=null,holding=false,voiceLimit;
@@ -1088,20 +1112,56 @@ $("chat").addEventListener("dblclick",e=>{const m=e.target.closest(".msg");if(!m
  updateDoc(doc(db,"chats",chatId,"messages",m.dataset.id),{reaction:"heart"}).catch(()=>{});});
 
 /* ---------- Status ---------- */
-window.addStatus=async()=>{const text=$("statusText").value.trim();if(!text)return;
- try{await addDoc(collection(db,"status"),{uid:me.uid,name:myData.username,text,at:Date.now(),expire:Date.now()+86400000});
-  $("statusText").value="";}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
+window.addStatus=async()=>{const text=$("statusText").value.trim();if(!text)return;const bg=$("statusBg").value;
+ try{await postStatus(bg==="#5b16c9"?{text}:{text,bg});$("statusText").value="";}catch(e){alert(e.message);}};
 let statusDocs=[];
 const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?"Dan":m<60?m+"m ago":Math.floor(m/60)+"h ago";};
-function drawStatus(){$("statusList").innerHTML=statusDocs.map(d=>({id:d.id,...d.data()})).filter(s=>s.expire>Date.now()).sort((a,b)=>b.at-a.at)
- .map(s=>{need(s.uid);return `<div class="statusRow">${avatar("av",people[s.uid],(s.name||"u")[0].toUpperCase())}
-  <span class="mid"><b>${esc(s.name)}</b><small>${esc(s.text)}</small><small>${ago(s.at)}</small></span>
-  ${s.uid===me.uid?`<button class="mini" data-del="${esc(s.id)}">Delete</button>`:""}</div>`;}).join("");}
+function drawStatus(){queue(paintStatus);}
+const seenIds=()=>{try{return JSON.parse(store.get("seenStatus"))||[]}catch{return[]}};
+const liveStatus=uid=>statusDocs.map(d=>({id:d.id,...d.data()})).filter(s=>s.expire>Date.now()&&(!uid||s.uid===uid)).sort((a,b)=>a.at-b.at);
+function paintStatus(){const list=$("statusList"),seen=seenIds(),g=new Map();
+ liveStatus().forEach(s=>g.set(s.uid,[...(g.get(s.uid)||[]),s]));
+ const html=[...g.values()].map(a=>({a,last:a[a.length-1],done:a.every(s=>seen.includes(s.id))}))
+  .sort((x,y)=>(y.last.uid===me.uid)-(x.last.uid===me.uid)||x.done-y.done||y.last.at-x.last.at)
+  .map(({a,last,done})=>{need(last.uid);return `<div class="statusRow ${done?"seenAll":""}" data-uid="${esc(last.uid)}">${avatar("av",people[last.uid],(last.name||"u")[0].toUpperCase())}
+   <span class="mid"><b>${last.uid===me.uid?"My status":esc(last.name)}</b><small>${a.length} update · ${ago(last.at)}</small></span></div>`;}).join("");
+ if(list._h!==html)list.innerHTML=list._h=html;}
+let sv=null,svTimer,svStart=0,svLeft=5000,svDown=0;
+function showStatus(){
+ const s=sv.items[sv.i];if(!s)return closeStatus();
+ const seen=seenIds();if(!seen.includes(s.id))store.set("seenStatus",JSON.stringify([...seen,s.id].slice(-300)));
+ $("svBars").innerHTML=sv.items.map((_,n)=>`<i class="${n<sv.i?"done":n===sv.i?"now":""}"><b></b></i>`).join("");
+ const mine=s.uid===me.uid,img=safe(s.image,/^data:image\//);
+ $("svHead").firstElementChild.innerHTML=`<b>${esc(s.name)}</b><br><small>${ago(s.at)}</small>`;
+ $("svDel").style.display=mine?"":"none";$("svReply").style.display=mine?"none":"flex";
+ $("svBody").style.background=!img&&/^#[0-9a-f]{6}$/i.test(s.bg)?s.bg:img?"#000":"#5b16c9";
+ $("svBody").innerHTML=(img?`<img src="${img}" alt="Status photo">`:"")+(s.text?`<p>${esc(s.text)}</p>`:"");
+ svLeft=5000;playStatus();}
+function playStatus(){clearTimeout(svTimer);svStart=Date.now();const bar=document.querySelector("#svBars .now b");if(bar)bar.style.animationPlayState="running";svTimer=setTimeout(()=>stepStatus(1),svLeft);}
+function pauseStatus(){clearTimeout(svTimer);svLeft=Math.max(300,svLeft-(Date.now()-svStart));const bar=document.querySelector("#svBars .now b");if(bar)bar.style.animationPlayState="paused";}
+function stepStatus(n){if(!sv)return;sv.i=Math.max(0,sv.i+n);showStatus();}
+function closeStatus(){clearTimeout(svTimer);sv=null;$("sv").style.display="none";$("svText").value="";drawStatus();}
+$("statusList").addEventListener("click",e=>{const row=e.target.closest("[data-uid]");if(!row)return;
+ const items=liveStatus(row.dataset.uid),seen=seenIds();sv={items,i:Math.max(0,items.findIndex(s=>!seen.includes(s.id)))};
+ $("sv").style.display="flex";showStatus();});
+$("svBody").addEventListener("pointerdown",e=>{svDown=Date.now();$("svBody").setPointerCapture(e.pointerId);pauseStatus();});
+$("svBody").addEventListener("pointerup",e=>{if(Date.now()-svDown<250)stepStatus(e.clientX<$("svBody").getBoundingClientRect().left+$("svBody").clientWidth*.3?-1:1);else playStatus();});
+$("svBody").addEventListener("pointercancel",()=>playStatus());
+$("svClose").onclick=closeStatus;
+$("svDel").onclick=async()=>{pauseStatus();if(!confirm("Delete karannada?"))return playStatus();
+ const s=sv.items[sv.i];closeStatus();await deleteDoc(doc(db,"status",s.id)).catch(e=>alert(e.message));};
+$("svText").onfocus=pauseStatus;$("svText").onblur=()=>{if(sv&&!$("svText").value)playStatus();};
+$("svSend").onclick=async()=>{const t=$("svText").value.trim();if(!t||!sv)return;const s=sv.items[sv.i];closeStatus();
+ try{showScreen("chats",document.querySelector(".navBtn"));await openChat(s.uid);
+  if(chatId)await pushMsg({text:t,replyTo:("Status: "+(s.text||"Photo")).slice(0,200)},t);}catch(e){alert(e.message);}};
+async function postStatus(extra){
+ await addDoc(collection(db,"status"),{uid:me.uid,name:myData.username,at:Date.now(),expire:Date.now()+86400000,...extra});}
+window.addPhotoStatus=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const image=await toBase64(f);if(image.length>900000)return alert("Photo eka loku wadi");
+  await postStatus({image,text:$("statusText").value.trim()});$("statusText").value="";}catch(x){if(x)alert("Photo status danna baha: "+x.message);}};
 function loadStatus(){
  onSnapshot(collection(db,"status"),snap=>{statusDocs=snap.docs;drawStatus();});
  setInterval(drawStatus,60000);}
-$("statusList").addEventListener("click",e=>{const id=e.target.dataset.del;
- if(id&&confirm("Delete karannada?"))deleteDoc(doc(db,"status",id)).catch(err=>alert(err.message));});
 
 /* ---------- Groups ---------- */
 window.createGroup=async()=>{
@@ -1174,5 +1234,9 @@ window.deleteAccount=async()=>{
  }catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<div id="sv"><div id="svBars"></div>
+<div id="svHead"><span></span><button class="mini" id="svDel">Delete</button><button class="mini" id="svClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="svBody"></div>
+<div id="svReply"><input id="svText" placeholder="Reply karanna..." maxlength="500"><button id="svSend">Send</button></div></div>
 </body>
 </html>
