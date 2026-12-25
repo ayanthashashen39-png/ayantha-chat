@@ -649,7 +649,7 @@ function start(user){
   ["hideOnline","hideLastSeen","hidePhoto","privateAcc","disappear"].forEach(k=>$(k).checked=!!p[k]);
   ["enterSend","vibrate","sound"].forEach(k=>$(k).checked=!!pref[k]);
   if(first){first=false;beat();setTimeout(()=>refreshSecurityCenter(),700);const invite=new URLSearchParams(location.search).get("join");if(invite){showScreen("groups");$("groupInviteInput").value=invite;}}});
- loadChatList();loadStatus();watchFriendRequests();
+ loadChatList();loadStatus();watchFriendRequests();watchAnnouncement();watchModeration();
  onSnapshot(doc(db,"banned",me.uid),async b=>{if(!b.exists())return;alert("Your account has been blocked by the admin.");await signOut(auth);location.reload();},()=>{});
  if(isAdmin()&&!$("adminBtn")){const b=document.createElement("button");b.id="adminBtn";b.className="icon";b.innerHTML=svgIcon("shield",19);b.setAttribute("aria-label","Admin panel");b.onclick=()=>adminPanel();document.querySelector("#appBox>.top").appendChild(b);}
  setInterval(()=>{beat();renderMsgs();drawChats();},30000);}
@@ -1070,6 +1070,84 @@ function svgIcon(name,size=18){
 
 /* ---------- Admin ---------- */
 const isAdmin=()=>me?.emailVerified&&me.email?.toLowerCase()==="shashenayantha@gmail.com";
+function addAdminTools(box,d){
+ const all=async(...p)=>(await getDocs(collection(db,...p))).docs;
+ const users=d.u.map(x=>({id:x.id,...x.data()})),banned=new Set(d.bn.map(x=>x.id));
+ const nm=id=>users.find(x=>x.id===id)?.username||id;
+ const when=t=>t?new Date(t).toLocaleString():"-";
+ const wrap=document.createElement("div"),grid=document.createElement("div"),out=document.createElement("pre");
+ wrap.innerHTML='<div class="adminSection"><h3>Admin Tools</h3><small>22 tools</small></div>';
+ grid.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
+ out.style.cssText="white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto";
+ const show=a=>out.textContent=[].concat(a).join("\n")||"Mukuth naha";
+ const log=action=>addDoc(collection(db,"adminLogs"),{action,at:Date.now()}).catch(()=>{});
+ const pick=()=>{const n=(prompt("Username")||"").replace(/^@/,"").toLowerCase();if(!n)return;const x=users.find(y=>y.usernameLower===n);if(!x)alert("User na");return x};
+ const save=(name,text)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click()};
+ const cell=v=>'"'+String(v??"").replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+ const csv=rows=>rows.map(r=>r.map(cell).join(",")).join("\n");
+ const active=ms=>users.filter(x=>x.lastSeen>Date.now()-ms);
+ const names=a=>a.map(x=>"@"+x.username+" · "+when(x.lastSeen));
+ const userAct=async(label,fn)=>{const x=pick();if(!x||x.id===me.uid||!confirm(label+" @"+x.username+"?"))return;await fn(x);await log(label+" @"+x.username);show("Hari: "+label)};
+ const tools=[
+ ["📢 Announcement",async()=>{const text=prompt("Okkoma users lata message");if(!text)return;await setDoc(doc(db,"appSettings","announcement"),{text:text.slice(0,300),at:Date.now()});await log("announcement");show("Yawwa")}],
+ ["🔕 Remove announcement",async()=>{await deleteDoc(doc(db,"appSettings","announcement"));show("Ain kala")}],
+ ["🟢 Active 24h",()=>show(names(active(864e5)))],
+ ["💤 Inactive 30 days",()=>show(names(users.filter(x=>x.lastSeen&&x.lastSeen<Date.now()-30*864e5)))],
+ ["📊 Login types",()=>{const c={};users.forEach(x=>c[x.loginType||"other"]=(c[x.loginType||"other"]||0)+1);show(Object.entries(c).map(e=>e.join(": ")))}],
+ ["✔️ Verified list",()=>show(users.filter(x=>x.verified).map(x=>"@"+x.username))],
+ ["⛔ Banned list",()=>show([...banned].map(id=>"@"+nm(id)))],
+ ["👤 User details",()=>{const x=pick();if(x)show(["@"+x.username,"UID: "+x.id,"Bio: "+(x.bio||"-"),"Login: "+x.loginType,"Last seen: "+when(x.lastSeen),"Device: "+(x.lastLoginDevice||"-")])}],
+ ["🕘 Login history",async()=>{const x=pick();if(x)show((await all("users",x.id,"loginHistory")).map(h=>h.data()).sort((a,b)=>b.at-a.at).slice(0,20).map(h=>when(h.at)+" · "+h.method+" · "+h.device))}],
+ ["🚩 Top reported",()=>{const c={};d.r.forEach(x=>{const k=x.data().against;c[k]=(c[k]||0)+1});show(Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>"@"+nm(k)+": "+n))}],
+ ["🔎 Find error code",async()=>{const q=(prompt("Code (E-XXXXXX)")||"").trim().toUpperCase();if(!q)return;show((await all("errors")).map(e=>e.data()).filter(e=>e.code===q).map(e=>["@"+nm(e.uid),when(e.at),e.message,e.where,e.stack].join("\n")))}],
+ ["👥 Group list",async()=>show((await getDocs(query(collection(db,"chats"),where("isGroup","==",true)))).docs.map(g=>g.data()).map(g=>g.groupName+" · members "+g.participants.length))],
+ ["🔨 Ban / Unban",()=>userAct("Ban/Unban",x=>banned.has(x.id)?deleteDoc(doc(db,"banned",x.id)).then(()=>banned.delete(x.id)):setDoc(doc(db,"banned",x.id),{at:Date.now()}).then(()=>banned.add(x.id)))],
+ ["📝 Clear bio",()=>userAct("Clear bio",x=>updateDoc(doc(db,"users",x.id),{bio:""}))],
+ ["🖼️ Remove photo",()=>userAct("Remove photo",x=>updateDoc(doc(db,"users",x.id),{photo:DEF}))],
+ ["🧹 Expired status",async()=>{const old=d.st.filter(s=>s.data().expire<Date.now());await Promise.all(old.map(s=>deleteDoc(s.ref)));await log("expired status "+old.length);show("Makapu ganana: "+old.length)}],
+ ["⬇️ Users CSV",()=>save("users.csv",csv([["username","uid","login","verified","banned","lastSeen"],...users.map(x=>[x.username,x.id,x.loginType,!!x.verified,banned.has(x.id),when(x.lastSeen)])]))],
+ ["⬇️ Reports CSV",()=>save("reports.csv",csv([["from","against","time"],...d.r.map(x=>x.data()).map(x=>[nm(x.from),nm(x.against),when(x.at)])]))],
+ ["⬇️ Errors JSON",async()=>save("errors.json",JSON.stringify((await all("errors")).map(e=>e.data()),null,1))],
+ ["📜 Admin log",async()=>show((await all("adminLogs")).map(l=>l.data()).sort((a,b)=>b.at-a.at).slice(0,50).map(l=>when(l.at)+" · "+l.action))]
+ ];
+ tools.push(["🚫 Banned words",async()=>{const old=(await getDoc(doc(db,"config","moderation"))).data()?.words||[],r=prompt("Wachana comma walin wen karanna",old.join(","));if(r===null)return;const words=r.split(",").map(w=>w.trim().toLowerCase()).filter(Boolean),esc2=words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));await setDoc(doc(db,"config","moderation"),{words,pattern:words.length?"(?s)(.*[\\s.,!?])?("+esc2.join("|")+")([\\s.,!?].*)?":""});await log("banned words");show(words)}],
+ ["⏱️ Unsuspend",()=>userAct("Unsuspend",x=>deleteDoc(doc(db,"suspensions",x.id)))]);
+ tools.forEach(([label,fn])=>{const b=document.createElement("button");b.className="mini";b.textContent=label;b.onclick=async()=>{try{await fn()}catch(e){show("Error: "+e.message)}};grid.appendChild(b)});
+ wrap.append(grid,out);
+ const before=box.querySelector("#adminQ")?.previousElementSibling;before?before.before(wrap):box.appendChild(wrap);
+}
+let modPattern="",recent=[];
+function watchModeration(){
+ onSnapshot(doc(db,"config","moderation"),s=>{modPattern=s.data()?.pattern||""},()=>{});
+ let timer;
+ onSnapshot(doc(db,"suspensions",me.uid),s=>{
+  clearInterval(timer);document.getElementById("susBar")?.remove();
+  const at=s.data({serverTimestamps:"estimate"})?.at;if(!at||isAdmin())return;
+  const end=at.toMillis()+7200000,bar=document.createElement("div");bar.id="susBar";bar.className="errToast";document.body.appendChild(bar);
+  const tick=()=>{const m=Math.ceil((end-Date.now())/60000);if(m<=0){clearInterval(timer);return bar.remove();}bar.textContent="⛔ Oyawa suspend karala: thawa minithu "+m+" ("+s.data().reason+")";};
+  tick();timer=setInterval(tick,15000);
+ },()=>{});
+ const send=window.sendMsg;
+ window.sendMsg=async(...a)=>{
+  const t=$("text").value.trim().toLowerCase();
+  if(t&&!isAdmin()){
+   const now=Date.now();recent=recent.filter(x=>now-x.at<15000);recent.push({at:now,t});
+   let reason="";
+   if(modPattern&&new RegExp("^(?:"+modPattern.replace("(?s)","")+")$","s").test(t))reason="thahanam wachana";
+   else if(recent.length>10)reason="spam";
+   else if(recent.filter(x=>x.t===t).length>4)reason="eka message eka nawatha nawatha yaweema";
+   if(reason){recent=[];$("text").value="";await setDoc(doc(db,"suspensions",me.uid),{at:serverTimestamp(),reason}).catch(()=>{});alert("Neethi kadima nisa paya 2kata suspend kala: "+reason);return;}
+  }
+  return send(...a);
+ };
+}
+function watchAnnouncement(){
+ onSnapshot(doc(db,"appSettings","announcement"),s=>{
+  document.getElementById("annBar")?.remove();const x=s.data();if(!x)return;
+  const b=document.createElement("button");b.id="annBar";b.className="errToast";b.style.cssText="bottom:auto;top:calc(12px + env(safe-area-inset-top));border-color:var(--accent)";
+  b.textContent="📢 "+x.text+"  ✕";b.onclick=()=>b.remove();document.body.appendChild(b);
+ },()=>{});
+}
 async function adminPanel(q=""){
  if(!isAdmin())return;const box=$("groupInfo");
  try{
@@ -1098,7 +1176,8 @@ async function adminPanel(q=""){
    <div class="diagTools">${btn("refreshErrors","",svgIcon("refresh",14)+" Refresh")}${btn("copyAllErrors","",svgIcon("copy",14)+" Copy all")}${btn("clearErrors","",svgIcon("trash",14)+" Clear logs","danger")}</div>
    <div id="diagList">${errorRows||empty("No runtime errors captured. Monitoring is active while this page is open.")}</div>
    <p class="adminSub" style="text-align:center;margin:20px 0 4px">AYANTHA CHAT PRO · OWNER ACCESS</p>`;
-  const find=()=>{const v=$("adminQ").value.toLowerCase();box.querySelectorAll("#adminUserRows .adminRow").forEach(e=>e.style.display=e.textContent.toLowerCase().includes(v)?"":"none");};
+  addAdminTools(box,{u,r,st,bn});
+   const find=()=>{const v=$("adminQ").value.toLowerCase();box.querySelectorAll("#adminUserRows .adminRow").forEach(e=>e.style.display=e.textContent.toLowerCase().includes(v)?"":"none");};
   $("adminQ").oninput=find;find();
   box.onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const{a,id}=b.dataset;
    if(a==="close")return box.style.display="none";
@@ -1275,5 +1354,68 @@ window.deleteAccount=async()=>{
 <div id="svHead"><span></span><button class="mini" id="svDel">Delete</button><button class="mini" id="svClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="svBody"></div>
 <div id="svReply"><input id="svText" placeholder="Reply karanna..." maxlength="500"><button id="svSend">Send</button></div></div>
+<style>
+#fxBtn{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 72px);z-index:150;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text)}
+#fxPanel{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:220;max-width:500px;margin:auto;max-height:70vh;overflow:auto;padding:14px;border-radius:22px;background:var(--card);color:var(--text);border:1px solid var(--line);grid-template-columns:1fr 1fr;gap:8px}
+#fxPanel button{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--input);color:var(--text)}
+body.fxBlur #chat,body.fxBlur #chatList{filter:blur(6px)}body.fxBlur #chat:active,body.fxBlur #chatList:active{filter:none}
+.fxSp{background:currentColor;border-radius:4px}.fxSp.show{background:none}
+#fxCount{font-size:11px;color:var(--muted);text-align:right}
+#fxLock{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+</style>
+<script>
+(()=>{
+const g=id=>document.getElementById(id),text=g("text"),chat=g("chat"),head=g("chatWith");
+if(!text||!chat||!head)return;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem("fx_"+k))??d}catch{return d}};
+const set=(k,v)=>{try{localStorage.setItem("fx_"+k,JSON.stringify(v))}catch{}};
+const key=()=>head.textContent.trim();
+const put=v=>{text.value=(text.value?text.value+" ":"")+v;text.focus()};
+const needChat=()=>key()&&chat.offsetParent?true:(alert("Mulinma chat ekak open karanna"),false);
+const msgs=()=>[...chat.querySelectorAll("[data-id]")];
+const list=(k,label)=>{const a=get(k,[]),r=prompt(label+"\n"+a.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nAluth ekak type karanna, makanna -number");if(!r)return;if(/^-\d+$/.test(r))a.splice(-r-1,1);else a.push(r);set(k,a)};
+const F=[
+["📝 Saved notes",()=>list("notes","Saved notes")],
+["⚡ Quick replies",()=>{const a=get("quick",["Hari","Passe kiyannam","Thank you"]),r=prompt(a.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nNumber ekak, nathnam aluth reply ekak");if(!r)return;if(a[r-1])put(a[r-1]);else{a.push(r);set("quick",a)}}],
+["🕒 Schedule msg",()=>{if(!needChat())return;const m=prompt("Message"),n=+prompt("Minithu keeyakin?");if(m&&n>0){set("sched",[...get("sched",[]),{m,k:key(),t:Date.now()+n*60000}]);alert("App eka saha e chat eka open nam yawanawa")}}],
+["⏰ Reminder",()=>{const m=prompt("Mathak karanna ona de"),n=+prompt("Minithu keeyakin?");if(m&&n>0)setTimeout(()=>alert("⏰ "+m),n*60000)}],
+["✅ To-do list",()=>list("todo","To-do")],
+["🎤 Voice typing",()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert("Me browser eke support naha");const r=new R();r.lang=prompt("Language: si-LK / en-US","si-LK")||"si-LK";r.onresult=e=>put(e.results[0][0].transcript);r.start()}],
+["🔊 Read aloud",()=>{const m=msgs().pop();if(m&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(m.innerText))}],
+["🌐 Translate",()=>{const t=text.value||prompt("Translate karanna ona text");if(t)open("https://translate.google.com/?sl=auto&tl=si&text="+encodeURIComponent(t),"_blank","noopener")}],
+["📊 Chat stats",()=>{if(needChat())alert("Penena messages: "+msgs().length+"\nWachana: "+msgs().reduce((n,m)=>n+m.innerText.split(/\s+/).length,0))}],
+["💾 Export chat",()=>{if(!needChat())return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([chat.innerText],{type:"text/plain"}));a.download="chat.txt";a.click()}],
+["🔒 App lock",async()=>{if(get("pin")){if(confirm("PIN lock eka off karannada?"))set("pin",null);return}const p=prompt("Aluth PIN (ankha 4+)");if(/^\d{4,}$/.test(p||""))set("pin",await hash(p))}],
+["🙈 Privacy blur",()=>set("blur",document.body.classList.toggle("fxBlur"))],
+["📍 My location",()=>navigator.geolocation?.getCurrentPosition(p=>put("https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude),()=>alert("Location permission naha"))],
+["🎲 Dice",()=>put("🎲 "+(1+Math.floor(Math.random()*6)))],
+["🪙 Coin flip",()=>put(Math.random()<.5?"🪙 Head":"🪙 Tail")],
+["⬆️ Chat top",()=>chat.scrollTo({top:0,behavior:"smooth"})]
+];
+const hash=async p=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p)))].join(".");
+const btn=document.createElement("button"),panel=document.createElement("div");
+btn.id="fxBtn";btn.textContent="✨";btn.setAttribute("aria-label","Extra features");panel.id="fxPanel";
+btn.onclick=()=>panel.style.display=panel.style.display==="grid"?"none":"grid";
+F.forEach(([n,f])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{panel.style.display="none";f()};panel.appendChild(b)});
+const hint=document.createElement("small");hint.textContent="Auto: drafts · *bold* · _italic_ · ||spoiler|| · character count";panel.appendChild(hint);
+document.body.append(btn,panel);
+const count=document.createElement("div");count.id="fxCount";text.closest(".row")?.before(count);
+let cur="";const drafts=get("drafts",{});
+setInterval(()=>{
+ const k=key();
+ if(k!==cur){cur=k;if(k)text.value=drafts[k]||""}else if(k){drafts[k]=text.value;set("drafts",drafts)}
+ count.textContent=text.value?text.value.length+"/2000":"";
+ const s=get("sched",[]),i=s.findIndex(x=>x.t<=Date.now()&&x.k===k);
+ if(i>=0&&!text.value&&chat.offsetParent){const[x]=s.splice(i,1);set("sched",s);text.value=x.m;window.sendMsg()}
+},1000);
+const re=/(\*[^*\n]+\*|\b_[^_\n]+_\b|\|\|[^|\n]+\|\|)/;
+const format=()=>{const w=document.createTreeWalker(chat,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode()){const n=w.currentNode;if(re.test(n.data)&&n.parentElement.closest("[data-id]")&&!n.parentElement.closest("a,button,small,b,i,.fxSp"))a.push(n)}
+ a.forEach(n=>n.replaceWith(...n.data.split(re).map(p=>{if(!re.test(p))return p;const sp=p.startsWith("||"),el=document.createElement(sp?"span":p[0]==="*"?"b":"i");el.textContent=sp?p.slice(2,-2):p.slice(1,-1);if(sp){el.className="fxSp";el.onclick=()=>el.classList.toggle("show")}return el})))};
+new MutationObserver(format).observe(chat,{childList:true,subtree:true});
+if(get("blur"))document.body.classList.add("fxBlur");
+const lock=()=>{if(!get("pin")||g("fxLock"))return;const d=document.createElement("div"),i=document.createElement("input");d.id="fxLock";i.type="password";i.inputMode="numeric";i.placeholder="PIN";i.oninput=async()=>{if(await hash(i.value)===get("pin"))d.remove()};d.append("🔒",i);document.body.appendChild(d)};
+lock();let away=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>30000)lock()});
+})();
+</script>
 </body>
 </html>
