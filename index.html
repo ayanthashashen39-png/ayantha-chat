@@ -454,7 +454,7 @@ const tr=s=>{if(typeof s!=="string")return s;const m=s.trim().match(/^(.*?)([^\x
  const e=s.match(/^([^A-Za-z\u0D80-\u0DFF]+)(.+)$/s);if(e&&T[e[2].trim()])return e[1]+T[e[2].trim()][i];
  if(s.includes("\n"))return s.split("\n").map(tr).join("\n");
  return s};
-for(const [k,v] of Object.entries({"Link eka thawama danna na": ["No link has been added yet", "Link eka thawama danna na"], "Message eka hoyaganna bari una.": ["Couldn't find the message.", "Message eka hoyaganna bari una."], "Pinned message eka ain karannada?": ["Remove the pinned message?", "Pinned message eka ain karannada?"], "Message eka current loaded messages athule naha. Search/Load older messages use karanna.": ["Message isn't loaded. Use Search or Load older messages.", "Message eka current loaded messages athule naha. Search/Load older messages use karanna."], "Forward una": ["Forwarded", "Forward una"], "Group eken ain wenawada?": ["Leave this group?", "Group eken ain wenawada?"], "Group eken successfully ain una.": ["You left the group.", "Group eken successfully ain una."], "Okkoma users lata message": ["Message to all users", "Okkoma users lata message"], "Wachana comma walin wen karanna": ["Separate words with commas", "Wachana comma walin wen karanna"], "Message (his thibboth default message eka)": ["Message (empty uses the default)", "Message (his thibboth default message eka)"], "eka message eka nawatha nawatha yaweema": ["sending the same message repeatedly", "eka message eka nawatha nawatha yaweema"], "Okkoma users lata lock karannada?": ["Lock the app for all users?", "Okkoma users lata lock karannada?"], "User na:": ["User not found:", "User na:"], "Kenek wath thoragaththe naha": ["No one selected", "Kenek wath thoragaththe naha"], "Aluth ekak type karanna, makanna -number": ["Type a new one, or -number to delete", "Aluth ekak type karanna, makanna -number"], "Number ekak, nathnam aluth reply ekak": ["A number, or a new reply", "Number ekak, nathnam aluth reply ekak"], "App eka saha e chat eka open nam yawanawa": ["Sends while the app and that chat are open", "App eka saha e chat eka open nam yawanawa"], "Mathak karanna ona de": ["What should I remind you about?", "Mathak karanna ona de"], "Translate karanna ona text": ["Text to translate", "Translate karanna ona text"], "PIN lock eka off karannada?": ["Turn off PIN lock?", "PIN lock eka off karannada?"], "Paya 1k notification naha": ["No notifications for 1 hour", "Paya 1k notification naha"], "\u2190 Media: mukuth naha": ["\u2190 No media", "\u2190 Media: mukuth naha"], "Links naha": ["No links", "Links naha"], "Link eka copy karanna": ["Copy the link", "Link eka copy karanna"], "Balanna": ["View", "Balanna"], "Yawanna": ["Send", "Yawanna"]}))if(!T[k])T[k]=[v[0],v[0]];
+for(const [k,v] of Object.entries({"Link eka thawama danna na": ["No link has been added yet", "Link eka thawama danna na"], "Message eka hoyaganna bari una.": ["Couldn't find the message.", "Message eka hoyaganna bari una."], "Pinned message eka ain karannada?": ["Remove the pinned message?", "Pinned message eka ain karannada?"], "Message eka current loaded messages athule naha. Search/Load older messages use karanna.": ["Message isn't loaded. Use Search or Load older messages.", "Message eka current loaded messages athule naha. Search/Load older messages use karanna."], "Forward una": ["Forwarded", "Forward una"], "Group eken ain wenawada?": ["Leave this group?", "Group eken ain wenawada?"], "Group eken successfully ain una.": ["You left the group.", "Group eken successfully ain una."], "Okkoma users lata message": ["Message to all users", "Okkoma users lata message"], "Wachana comma walin wen karanna": ["Separate words with commas", "Wachana comma walin wen karanna"], "Message (his thibboth default message eka)": ["Message (empty uses the default)", "Message (his thibboth default message eka)"], "eka message eka nawatha nawatha yaweema": ["sending the same message repeatedly", "eka message eka nawatha nawatha yaweema"], "Okkoma users lata lock karannada?": ["Lock the app for all users?", "Okkoma users lata lock karannada?"], "User na:": ["User not found:", "User na:"], "Kenek wath thoragaththe naha": ["No one selected", "Kenek wath thoragaththe naha"], "Aluth ekak type karanna, makanna -number": ["Type a new one, or -number to delete", "Aluth ekak type karanna, makanna -number"], "Number ekak, nathnam aluth reply ekak": ["A number, or a new reply", "Number ekak, nathnam aluth reply ekak"], "App eka saha e chat eka open nam yawanawa": ["Sends while the app and that chat are open", "App eka saha e chat eka open nam yawanawa"], "Mathak karanna ona de": ["What should I remind you about?", "Mathak karanna ona de"], "Translate karanna ona text": ["Text to translate", "Translate karanna ona text"], "PIN lock eka off karannada?": ["Turn off PIN lock?", "PIN lock eka off karannada?"], "Paya 1k notification naha": ["No notifications for 1 hour", "Paya 1k notification naha"], "\u2190 Media: mukuth naha": ["\u2190 No media", "\u2190 Media: mukuth naha"], "No links": ["No links", "Links naha"], "Link eka copy karanna": ["Copy the link", "Link eka copy karanna"], "Balanna": ["View", "Balanna"], "Yawanna": ["Send", "Yawanna"]}))if(!T[k])T[k]=[v[0],v[0]];
 window.ayTr=tr;
 for(const f of ["alert","confirm","prompt"]){const o=window[f].bind(window);window[f]=(a,...r)=>o(tr(a),...r);}
 const user="#chat,#chatWith,#myName,#myBio,#chatList,#statusList";
@@ -1726,7 +1726,7 @@ if(menu){
  const add=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>setTimeout(fn);menu.appendChild(b)};
  if(old){old.style.display="none";add("Chat options",()=>old.click())}
  add("✨ Tools",()=>g("fxBtn")?.click());
- add("👥 Group tools",()=>{const x=g("gxBtn");x?.style.display==="block"?x.click():alert("Group chat ekaka witharai")});
+ add("👥 Group tools",()=>{const x=g("gxBtn");x?.style.display==="block"?x.click():alert("Only in group chats")});
 }
 })();
 </script>
@@ -1753,9 +1753,9 @@ const media=()=>{
  const box=document.createElement("div"),close=document.createElement("button");box.id="mediaBox";close.textContent="← Media";close.onclick=()=>box.remove();box.appendChild(close);
  const imgs=[...chat.querySelectorAll("[data-id] img:not(.pfp)")];
  imgs.forEach(i=>{const c=document.createElement("img");c.src=i.src;c.alt="Photo";c.onclick=()=>{g("viewer").querySelector("img").src=c.src;g("viewer").style.cssText="display:flex;z-index:260"};box.appendChild(c)});
- if(!imgs.length)close.textContent="← Media: mukuth naha";document.body.appendChild(box);
+ if(!imgs.length)close.textContent="← No media";document.body.appendChild(box);
 };
-const links=()=>alert([...new Set(chat.innerText.match(/https?:\/\/\S+/g)||[])].join("\n")||"Links naha");
+const links=()=>alert([...new Set(chat.innerText.match(/https?:\/\/\S+/g)||[])].join("\n")||"No links");
 [["Media",media],["Links",links]].forEach(([n,f])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>setTimeout(f);menu?.prepend(b)});
 const chips=document.querySelector(".chips"),list=g("chatList");
 if(chips&&list){
@@ -1835,6 +1835,47 @@ c.onpointerdown=e=>{x.beginPath();x.moveTo(...pos(e))};c.onpointermove=e=>{if(!e
 '✨ Fancy text'(){open('Fancy text',inp('v','Type in English')+'<div></div>');const m=(s,U,L)=>s.replace(/[a-z]/gi,c=>String.fromCodePoint(c<='Z'?U+c.charCodeAt()-65:L+c.charCodeAt()-97));q('#v').oninput=()=>{q('div').innerHTML='';[[0x1D5D4,0x1D5EE],[0x1D608,0x1D622],[0x1D670,0x1D68A]].forEach(([U,L])=>{const t=m(q('#v').value,U,L),b=el(btn(''));b.textContent=t;b.onclick=()=>{const i=d.getElementById('text');if(i){i.value+=t;i.dispatchEvent(new Event('input'))}box.style.display='none'};q('div').append(b)})}}};
 window.sayvoTools=()=>{open('SAYVO tools',Object.keys(F).map(btn).join(''));B.querySelectorAll('button').forEach(b=>b.onclick=()=>F[b.textContent]())};
 })();
+</script>
+<style>#chatHead{position:relative!important;z-index:60!important}#chatHead #more{overflow:visible!important}</style>
+<style>#cxBar{position:fixed;left:8px;right:8px;bottom:84px;z-index:300;max-width:500px;margin:auto;display:none;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px;border-radius:16px;background:var(--card);color:var(--text);border:1px solid var(--accent)}#cxDown{position:fixed;right:12px;bottom:90px;z-index:70;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);display:none}#cxNet{position:fixed;top:0;left:0;right:0;z-index:999;background:#b42318;color:#fff;text-align:center;font-size:13px;padding:calc(env(safe-area-inset-top) + 4px) 0 4px;display:none}.cxSel{outline:3px solid #22d3ee}</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const $=i=>document.getElementById(i),chat=$("chat"),text=$("text"),menu=document.querySelector("#more>div");if(!chat||!text||!menu)return;
+const add=(tag,id,t)=>{const e=document.createElement(tag);e.id=id;e.textContent=t;document.body.append(e);return e};
+const bar=add("div","cxBar",""),down=add("button","cxDown","↓"),net=add("div","cxNet","No internet connection");
+const who=()=>$("chatWith")?.textContent.trim()||"";
+const show=(label,buttons)=>{bar.textContent="";const s=document.createElement("span");s.textContent=label;s.style.width="100%";s.style.textAlign="center";bar.append(s);buttons.forEach(([n,f])=>{const b=document.createElement("button");b.className="mini";b.textContent=n;b.onclick=f;bar.append(b)});bar.style.display="flex"};
+const hide=()=>bar.style.display="none";
+/* offline */
+const online=()=>net.style.display=navigator.onLine?"none":"block";addEventListener("online",online);addEventListener("offline",online);online();
+/* latest message */
+chat.addEventListener("scroll",()=>down.style.display=chat.scrollHeight-chat.scrollTop-chat.clientHeight>300?"block":"none",{passive:true});
+down.onclick=()=>chat.scrollTo({top:chat.scrollHeight,behavior:"smooth"});
+/* length counter */
+const count=document.createElement("small");count.style.cssText="position:fixed;right:14px;bottom:72px;z-index:70;color:var(--muted)";document.getElementById("chatBox").append(count);
+text.maxLength=2000;text.addEventListener("input",()=>count.textContent=text.value.length>1500?text.value.length+"/2000":"");
+/* undo send */
+let timer;const send=window.sendMsg,undoOn=()=>localStorage.getItem("sv_undo")==="1";
+if(send)window.sendMsg=(...a)=>{if(!undoOn()||!text.value.trim())return send(...a);if(timer)return;const to=who(),stop=()=>{clearTimeout(timer);timer=0;hide()};
+show("Sending in 4 seconds",[["Undo",stop]]);timer=setTimeout(()=>{stop();if(who()===to&&$("chatBox").classList.contains("open"))send(...a)},4000)};
+/* *bold* _italic_ ~strike~ */
+const tags={"*":"b","_":"i","~":"s"};
+const format=()=>chat.querySelectorAll("[data-id]").forEach(m=>{const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT),list=[];while(w.nextNode())list.push(w.currentNode);
+list.forEach(n=>{if(n.parentElement.closest("a,button,small,b,i,s"))return;const p=n.data.split(/(?<=^|\s)([*_~])(?=\S)(.+?)(?<=\S)\1(?=\s|$)/);if(p.length<4)return;const f=document.createDocumentFragment();for(let i=0;i<p.length;i+=3){f.append(p[i]);if(p[i+1]){const e=document.createElement(tags[p[i+1]]);e.textContent=p[i+2];f.append(e)}}n.replaceWith(f)})});
+new MutationObserver(format).observe(chat,{childList:true,subtree:true});
+/* select, copy, share */
+let picking=false;const picked=()=>[...chat.querySelectorAll(".cxSel")].map(m=>{const c=m.cloneNode(true);c.querySelectorAll("small,button,img").forEach(x=>x.remove());return c.textContent.trim()}).filter(Boolean).join("\n");
+const end=()=>{picking=false;chat.querySelectorAll(".cxSel").forEach(m=>m.classList.remove("cxSel"));hide()};
+chat.addEventListener("click",e=>{const m=e.target.closest("[data-id]");if(picking&&m){e.preventDefault();e.stopPropagation();m.classList.toggle("cxSel")}},true);
+const select=()=>{picking=true;show("Tap messages to select",[["Copy",()=>{const t=picked();if(t)navigator.clipboard.writeText(t).then(end)}],["Share",()=>{const t=picked();if(!t)return;if(navigator.share)navigator.share({text:t}).then(end).catch(()=>{});else alert("Sharing is not supported here")}],["Cancel",end]])};
+/* other items */
+const jump=()=>{const d=[...chat.querySelectorAll(".day")];show(d.length?"Jump to date":"No dates loaded yet",[...d.slice(-8).map(x=>[x.textContent,()=>{hide();x.scrollIntoView()}]),["Close",hide]])};
+const note=()=>{const k="sv_note_"+who(),v=prompt("Private note about this chat (saved on this phone only)",localStorage.getItem(k)||"");if(v!==null)localStorage.setItem(k,v)};
+const me=()=>{text.value="Add me on SAYVO Messenger: "+($("myName")?.textContent.trim()||"");text.dispatchEvent(new Event("input"));text.focus()};
+const toggle=()=>{localStorage.setItem("sv_undo",undoOn()?"0":"1");alert(undoOn()?"Undo send is on":"Undo send is off")};
+[["☑️ Select messages",select],["📅 Jump to date",jump],["🗒️ Chat note",note],["🪪 Share my username",me],["↩️ Undo send on/off",toggle]].forEach(([n,f])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>setTimeout(f);menu.append(b)});
+const reset=()=>{end();count.textContent="";down.style.display="none"};new MutationObserver(()=>{if(!$("chatBox").classList.contains("open"))reset()}).observe($("chatBox"),{attributes:true,attributeFilter:["class"]});
+});
 </script>
 </body>
 </html>
