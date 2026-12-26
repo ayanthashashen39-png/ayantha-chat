@@ -350,7 +350,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div id="quick"><button onclick="addEmoji('😀')">😀</button><button onclick="addEmoji('😂')">😂</button><button onclick="addEmoji('😍')">😍</button><button onclick="addEmoji('🥰')">🥰</button><button onclick="addEmoji('😎')">😎</button><button onclick="addEmoji('😢')">😢</button><button onclick="addEmoji('😡')">😡</button><button onclick="addEmoji('👍')">👍</button><button onclick="addEmoji('🙏')">🙏</button><button onclick="addEmoji('🔥')">🔥</button><button onclick="addEmoji('❤️')">❤️</button><button onclick="addEmoji('🎉')">🎉</button></div>
 <div class="row">
 <div class="pill"><button class="icon" aria-label="Emoji" onclick="document.getElementById('quick').classList.toggle('show')" aria-label="Emoji"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
-<input id="text" placeholder="Type a message..." maxlength="2000" oninput="typingNow()" onkeydown="enterKey(event)">
+<textarea id="text" rows="1" placeholder="Type a message..." maxlength="2000" oninput="typingNow()" onkeydown="enterKey(event)"></textarea>
 <label class="icon" aria-label="Photo"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 1 0 .1 0"/></svg><input type="file" accept="image/*" hidden onchange="sendPhoto(event)"></label></div>
 <button id="voiceBtn" class="icon" aria-label="Voice"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button id="sendBtn" class="icon" onclick="sendMsg()" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -362,7 +362,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div id="screen-status" class="screen"><div class="box">
 <h2>Status</h2>
 <div class="myCard" onclick="document.getElementById('statusText').focus()"><span class="statusAddIcon"><svg class="svgIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><div><b>My Status</b><br><small>Status update ekak danna</small></div></div>
-<div class="row"><input id="statusText" placeholder="Status ekak danna" maxlength="300"><button onclick="addStatus()">Post</button></div>
+<div class="row"><select id="statusAudience" aria-label="Status audience"><option value="all">Okkoma</option><option value="friends">Yaluwo witharai</option><option value="pick">Thoragaththa aya</option></select>
+<input id="statusText" placeholder="Status ekak danna" maxlength="300"><button onclick="addStatus()">Post</button></div>
 <div class="row"><label class="mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Photo status<input type="file" accept="image/*" hidden onchange="addPhotoStatus(event)"></label><label>Paata <input type="color" id="statusBg" value="#5b16c9" style="width:52px;padding:2px"></label></div>
 <h4>Recent Updates</h4><div id="statusList"></div>
 </div></div>
@@ -530,7 +531,7 @@ function applyDesign(){const r=document.documentElement;r.removeAttribute("style
  Object.entries(v).forEach(([k,x])=>r.style.setProperty(k,x));}
 applyDesign();
 window.setUi=(k,v)=>{ui[k]=v;if(k==="theme")delete ui.wall;applyDesign();store.set("ui",JSON.stringify(ui));};
-window.resetDesign=()=>{store.del("ui");ui={};applyDesign();};
+window.resetDesign=()=>{if(!confirm("Design reset karannada?"))return;["ui","ay_profile_accent","ay_premium_style"].forEach(store.del);location.reload();};
 window.savePref=el=>{pref[el.id]=el.checked;store.set("pref",JSON.stringify(pref));};
 // Short original notification tones (Web Audio); browsers unlock audio after a user gesture.
 let chatAudio=null,audioUnlocked=false;
@@ -546,7 +547,7 @@ function playChatSound(kind="receive"){
 }
 
 Object.keys(pref).forEach(k=>$(k).checked=pref[k]);
-window.enterKey=e=>{if(e.key==="Enter"&&pref.enterSend)sendMsg();};
+window.enterKey=e=>{if(e.key==="Enter"&&pref.enterSend&&!e.shiftKey){e.preventDefault();sendMsg();}};
 
 const toBase64=file=>new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
  img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,600/Math.max(img.width,img.height));
@@ -649,7 +650,7 @@ function start(user){
   ["hideOnline","hideLastSeen","hidePhoto","privateAcc","disappear"].forEach(k=>$(k).checked=!!p[k]);
   ["enterSend","vibrate","sound"].forEach(k=>$(k).checked=!!pref[k]);
   if(first){first=false;beat();setTimeout(()=>refreshSecurityCenter(),700);const invite=new URLSearchParams(location.search).get("join");if(invite){showScreen("groups");$("groupInviteInput").value=invite;}}});
- loadChatList();loadStatus();watchFriendRequests();watchAnnouncement();watchModeration();
+ loadChatList();loadStatus();watchFriendRequests();watchAnnouncement();watchModeration();if(!document.getElementById("gxBtn"))groupExtras();
  onSnapshot(doc(db,"banned",me.uid),async b=>{if(!b.exists())return;alert("Your account has been blocked by the admin.");await signOut(auth);location.reload();},()=>{});
  if(isAdmin()&&!$("adminBtn")){const b=document.createElement("button");b.id="adminBtn";b.className="icon";b.innerHTML=svgIcon("shield",19);b.setAttribute("aria-label","Admin panel");b.onclick=()=>adminPanel();document.querySelector("#appBox>.top").appendChild(b);}
  setInterval(()=>{beat();renderMsgs();drawChats();},30000);}
@@ -805,8 +806,8 @@ function loadChatList(){
   const before=Object.fromEntries(chatDocs.map(c=>[c.id,c.updatedAt]));
   chatDocs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   const fresh=firstSnap?[]:chatDocs.filter(c=>c.lastFrom&&c.lastFrom!==me.uid&&c.updatedAt>(before[c.id]||0)&&!list_("muted").includes(c.id));
-  if(fresh.length){playChatSound("receive");if(pref.vibrate)navigator.vibrate?.(60);
-   if(document.hidden&&window.Notification?.permission==="granted")try{new Notification("Ayantha Chat",{body:"New message"});}catch{}}
+  if(fresh.length){playChatSound("receive");if(pref.vibrate)navigator.vibrate?.([200,100,200]);
+   window.ayNotify?.("Ayantha Chat","Aluth message ekak awa");}
   firstSnap=false;drawChats();
   chatDocs.filter(c=>!c.isGroup).forEach(c=>need(c.participants.find(x=>x!==me.uid)));});}
 
@@ -1141,6 +1142,21 @@ function watchModeration(){
   return send(...a);
  };
 }
+function groupExtras(){
+ const btn=document.createElement("button"),panel=document.createElement("div");
+ btn.id="gxBtn";btn.textContent="👥";btn.setAttribute("aria-label","Group tools");panel.id="gxPanel";document.body.append(btn,panel);
+ const boss=()=>chatData&&(chatData.ownerId===me?.uid||chatData.participants?.[0]===me?.uid||chatData.admins?.includes(me?.uid));
+ const members=async()=>Promise.all(chatData.participants.map(async id=>({id,name:(await getDoc(doc(db,"users",id))).data()?.username||id})));
+ const add=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=async()=>{panel.style.display="none";try{await fn()}catch(e){alert(e.message)}};panel.appendChild(b)};
+ add("👤 Members",async()=>alert((await members()).map(m=>"@"+m.name+(m.id===chatData.ownerId?" (owner)":chatData.admins?.includes(m.id)?" (admin)":"")).join("\n")));
+ add("@ Mention",async()=>{const list=await members(),n=prompt("Username (all = okkoma)\n"+list.map(m=>m.name).join(", "));if(n)$("text").value+=(n==="all"?list.map(m=>"@"+m.name).join(" "):"@"+n)+" "});
+ add("➖ Remove member",async()=>{if(!boss())return alert("Admin ta witharai");const id=chatId,n=(prompt("Username")||"").toLowerCase(),m=(await members()).find(x=>x.name.toLowerCase()===n);if(!m||m.id===me.uid||m.id===chatData.ownerId)return alert("Ain karanna baha");if(!confirm("@"+m.name+" ain karannada?"))return;
+  const change={participants:arrayRemove(m.id)};if(chatData.admins?.includes(m.id))change.admins=arrayRemove(m.id);await updateDoc(doc(db,"chats",id),change);alert("Ain kala")});
+ add("🔇 Admins only",async()=>{if(!boss())return alert("Admin ta witharai");const v=!chatData.adminsOnly;await updateDoc(doc(db,"chats",chatId),{adminsOnly:v});alert(v?"Dan admins ta witharai msg danna puluwan":"Okkotama msg danna puluwan")});
+ btn.onclick=()=>panel.style.display=panel.style.display==="grid"?"none":"grid";
+ setInterval(()=>{const on=!!chatData?.isGroup;btn.style.display=on?"block":"none";if(!on)panel.style.display="none";
+  const lock=on&&chatData.adminsOnly&&!boss(),t=$("text");t.disabled=lock;t.placeholder=lock?"Admins ta witharai":"Type a message...";},800);
+}
 function watchAnnouncement(){
  onSnapshot(doc(db,"appSettings","announcement"),s=>{
   document.getElementById("annBar")?.remove();const x=s.data();if(!x)return;
@@ -1270,13 +1286,25 @@ $("svText").onfocus=pauseStatus;$("svText").onblur=()=>{if(sv&&!$("svText").valu
 $("svSend").onclick=async()=>{const t=$("svText").value.trim();if(!t||!sv)return;const s=sv.items[sv.i];closeStatus();
  try{showScreen("chats",document.querySelector(".navBtn"));await openChat(s.uid);
   if(chatId)await pushMsg({text:t,replyTo:("Status: "+(s.text||"Photo")).slice(0,200)},t);}catch(e){alert(e.message);}};
+async function audienceIds(){
+ const mode=$("statusAudience").value;if(mode==="all")return["*"];
+ const ids=new Set([me.uid]);
+ if(mode==="friends"){
+  for(const [mine,other] of [["from","to"],["to","from"]])(await getDocs(query(collection(db,"friendRequests"),where(mine,"==",me.uid)))).forEach(d=>{if(d.data().status==="accepted")ids.add(d.data()[other])});
+ }else{
+  for(const n of (prompt("Usernames (comma walin)")||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)){const d=await getDoc(doc(db,"usernames",n));if(!d.exists())throw new Error("User na: "+n);ids.add(d.data().uid)}
+  if(ids.size<2)throw new Error("Kenek wath thoragaththe naha");
+ }
+ return[...ids].slice(0,500);
+}
 async function postStatus(extra){
- await addDoc(collection(db,"status"),{uid:me.uid,name:myData.username,at:Date.now(),expire:Date.now()+86400000,...extra});}
+ await addDoc(collection(db,"status"),{uid:me.uid,name:myData.username,at:Date.now(),expire:Date.now()+86400000,allowed:await audienceIds(),...extra});}
 window.addPhotoStatus=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{const image=await toBase64(f);if(image.length>900000)return alert("Photo eka loku wadi");
   await postStatus({image,text:$("statusText").value.trim()});$("statusText").value="";}catch(x){if(x)alert("Photo status danna baha: "+x.message);}};
 function loadStatus(){
- onSnapshot(collection(db,"status"),snap=>{statusDocs=snap.docs;drawStatus();});
+ const parts={};
+ ["*",me.uid].forEach(k=>onSnapshot(query(collection(db,"status"),where("allowed","array-contains",k)),snap=>{parts[k]=snap.docs;statusDocs=[...new Map(Object.values(parts).flat().map(d=>[d.id,d])).values()];drawStatus();}));
  setInterval(drawStatus,60000);}
 
 /* ---------- Groups ---------- */
@@ -1415,6 +1443,80 @@ new MutationObserver(format).observe(chat,{childList:true,subtree:true});
 if(get("blur"))document.body.classList.add("fxBlur");
 const lock=()=>{if(!get("pin")||g("fxLock"))return;const d=document.createElement("div"),i=document.createElement("input");d.id="fxLock";i.type="password";i.inputMode="numeric";i.placeholder="PIN";i.oninput=async()=>{if(await hash(i.value)===get("pin"))d.remove()};d.append("🔒",i);document.body.appendChild(d)};
 lock();let away=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>30000)lock()});
+})();
+</script>
+<style>
+textarea#text{flex:1;min-width:0;resize:none;background:transparent;border:0!important;box-shadow:none!important;color:var(--text);font:inherit;font-size:16px;max-height:110px;padding:10px 6px;outline:0}
+body[data-premium="glass"]{background-image:radial-gradient(600px 400px at 0 0,#7c3aed66,transparent),radial-gradient(600px 500px at 100% 100%,#06b6d455,transparent)!important}
+body[data-premium="glass"] :is(.chatItem,.group,.myCard,.pill,#bottomNav){background:rgba(255,255,255,.09)!important;backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.22)!important;box-shadow:0 10px 30px rgba(124,58,237,.35)!important}
+body[data-premium="classic"]{background-image:none!important}
+body[data-premium="classic"] :is(.chatItem,.group,.myCard){border-radius:6px!important;box-shadow:none!important;backdrop-filter:none}
+</style>
+<script>
+(()=>{
+const g=id=>document.getElementById(id),text=g("text");
+const p=localStorage.getItem("ay_premium_style");if(p)document.body.dataset.premium=p;
+/* keyboard stays open */
+["pointerdown","mousedown"].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest('[onclick^="sendMsg"]'))e.preventDefault()},true));
+const grow=()=>{text.style.height="auto";if(text.value)text.style.height=Math.min(text.scrollHeight,110)+"px"};
+text.addEventListener("input",grow);
+document.addEventListener("click",e=>{if(e.target.closest('[onclick^="sendMsg"]')){text.focus();setTimeout(grow,50)}});
+const chat=g("chat");
+new MutationObserver(()=>{const w=document.createTreeWalker(chat,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(n.data.trim().includes("\n"))n.parentElement.style.whiteSpace="pre-line"}}).observe(chat,{childList:true,subtree:true});
+/* back button */
+const shown=id=>{const el=g(id);return el&&getComputedStyle(el).display!=="none"};
+const back=()=>{
+ if(shown("fxPanel")){g("fxPanel").style.display="none";return true}
+ if(shown("viewer")){g("viewer").style.display="none";return true}
+ if(shown("sv")){g("svClose").click();return true}
+ if(shown("groupInfo")){g("groupInfo").style.display="none";return true}
+ if(g("chatBox").classList.contains("open")){window.closeChat();return true}
+ const home=document.querySelector(".navBtn");
+ if(home&&!home.classList.contains("active")){home.click();return true}
+ return false;
+};
+let armed=false;
+const arm=()=>{if(!armed){armed=true;history.pushState({ay:1},"")}};
+document.addEventListener("click",arm,true);
+addEventListener("popstate",()=>{armed=false;if(back())arm();else history.back()});
+})();
+</script>
+<style>
+#gxBtn{display:none;position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 122px);z-index:150;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+#gxPanel{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:220;grid-template-columns:1fr 1fr;gap:8px;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+#gxPanel button{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--input);color:var(--text)}
+#toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:1000;max-width:440px;margin:auto;padding:12px 16px;border-radius:16px;background:var(--card);color:var(--text);border:1px solid var(--accent);white-space:pre-line;max-height:60vh;overflow:auto}
+#statusList .statusRow{margin:10px 12px;padding:12px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--card)),var(--card));border:1px solid var(--line);box-shadow:0 8px 24px #0003}
+#statusList .statusRow .av{padding:2px;background:var(--card);box-shadow:0 0 0 3px #22c55e,0 0 14px #22c55e88}
+#statusList .statusRow.seenAll{opacity:.65}#statusList .statusRow.seenAll .av{box-shadow:0 0 0 3px #777}
+#statusText,#statusAudience{border:1px solid var(--line);border-radius:16px;padding:12px;margin:5px 0;background:var(--input);color:var(--text)}
+body.saver *{animation:none!important;transition:none!important;backdrop-filter:none!important}
+</style>
+<script>
+(()=>{
+const hist=[];let timer;
+window.ayNotify=async(title,body,system=true)=>{
+ hist.unshift(new Date().toLocaleTimeString()+" · "+body);hist.length=Math.min(hist.length,30);
+ let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.onclick=()=>t.remove();document.body.appendChild(t)}
+ t.textContent=body;clearTimeout(timer);timer=setTimeout(()=>t.remove(),Math.min(12000,3000+body.length*40));
+ if(system&&window.Notification?.permission==="granted"&&!(+localStorage.getItem("ay_quiet")>Date.now()))try{(await navigator.serviceWorker.ready).showNotification(title,{body:body.slice(0,120),tag:"ay",renotify:true})}catch{}
+};
+window.alert=m=>window.ayNotify("Ayantha Chat",String(m));
+document.addEventListener("click",()=>{if(window.Notification?.permission==="default")Notification.requestPermission()},{once:true});
+let install,wake;addEventListener("beforeinstallprompt",e=>{e.preventDefault();install=e});
+addEventListener("offline",()=>alert("Internet naha"));addEventListener("online",()=>alert("Internet aawa"));
+const panel=document.getElementById("fxPanel");
+[["🔔 Notification history",()=>alert(hist.join("\n")||"Mukuth naha")],
+["🌙 Quiet 1 hour",()=>{localStorage.setItem("ay_quiet",Date.now()+36e5);alert("Paya 1k notification naha")}],
+["📲 Install app",()=>install?install.prompt():alert("Chrome menu → Add to Home screen")],
+["⛶ Fullscreen",()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()],
+["📤 Share app",()=>navigator.share?navigator.share({title:"Ayantha Chat",url:location.origin+location.pathname}):navigator.clipboard.writeText(location.href)],
+["💡 Screen on",async()=>{if(wake){await wake.release();wake=null;alert("Off")}else{wake=await navigator.wakeLock.request("screen");alert("On")}}],
+["🔋 Battery saver",()=>document.body.classList.toggle("saver")],
+["🧮 Calculator",()=>{const e=prompt("Udaharana: (25+5)*3");if(e&&/^[\d+\-*/(). ]+$/.test(e))try{alert(e+" = "+Function("return ("+e+")")())}catch{alert("Waradiyi")}}],
+["⏱️ Stopwatch",()=>{if(window.swStart){alert("Thappara "+((Date.now()-window.swStart)/1000).toFixed(1));window.swStart=0}else{window.swStart=Date.now();alert("Patan gaththa. Nawaththanna aye obanna")}}],
+["🔑 Password maker",()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";prompt("Copy karaganna",[...crypto.getRandomValues(new Uint32Array(16))].map(n=>c[n%c.length]).join(""))}]
+].forEach(([n,f])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{panel.style.display="none";f()};panel?.insertBefore(b,panel.lastElementChild)});
 })();
 </script>
 </body>
