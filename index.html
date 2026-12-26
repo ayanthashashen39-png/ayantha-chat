@@ -642,11 +642,16 @@ onAuthStateChanged(auth,async user=>{
 function start(user){
  if(started)return;started=true;me=user;
  const deviceLabel=(navigator.userAgent||"Browser").slice(0,180);const userRef=doc(db,"users",me.uid);
- getDoc(userRef).then(s=>{const old=s.data()?.lastLoginDevice;if(old&&old!==deviceLabel)alert("Security alert: this account was opened from a different browser/device.");updateDoc(userRef,{lastLoginDevice:deviceLabel,lastLoginAt:Date.now()}).catch(()=>{});}).catch(()=>{});
- setDoc(doc(db,"users",me.uid,"loginHistory",String(Date.now())),{at:Date.now(),device:deviceLabel,method:me.providerData?.[0]?.providerId||"unknown"}).catch(()=>{});
+ const history=collection(db,"users",me.uid,"loginHistory");
+ getDocs(query(history,orderBy("at"),limitToLast(1))).catch(()=>null).then(h=>{
+  const old=h?.docs[0]?.data().device;if(old&&old!==deviceLabel)alert("Security alert: this account was opened from a different browser/device.");
+  setDoc(doc(history,String(Date.now())),{at:Date.now(),device:deviceLabel,method:me.providerData?.[0]?.providerId||"unknown"}).catch(()=>{});
+ });
+ updateDoc(userRef,{lastLoginDevice:"",lastLoginAt:Date.now()}).catch(()=>{});
  $("authBox").style.display="none";$("appBox").style.display="block";$("bottomNav").style.display="flex";
  let first=true;
  onSnapshot(doc(db,"users",me.uid),s=>{myData=s.data();if(!myData)return;
+  window.ayName=myData.username;
   $("myName").textContent="@"+myData.username;
   $("myBio").textContent=myData.bio||"Online";
   if(document.activeElement!==$("bio"))$("bio").value=myData.bio||"";
@@ -655,7 +660,7 @@ function start(user){
   ["hideOnline","hideLastSeen","hidePhoto","privateAcc","disappear"].forEach(k=>$(k).checked=!!p[k]);
   ["enterSend","vibrate","sound"].forEach(k=>$(k).checked=!!pref[k]);
   if(first){first=false;beat();setTimeout(()=>refreshSecurityCenter(),700);const invite=new URLSearchParams(location.search).get("join");if(invite){showScreen("groups");$("groupInviteInput").value=invite;}}});
- loadChatList();loadStatus();watchFriendRequests();watchAnnouncement();watchModeration();window.ayName=myData.username;if(!document.getElementById("gxBtn"))groupExtras();
+ loadChatList();loadStatus();watchFriendRequests();watchAnnouncement();watchModeration();watchMaintenance();if(!document.getElementById("gxBtn"))groupExtras();
  onSnapshot(doc(db,"banned",me.uid),async b=>{if(!b.exists())return;alert("Your account has been blocked by the admin.");await signOut(auth);location.reload();},()=>{});
  if(isAdmin()&&!$("adminBtn")){const b=document.createElement("button");b.id="adminBtn";b.className="icon";b.innerHTML=svgIcon("shield",19);b.setAttribute("aria-label","Admin panel");b.onclick=()=>adminPanel();document.querySelector("#appBox>.top").appendChild(b);}
  setInterval(()=>{beat();renderMsgs();drawChats();},30000);}
@@ -1082,7 +1087,7 @@ function addAdminTools(box,d){
  const nm=id=>users.find(x=>x.id===id)?.username||id;
  const when=t=>t?new Date(t).toLocaleString():"-";
  const wrap=document.createElement("div"),grid=document.createElement("div"),out=document.createElement("pre");
- wrap.innerHTML='<div class="adminSection"><h3>Admin Tools</h3><small>22 tools</small></div>';
+ wrap.innerHTML='<div class="adminSection"><h3>Admin Tools</h3><small>23 tools</small></div>';
  grid.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
  out.style.cssText="white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto";
  const show=a=>out.textContent=[].concat(a).join("\n")||"Mukuth naha";
@@ -1118,6 +1123,13 @@ function addAdminTools(box,d){
  ];
  tools.push(["🚫 Banned words",async()=>{const old=(await getDoc(doc(db,"config","moderation"))).data()?.words||[],r=prompt("Wachana comma walin wen karanna",old.join(","));if(r===null)return;const words=r.split(",").map(w=>w.trim().toLowerCase()).filter(Boolean),esc2=words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));await setDoc(doc(db,"config","moderation"),{words,pattern:words.length?"(?s)(.*[\\s.,!?])?("+esc2.join("|")+")([\\s.,!?].*)?":""});await log("banned words");show(words)}],
  ["⏱️ Unsuspend",()=>userAct("Unsuspend",x=>deleteDoc(doc(db,"suspensions",x.id)))]);
+ tools.unshift(["🚧 Maintenance ON/OFF",async()=>{
+  const ref=doc(db,"config","maintenance"),on=!(await getDoc(ref)).data()?.on;
+  let text="";
+  if(on){const r=prompt("Message (his thibboth default message eka)","");if(r===null)return;text=r.trim().slice(0,300);}
+  else if(!confirm("Maintenance off karannada?"))return;
+  await setDoc(ref,{on,text});await log("maintenance "+(on?"on":"off"));show("Maintenance: "+(on?"ON":"OFF"));
+ }]);
  tools.forEach(([label,fn])=>{const b=document.createElement("button");b.className="mini";b.textContent=label;b.onclick=async()=>{try{await fn()}catch(e){show("Error: "+e.message)}};grid.appendChild(b)});
  wrap.append(grid,out);
  const before=box.querySelector("#adminQ")?.previousElementSibling;before?before.before(wrap):box.appendChild(wrap);
@@ -1161,6 +1173,18 @@ function groupExtras(){
  btn.onclick=()=>panel.style.display=panel.style.display==="grid"?"none":"grid";
  setInterval(()=>{const on=!!chatData?.isGroup;btn.style.display=on?"block":"none";if(!on)panel.style.display="none";
   const lock=on&&chatData.adminsOnly&&!boss(),t=$("text");t.disabled=lock;t.placeholder=lock?"Admins ta witharai":"Type a message...";},800);
+}
+function watchMaintenance(){
+ onSnapshot(doc(db,"config","maintenance"),s=>{
+  document.getElementById("mtBar")?.remove();const x=s.data();if(!x?.on)return;
+  let si=false;try{si=localStorage.getItem("lang")==="si"}catch{}
+  const bar=document.createElement("div"),title=document.createElement("b"),body=document.createElement("span");
+  bar.id="mtBar";bar.setAttribute("role","alert");
+  bar.style.cssText="display:flex;flex-direction:column;gap:4px;margin:8px 4px;padding:12px 14px;border-radius:16px;border:1px solid #f59e0b;background:#fef3c7;color:#78350f;font-size:14px";
+  title.textContent=si?"⚠️ Site එක නඩත්තු කරමින් පවතී":"⚠️ Site is under maintenance";
+  body.textContent=x.text||(si?"Bugs ඉක්මනින් හදනවා. ඔබට වන අපහසුතාවට කනගාටුයි.":"We are fixing bugs quickly. Sorry for the inconvenience.");
+  bar.append(title,body);document.getElementById("searchPanel")?.after(bar);
+ },()=>{});
 }
 function watchAnnouncement(){
  onSnapshot(doc(db,"appSettings","announcement"),s=>{
@@ -1612,6 +1636,21 @@ fab.onclick=open;close.onclick=hide;
 const card=scr.querySelector(".myCard");if(card){card.removeAttribute("onclick");card.onclick=open}
 document.querySelectorAll(".navBtn").forEach(b=>b.addEventListener("click",hide));
 addEventListener("popstate",hide);
+})();
+</script>
+<style>body:not(:has(#appBox[style*="block"])) :is(#fxBtn,#fxPanel){display:none!important}</style>
+<style>
+#fxBtn,#gxBtn{display:none!important}
+.moreBtn{background:none!important;border:0!important;color:var(--text);font-size:24px;min-width:40px;padding:4px 8px!important}
+</style>
+<script>
+(()=>{
+const panel=document.getElementById("fxPanel");
+panel?.querySelectorAll("button").forEach(b=>{if(/^(🎲|🪙|⏱|🔑|🧮|⬆)/u.test(b.textContent))b.remove()});
+const add=(host,open)=>{if(!host)return;const b=document.createElement("button");b.className="moreBtn";b.textContent="⋮";b.setAttribute("aria-label","More");b.onclick=e=>{e.stopPropagation();open()};host.appendChild(b)};
+const tools=()=>document.getElementById("fxBtn")?.click();
+add(document.querySelector("#appBox .top"),tools);
+add(document.querySelector("#chatHead .row"),()=>{const g=document.getElementById("gxBtn");g&&g.style.display==="block"?g.click():tools()});
 })();
 </script>
 </body>
