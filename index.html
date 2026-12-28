@@ -384,6 +384,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <label class="item">Profile photo wenas karanna<input type="file" accept="image/*" hidden onchange="setPfp(event)"><span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label>
 <div class="item"><input id="bio" placeholder="Bio ekak liyanna" maxlength="80" style="flex:1"><button class="mini" onclick="saveBio()">Save</button></div></details>
 
+<div class="item">SAYVO tools <button class="mini" onclick="sayvoTools()">Open</button></div>
 <details class="group"><summary><svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10"/></svg>Appearance</summary>
 <div class="item">Theme<span class="seg"><button onclick="setUi('theme','dark')">Dark</button><button onclick="setUi('theme','light')">Light</button><button onclick="setUi('theme','amoled')">Black</button></span></div>
 <div class="item">Color<span class="seg"><button class="dotBtn" style="background:#8b12ff" aria-label="#8b12ff" onclick="setUi('accent','#8b12ff')"></button><button class="dotBtn" style="background:#0a84ff" aria-label="#0a84ff" onclick="setUi('accent','#0a84ff')"></button><button class="dotBtn" style="background:#00a884" aria-label="#00a884" onclick="setUi('accent','#00a884')"></button><button class="dotBtn" style="background:#ec4899" aria-label="#ec4899" onclick="setUi('accent','#ec4899')"></button><button class="dotBtn" style="background:#f97316" aria-label="#f97316" onclick="setUi('accent','#f97316')"></button></span></div>
@@ -391,7 +392,6 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <label class="item">Chat wallpaper<input type="file" accept="image/*" hidden onchange="setBgPhoto(event)"><span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label>
 <div class="item">Premium style <span class="seg"><button onclick="setPremiumStyle('glass')">Glass</button><button onclick="setPremiumStyle('classic')">Classic</button></span></div>
 <div class="item">Profile accent <input type="color" id="profileAccent" value="#8b12ff" onchange="setProfileAccent(this.value)" style="width:58px;padding:4px"></div>
-<div class="item">SAYVO tools (10 new)<button class="mini" onclick="sayvoTools()">Open</button></div>
 <div class="item">Language / භාෂාව<button class="mini langBtn" onclick="toggleLang()"></button></div>
 <div class="item">Design eka reset karanna<button class="mini" onclick="resetDesign()">Reset</button></div></details>
 
@@ -491,7 +491,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {initializeAppCheck,ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,setPersistence,browserLocalPersistence,browserSessionPersistence,sendPasswordResetEmail,sendEmailVerification,multiFactor,TotpMultiFactorGenerator,getMultiFactorResolver}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,terminate,clearIndexedDbPersistence,getFirestore,doc,setDoc,getDoc,updateDoc,deleteDoc,collection,query,where,getDocs,addDoc,onSnapshot,orderBy,serverTimestamp,writeBatch,increment,limitToLast,arrayUnion,arrayRemove}
+import {deleteField,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,terminate,clearIndexedDbPersistence,getFirestore,doc,setDoc,getDoc,updateDoc,deleteDoc,collection,query,where,getDocs,addDoc,onSnapshot,orderBy,serverTimestamp,writeBatch,increment,limitToLast,arrayUnion,arrayRemove}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // UBE FIREBASE CONFIG EKA DANNA
@@ -534,10 +534,11 @@ const THEMES={dark:{},
  light:{"--bg":"#f4f2f8","--card":"#fff","--input":"#eae6f2","--text":"#17121f","--muted":"#6f667f","--other":"#fff","--chatBg":"#f4f2f8"},
  amoled:{"--bg":"#000","--card":"#0d0d0f","--input":"#1a1a1e","--other":"#1a1a1e","--chatBg":"#000"}};
 function applyDesign(){const r=document.documentElement;r.removeAttribute("style");
- const v={...THEMES[ui.theme||"dark"]};if(ui.accent)v["--accent"]=ui.accent;else if(localStorage.getItem("ay_profile_accent"))v["--accent"]=localStorage.getItem("ay_profile_accent");if(ui.font)v["--font"]=ui.font;if(ui.wall)v["--chatBg"]=ui.wall;
+ const v={...THEMES[ui.theme||"dark"]};if(ui.accent)v["--accent"]=ui.accent;else if(localStorage.getItem("ay_profile_accent"))v["--accent"]=localStorage.getItem("ay_profile_accent");if(ui.font)v["--font"]=ui.font;if(ui.wall)v["--chatBg"]=v["--wallChoice"]=ui.wall;
  Object.entries(v).forEach(([k,x])=>r.style.setProperty(k,x));}
 applyDesign();
 window.setUi=(k,v)=>{ui[k]=v;if(k==="theme")delete ui.wall;applyDesign();store.set("ui",JSON.stringify(ui));};
+window.svReset=async()=>{const m=auth.currentUser?.email;if(!m)return alert("Please log in first");try{await sendPasswordResetEmail(auth,m);alert("Password email sent to "+m)}catch(e){alert(e.code||e.message)}};
 window.resetDesign=()=>{if(!confirm("Design reset karannada?"))return;["ui","ay_profile_accent","ay_premium_style"].forEach(store.del);location.reload();};
 window.savePref=el=>{pref[el.id]=el.checked;store.set("pref",JSON.stringify(pref));};
 // Short original notification tones (Web Audio); browsers unlock audio after a user gesture.
@@ -1587,7 +1588,7 @@ const panel=document.getElementById("fxPanel");
 })();
 </script>
 <style>
-body.ly{--bg:#f6f0fd;--card:#fbf8ff;--input:#efe7fb;--text:#1f1430;--muted:#6d627c;--line:#e3d7f5;--other:#fff;--chatBg:#f6f0fd;--accent:#6d28d9;background:#f6f0fd!important;color:var(--text)}
+body.ly{--bg:#f6f0fd;--card:#fbf8ff;--input:#efe7fb;--text:#1f1430;--muted:#6d627c;--line:#e3d7f5;--other:#fff;--chatBg:var(--wallChoice,#f6f0fd);background:#f6f0fd!important;color:var(--text)}
 body.ly :is(#appBox,.screen,.box,#chatBox,#chatHead,.top){background-color:#f6f0fd!important;color:var(--text);border-color:var(--line)}
 body.ly .brand,body.ly .brand i{color:#6d28d9;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
 body.ly .brandMark{display:none}
@@ -1814,7 +1815,7 @@ d.body.append(box);const H=box.querySelector('h3'),B=H.nextElementSibling;let T;
 box.firstChild.lastChild.onclick=()=>{clearInterval(T);box.style.display='none'};
 const open=(t,h)=>{clearInterval(T);H.textContent=t;B.innerHTML=h;box.style.display='flex'};
 const q=s=>B.querySelector(s),btn=t=>`<button class="mini" style="margin:4px">${t}</button>`,inp=(id,p,type='text')=>`<input id="${id}" class="wide" type="${type}" placeholder="${p}">`;
-const zoom=v=>d.documentElement.style.zoom=v;zoom(localStorage.getItem('sv_zoom')||1);
+localStorage.removeItem('sv_zoom');
 const F={
 '❌ Tic-Tac-Toe'(){open('Tic-Tac-Toe',`<p>You are X</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${'<button class="mini" style="height:70px;font-size:28px">&nbsp;</button>'.repeat(9)}</div>${btn('New game')}`);
 const c=[...B.querySelectorAll('button')],n=c.pop(),p=q('p'),g=Array(9).fill('');n.onclick=F['❌ Tic-Tac-Toe'];
@@ -1825,7 +1826,6 @@ const find=m=>free.find(j=>{g[j]=m;const w=win(m);g[j]='';return w});put(find('O
 '✊ Rock paper scissors'(){open('Rock paper scissors',['✊','✋','✌️'].map(btn).join('')+'<p></p>');const a=['✊','✋','✌️'];B.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const c=Math.random()*3|0;q('p').textContent=`${a[i]} vs ${a[c]}: ${['Draw','You win 🎉','You lose'][(i-c+3)%3]}`})},
 '🧠 Memory game'(){const a=[...'🍎🍌🍇🍓🍍🥝🍎🍌🍇🍓🍍🥝'].sort(()=>Math.random()-.5);open('Memory game',`<p>Find the pairs</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${a.map(()=>'<button class="mini" style="height:58px;font-size:26px">?</button>').join('')}</div>`);
 const c=[...B.querySelectorAll('button')];let one=null,busy,done=0,moves=0;c.forEach((b,i)=>b.onclick=()=>{if(busy||b.textContent!=='?')return;b.textContent=a[i];if(one===null){one=i;return}moves++;const j=one;one=null;if(a[i]===a[j]){if(++done===6)q('p').textContent=`Done in ${moves} moves 🎉`}else{busy=1;setTimeout(()=>{b.textContent=c[j].textContent='?';busy=0},700)}})},
-'🔤 Font size'(){open('Font size',btn('Small')+btn('Normal')+btn('Large'));B.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const v=[.9,1,1.12][i];zoom(v);localStorage.setItem('sv_zoom',v)})},
 '🎨 Drawing pad'(){open('Drawing pad','<canvas width="300" height="300" style="background:#fff;border-radius:12px;touch-action:none;max-width:100%"></canvas><br><input type="color" value="#7b2cff">'+btn('Clear')+btn('Save'));const c=q('canvas'),x=c.getContext('2d'),[cl,sv]=B.querySelectorAll('button');const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};const clear=()=>{x.fillStyle='#fff';x.fillRect(0,0,300,300)};clear();
 c.onpointerdown=e=>{x.beginPath();x.moveTo(...pos(e))};c.onpointermove=e=>{if(!e.buttons)return;x.lineTo(...pos(e));x.strokeStyle=q('input').value;x.lineWidth=4;x.lineCap='round';x.stroke()};cl.onclick=clear;sv.onclick=()=>{const a=d.createElement('a');a.href=c.toDataURL();a.download='sayvo-drawing.png';a.click()}},
 '📏 Unit converter'(){const U=[['km → miles',.621371],['miles → km',1.60934],['kg → lb',2.20462],['lb → kg',.453592],['cm → inch',.393701],['inch → cm',2.54]];open('Unit converter',inp('v','Value','number')+`<select class="wide">${U.map(u=>`<option value="${u[1]}">${u[0]}</option>`).join('')}</select><h2>-</h2>`);const f=()=>q('h2').textContent=q('#v').value?+(q('#v').value*q('select').value).toFixed(3):'-';q('#v').oninput=q('select').onchange=f},
@@ -1875,6 +1875,75 @@ const me=()=>{text.value="Add me on SAYVO Messenger: "+($("myName")?.textContent
 const toggle=()=>{localStorage.setItem("sv_undo",undoOn()?"0":"1");alert(undoOn()?"Undo send is on":"Undo send is off")};
 [["☑️ Select messages",select],["📅 Jump to date",jump],["🗒️ Chat note",note],["🪪 Share my username",me],["↩️ Undo send on/off",toggle]].forEach(([n,f])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>setTimeout(f);menu.append(b)});
 const reset=()=>{end();count.textContent="";down.style.display="none"};new MutationObserver(()=>{if(!$("chatBox").classList.contains("open"))reset()}).observe($("chatBox"),{attributes:true,attributeFilter:["class"]});
+});
+</script>
+<style>#chatList.unreadOnly .chatItem:not(:has(.badge)){display:none!important}body.saver #chat [data-id] img:not(.seenImg){filter:blur(18px)}</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const $=i=>document.getElementById(i),get=k=>localStorage.getItem(k),put=(k,v)=>localStorage.setItem(k,v),mq=matchMedia("(prefers-color-scheme: light)");
+/* one theme system */
+const light=on=>{document.body.classList.toggle("ly",on);put("ay_ly",on?"1":"0")};
+const base=window.setUi;window.setUi=(k,v)=>{if(!base)return;base(k,v);if(k==="theme"){put("sv_auto","0");light(v==="light")}};
+const auto=()=>{if(get("sv_auto")!=="1"||!base)return;base("theme",mq.matches?"light":"dark");light(mq.matches)};mq.addEventListener("change",auto);auto();
+const anchor=[...document.querySelectorAll("details.group")].find(d=>d.querySelector("summary").textContent.includes("Appearance"));if(!anchor)return;
+const group=document.createElement("details");group.className="group";group.innerHTML="<summary>✨ More features</summary>";anchor.before(group);
+const item=(name,label,fn)=>{const r=document.createElement("div"),b=document.createElement("button");r.className="item";r.append(name);b.className="mini";b.textContent=label;b.onclick=()=>fn(b);r.append(b);group.append(r);return b};
+const flag=(name,key,apply)=>{const show=b=>{const on=get(key)==="1";b.textContent=on?"On":"Off";apply(on)};show(item(name,"",b=>{put(key,get(key)==="1"?"0":"1");show(b)}))};
+const url=location.origin+location.pathname;
+item("Theme follows phone","Use",()=>{put("sv_auto","1");auto()});
+flag("Show unread chats only","sv_unread",on=>$("chatList")?.classList.toggle("unreadOnly",on));
+flag("Data saver (blur photos until tapped)","sv_saver",on=>document.body.classList.toggle("saver",on));
+document.addEventListener("click",e=>{const i=e.target.closest("#chat [data-id] img");if(document.body.classList.contains("saver")&&i&&!i.classList.contains("seenImg")){e.stopPropagation();e.preventDefault();i.classList.add("seenImg")}},true);
+flag("Ask before opening links","sv_links",()=>{});
+document.addEventListener("click",e=>{const a=e.target.closest("#chat a[href^=http]");if(a&&get("sv_links")==="1"&&!confirm("Open this link?\n"+a.href)){e.preventDefault();e.stopPropagation()}},true);
+item("Invite friends","Share",()=>{const d={title:"SAYVO Messenger",text:"Chat with me on SAYVO Messenger",url};navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>alert("Link copied"))});
+item("Change password","Email me",()=>window.svReset?.());
+item("Send feedback","Write",()=>location.href="mailto:shashenayantha@gmail.com?subject=SAYVO%20feedback");
+item("Full screen","Toggle",()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.());
+item("Update app","Refresh",async()=>{if(!navigator.onLine)return alert("No internet connection");try{for(const k of await caches.keys())await caches.delete(k)}catch{}location.reload()});
+item("Help","View",()=>alert("Hold a message for options.\nUse the menu at the top of a chat for chat tools.\nSettings > Appearance changes theme and colors."));
+});
+</script>
+<style>#chatWith[data-nick]{font-size:0}#chatWith[data-nick]::after{content:attr(data-nick);font-size:18px}#bubbleMenu{white-space:normal!important;max-width:94vw;width:max-content;max-height:50vh;overflow:auto}.chatItem[data-mark]::before{content:attr(data-mark);margin-right:4px}.svHide{display:none!important}.svQ{border-left:3px solid currentColor;padding-left:6px;opacity:.8}#svFold{display:flex;gap:6px;justify-content:center;padding:4px}</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const $=i=>document.getElementById(i),chat=$("chat"),list=$("chatList"),box=$("chatBox"),menu=document.querySelector("#more>div"),bm=$("bubbleMenu");if(!chat||!list||!box||!menu||!bm)return;
+const load=k=>{try{return JSON.parse(localStorage.getItem("sv_"+k))||{}}catch{return{}}},save=(k,o)=>localStorage.setItem("sv_"+k,JSON.stringify(o)),who=()=>$("chatWith").textContent.trim();
+const btn=(p,t,f)=>{const b=document.createElement("button");b.className="mini";b.textContent=t;b.onclick=f;p.append(b);return b};
+/* long-press message */
+let sel;chat.addEventListener("pointerdown",e=>sel=e.target.closest("[data-id]")||sel,true);
+const row=document.createElement("div");row.style.flexWrap="wrap";bm.append(row);const done=()=>bm.style.display="none";
+btn(row,"Delete for me",()=>{done();if(!sel||!confirm("Hide this message on this phone?"))return;const h=load("hidden");h[sel.dataset.id]=1;save("hidden",h);sel.classList.add("svHide")});
+btn(row,"Select text",()=>{done();if(!sel)return;const c=sel.cloneNode(true);c.querySelectorAll("small,button").forEach(x=>x.remove());prompt("Select the part you need",c.textContent.trim())});
+btn(row,"Save photo",()=>{done();const i=sel?.querySelector("img.ph,img[alt=Photo]");if(!i)return alert("This message has no photo");const a=document.createElement("a");a.href=i.src;a.download="sayvo-photo.jpg";a.click()});
+btn(row,"Remind in 1 hour",()=>{done();if(!sel)return;const n=who();setTimeout(()=>alert("Reminder: check your chat with "+n),36e5);alert("Reminder set. Keep the app open.")});
+/* links, code, quote, youtube */
+const re=/(```[^`]+```|`[^`\n]+`|[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d -]{7,}\d|@[a-z0-9._]{3,20})/g;
+const rich=m=>{const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(n=>{if(n.parentElement.closest("a,button,small,code"))return;
+if(n.data.startsWith("> "))n.parentElement.classList.add("svQ");const p=n.data.split(re);if(p.length<2)return;const f=document.createDocumentFragment();p.forEach((t,i)=>{if(!(i%2))return f.append(t);let e;
+if(t[0]==="`"){e=document.createElement("code");e.textContent=t.replace(/`/g,"")}else{e=document.createElement("a");e.textContent=t;e.style.color="inherit";e.style.textDecoration="underline";if(t[0]==="@")e.onclick=()=>navigator.clipboard.writeText(t.slice(1)).then(()=>alert("Username copied"));else e.href=(t.includes("@")?"mailto:":"tel:")+t.replace(/ /g,"")}f.append(e)});n.replaceWith(f)})};
+const yt=m=>{const x=m.textContent.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([\w-]{11})/);if(!x)return;const a=document.createElement("a"),i=new Image();a.href="https://youtu.be/"+x[1];a.target="_blank";a.rel="noopener";i.src="https://i.ytimg.com/vi/"+x[1]+"/mqdefault.jpg";i.style.cssText="display:block;width:220px;max-width:100%;border-radius:10px;margin-top:6px";a.append(i);m.append(a)};
+const scan=()=>{const h=load("hidden");chat.querySelectorAll("[data-id]:not([data-sv])").forEach(m=>{m.dataset.sv=1;if(h[m.dataset.id])m.classList.add("svHide");yt(m);rich(m)})};
+new MutationObserver(scan).observe(chat,{childList:true,subtree:true});scan();
+/* next voice message */
+chat.addEventListener("ended",e=>{const a=[...chat.querySelectorAll("audio")],n=a[a.indexOf(e.target)+1];n?.play().catch(()=>{})},true);
+/* per chat look, nickname, birthday, lock */
+const look=()=>{const c=load("chat")[who()]||{};c.nick?$("chatWith").dataset.nick=c.nick:delete $("chatWith").dataset.nick;chat.style.background=c.wall||"";box.style.setProperty("--accent",c.color||"");
+if(c.bday&&c.bday.slice(5)===new Date().toLocaleDateString("en-CA").slice(5)&&sessionStorage.getItem("sv_b")!==who()){sessionStorage.setItem("sv_b",who());alert("🎂 Today is a birthday: "+(c.nick||who()))}};
+const set=(k,v)=>{const a=load("chat");a[who()]={...a[who()],[k]:v};save("chat",a);look()};
+let was=false;new MutationObserver(()=>{const open=box.classList.contains("open");if(open&&!was)setTimeout(()=>{const pin=(load("chat")[who()]||{}).lock;if(pin&&prompt("Enter the PIN for this chat")!==pin)return window.closeChat?.();look()},50);was=open}).observe(box,{attributes:true,attributeFilter:["class"]});
+const ask=(k,q)=>{const v=prompt(q,(load("chat")[who()]||{})[k]||"");if(v!==null)set(k,v.trim())};
+const swatch=(k,colors)=>{const d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:90px;z-index:300;display:flex;justify-content:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)";["",...colors].forEach(c=>{const b=btn(d,c?" ":"Default",()=>{set(k,c);d.remove()});if(c)b.style.cssText="width:36px;height:36px;border-radius:50%;background:"+c});document.body.append(d)};
+[["✏️ Nickname",()=>ask("nick","Nickname for this chat (empty removes it)")],["🖼️ Wallpaper for this chat",()=>swatch("wall",["#10261f","#1c1530","#102033","#2b1620"])],["🎨 Bubble color",()=>swatch("color",["#0a84ff","#00a884","#ec4899","#f97316"])],["🎂 Birthday",()=>ask("bday","Birthday as YYYY-MM-DD")],["🔒 Lock this chat",()=>ask("lock","New PIN (empty removes the lock)")],["⬆️ Go to first message",()=>chat.scrollTo({top:0,behavior:"smooth"})]].forEach(([t,f])=>btn(menu,t,()=>setTimeout(f)).className="");
+/* chat list: long-press for favourite, folder, unread */
+const fold=document.createElement("div");fold.id="svFold";list.before(fold);let cur="";const marks={fav:"⭐",work:"💼",family:"🏠",unread:"🔵"};
+const paint=()=>{const m=load("marks");list.querySelectorAll("[data-chat]").forEach(i=>{const v=m[i.dataset.chat];v?i.dataset.mark=marks[v]:delete i.dataset.mark;i.classList.toggle("svHide",!!cur&&v!==cur)})};
+[["All",""],["⭐ Favourites","fav"],["💼 Work","work"],["🏠 Family","family"]].forEach(([t,v])=>btn(fold,t,()=>{cur=v;paint()}));
+new MutationObserver(paint).observe(list,{childList:true,subtree:true});paint();
+list.addEventListener("contextmenu",e=>{const i=e.target.closest("[data-chat]");if(!i)return;e.preventDefault();const k=prompt("1 Favourite, 2 Work, 3 Family, 4 Unread, 0 Clear");const v={1:"fav",2:"work",3:"family",4:"unread",0:""}[k];if(v===undefined)return;const m=load("marks");m[i.dataset.chat]=v;save("marks",m);paint()});
+list.addEventListener("click",e=>{const i=e.target.closest("[data-chat]"),m=load("marks");if(i&&m[i.dataset.chat]==="unread"){delete m[i.dataset.chat];save("marks",m);paint()}},true);
+/* unread count in title */
+setInterval(()=>{const n=list.querySelectorAll(".chatItem .badge").length;document.title=(n?"("+n+") ":"")+"SAYVO Messenger"},3000);
 });
 </script>
 </body>
