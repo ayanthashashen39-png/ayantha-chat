@@ -1084,13 +1084,14 @@ function svgIcon(name,size=18){
 
 /* ---------- Admin ---------- */
 const isAdmin=()=>me?.emailVerified&&me.email?.toLowerCase()==="shashenayantha@gmail.com";
+window.ayDl={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","downloadApis"),s=>ok(s.exists()?s.data().list:null),fail),save:list=>setDoc(doc(db,"config","downloadApis"),{list,at:Date.now()})};
 function addAdminTools(box,d){
  const all=async(...p)=>(await getDocs(collection(db,...p))).docs;
  const users=d.u.map(x=>({id:x.id,...x.data()})),banned=new Set(d.bn.map(x=>x.id));
  const nm=id=>users.find(x=>x.id===id)?.username||id;
  const when=t=>t?new Date(t).toLocaleString():"-";
  const wrap=document.createElement("div"),grid=document.createElement("div"),out=document.createElement("pre");
- wrap.innerHTML='<div class="adminSection"><h3>Admin Tools</h3><small>23 tools</small></div>';
+ wrap.innerHTML='<div class="adminSection"><h3>Admin Tools</h3><small>24 tools</small></div>';
  grid.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
  out.style.cssText="white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto";
  const show=a=>out.textContent=[].concat(a).join("\n")||"Mukuth naha";
@@ -1133,6 +1134,7 @@ function addAdminTools(box,d){
   else if(!confirm("Maintenance off karannada?"))return;
   await setDoc(ref,{on,text});await log("maintenance "+(on?"on":"off"));show("Maintenance: "+(on?"ON":"OFF"));
  }]);
+ tools.unshift(["🔌 Download APIs",()=>window.openApiAdmin()]);
  tools.forEach(([label,fn])=>{const b=document.createElement("button");b.className="mini";b.textContent=label;b.onclick=async()=>{try{await fn()}catch(e){show("Error: "+e.message)}};grid.appendChild(b)});
  wrap.append(grid,out);
  const before=box.querySelector("#adminQ")?.previousElementSibling;before?before.before(wrap):box.appendChild(wrap);
@@ -1534,6 +1536,8 @@ new MutationObserver(()=>{const w=document.createTreeWalker(chat,NodeFilter.SHOW
 /* back button */
 const shown=id=>{const el=g(id);return el&&getComputedStyle(el).display!=="none"};
 const back=()=>{
+ if(shown("apiPage")){g("apiClose").click();return true}
+ if(shown("dlPage")){g("dlClose").click();return true}
  if(shown("fxPanel")){g("fxPanel").style.display="none";return true}
  if(shown("viewer")){g("viewer").style.display="none";return true}
  if(shown("sv")){g("svClose").click();return true}
@@ -1945,6 +1949,188 @@ list.addEventListener("click",e=>{const i=e.target.closest("[data-chat]"),m=load
 /* unread count in title */
 setInterval(()=>{const n=list.querySelectorAll(".chatItem .badge").length;document.title=(n?"("+n+") ":"")+"SAYVO Messenger"},3000);
 });
+</script>
+<style>
+#dlPage{display:none;position:fixed;inset:0;z-index:600;overflow:auto;background:var(--card,#15121f);color:var(--text,#fff);padding:calc(10px + env(safe-area-inset-top)) 14px 40px}
+#dlPage .dlWrap{max-width:520px;margin:auto}
+#dlPage :is(input,select,textarea){box-sizing:border-box;width:100%;margin:5px 0;padding:12px;border-radius:12px;border:1px solid var(--line,#8886);background:var(--input,#0002);color:var(--text,#fff);font:inherit;font-size:16px}
+#dlPage button{margin:4px 4px 4px 0;padding:11px 16px;border-radius:12px;border:1px solid var(--line,#8886);background:var(--input,#0002);color:var(--text,#fff);font:inherit}
+#dlPage .dlMain{width:100%;background:#7c3aed;color:#fff;border:0;font-weight:700}
+#dlPage .dlBox{margin:10px 0;padding:12px;border-radius:14px;border:1px solid var(--line,#8886);overflow-wrap:anywhere}
+#dlPage img{max-width:100%;max-height:220px;border-radius:10px}
+#dlMsg{white-space:pre-line;margin:8px 0}
+</style>
+<div id="dlPage" role="dialog" aria-label="Social Download"><div class="dlWrap">
+<button id="dlClose">← Back</button><h2>⬇️ Social Download</h2>
+<input id="dlUrl" type="url" placeholder="FB / TikTok / Insta / YouTube link eka paste karanna">
+<button id="dlGo" class="dlMain">Download link ganna</button>
+<div id="dlMsg" role="status"></div><div id="dlOut"></div>
+<small>Oyage video, nathnam awasara thiyena video witharak download karanna.</small>
+</div></div>
+<style>
+#apiPage{--b:#000;--c:#0c0c0e;--l:#26262b;--t:#f4f4f5;--m:#8b8b93;--inv:#f4f4f5;--it:#111;display:none;position:fixed;inset:0;z-index:650;overflow:auto;background:var(--b);color:var(--t);text-align:left}
+#apiPage.day{--b:#f4f4f6;--c:#fff;--l:#dedee4;--t:#141417;--m:#6b6b74;--inv:#141417;--it:#fff}
+#apiPage .wrap{max-width:520px;margin:auto;padding:0 16px 40px}
+#apiPage header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 0 12px;background:var(--b);border-bottom:1px solid var(--l)}
+#apiPage header b{flex:1;font-size:18px}
+#apiPage button{font:inherit;font-weight:600;color:var(--t);background:transparent;border:1px solid var(--l);border-radius:12px;padding:11px 14px;margin:0}
+#apiPage .pill{border-color:#10b981;border-radius:99px;font-size:14px}
+#apiPage .card{background:var(--c);border:1px solid var(--l);border-radius:20px;padding:20px;margin:16px 0}
+#apiPage .head{display:flex;align-items:center;gap:14px}
+#apiPage .cube{width:46px;height:46px;flex:none;display:grid;place-items:center;border:1px solid var(--l);border-radius:12px}
+#apiPage .name{flex:1;min-width:0;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:16px}
+#apiPage .star{border:0;font-size:22px;padding:4px;color:var(--m)}
+#apiPage .desc{color:var(--m);margin:14px 0;overflow-wrap:anywhere}
+#apiPage .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+#apiPage .solid{background:var(--inv);color:var(--it);border-color:var(--inv)}
+#apiPage :is(input,select){box-sizing:border-box;width:100%;margin:5px 0;padding:12px;border-radius:12px;border:1px solid var(--l);background:var(--b);color:var(--t);font:inherit;font-size:16px}
+#apiState{margin-top:12px;white-space:pre-line}
+</style>
+<div id="apiPage" role="dialog" aria-label="API admin"><div class="wrap">
+<header><button id="apiClose" aria-label="Back">←</button><b>SAYVO API</b><button id="apiNet" class="pill"></button><button id="apiTheme" aria-label="Theme">☀</button></header>
+<div id="apiState" role="status"></div>
+<input id="apiSample" type="url" placeholder="Test karanna link ekak (nattan sample link eka)">
+<div id="dlList"></div>
+<div class="card"><b id="dlFormTitle">Aluth API ekak</b>
+<input id="dlName" placeholder="Nama / endpoint">
+<input id="dlDesc" placeholder="Visthare">
+<input id="dlPf" value="tt,fb,ig,yt" placeholder="Platforms: tt,fb,ig,yt">
+<select id="dlMethod"><option>GET</option><option>POST</option></select>
+<input id="dlEp" placeholder="https://...?url={url}">
+<input id="dlHost" placeholder="X-RapidAPI-Host (ona nam)">
+<input id="dlKey" placeholder="API key (ona nam)" autocomplete="off">
+<input id="dlBody" placeholder='POST body: {"url":"{url}"}'>
+<div class="two"><button id="dlCancel">Clear</button><button id="dlSave" class="solid">Save</button></div>
+<div class="two"><button id="dlReset">Default API</button></div></div>
+</div></div>
+<script>
+(()=>{
+const g=id=>document.getElementById(id),STORE="ay_dl_apis",page=g("dlPage");
+const NAMES={tt:"TikTok",fb:"Facebook",ig:"Instagram",yt:"YouTube"};
+const TEST={tt:"https://www.tiktok.com/@scout2015/video/6718335390845095173",yt:"https://youtu.be/jNQXAC9IVRw"};
+const defaults=()=>[
+{name:"/api/tiktok2",desc:"HashuZz",pf:"tt",method:"GET",ep:"https://hashuzz-apis.vercel.app/api/tiktok2?url={url}",host:"",key:"",body:""},
+{name:"/api/facebook2",desc:"HashuZz",pf:"fb",method:"GET",ep:"https://hashuzz-apis.vercel.app/api/facebook2?url={url}",host:"",key:"",body:""},
+{name:"/api/instagram2",desc:"HashuZz",pf:"ig",method:"GET",ep:"https://hashuzz-apis.vercel.app/api/instagram2?url={url}",host:"",key:"",body:""},
+{name:"/api/instagram",desc:"HashuZz",pf:"ig",method:"GET",ep:"https://hashuzz-apis.vercel.app/api/instagram?url={url}",host:"",key:"",body:""},
+{name:"TikWM (free)",pf:"tt",method:"GET",ep:"https://www.tikwm.com/api/?hd=1&url={url}",host:"",key:"",body:""},
+{name:"RapidAPI All-in-One (key ona)",pf:"tt,fb,ig,yt",method:"POST",ep:"https://social-download-all-in-one.p.rapidapi.com/v1/social/autolink",host:"social-download-all-in-one.p.rapidapi.com",key:"",body:'{"url":"{url}"}'}];
+let apis=defaults(),editing=-1,unsub=null;
+const adm=()=>!!window.ayDl?.isAdmin();
+const sync=()=>{if(unsub||!window.ayDl)return;unsub=window.ayDl.watch(list=>{apis=Array.isArray(list)?list:defaults();draw()},e=>{unsub=null;g("apiState").textContent="API list eka load karanna bari: "+e.code})};
+const commit=async(next,done)=>{
+ if(!adm())return false;g("apiState").textContent="Save wenawa...";
+ try{await window.ayDl.save(next);apis=next;draw();g("apiState").textContent="✅ "+done;return true}
+ catch(e){g("apiState").textContent="❌ Save une naha: "+(e.code||e.message)+"\nFirestore rules balanna.";return false}};
+const platform=u=>{let h;try{h=new URL(u).hostname}catch{return null}
+ const is=(...d)=>d.some(x=>h===x||h.endsWith("."+x));
+ return is("tiktok.com")?"tt":is("facebook.com","fb.watch","fb.com")?"fb":is("instagram.com")?"ig":is("youtube.com","youtu.be")?"yt":null};
+const has=(a,p)=>a.pf.split(",").map(s=>s.trim()).includes(p);
+/* ona API response ekaka media links hoyanawa */
+function collect(json,base){
+ const out=[],seen=new Set();let thumb="",title="";
+ const walk=(v,key,ctx)=>{
+  if(Array.isArray(v))return v.forEach(x=>walk(x,key,ctx));
+  if(v&&typeof v==="object"){const label=[v.quality,v.label,v.resolution,v.type,v.extension||v.ext].filter(x=>typeof x==="string"||typeof x==="number").join(" ");
+   return Object.entries(v).forEach(([k,x])=>walk(x,k,label||ctx))}
+  if(typeof v!=="string"||!v)return;
+  if(/^title$/i.test(key)){title=title||v;return}
+  let link=v;if(v.startsWith("/")&&!v.startsWith("//")&&base)try{link=new URL(v,base).href}catch{}
+  if(!/^https:\/\//i.test(link))return;
+  if(/cover|thumb|avatar|picture|image_url/i.test(key)){if(!thumb&&!/avatar/i.test(key))thumb=link;return}
+  if(!/url|link|video|audio|download|media|music|play|src|mp4|mp3|^(hd|sd|data|result|results)$/i.test(key))return;
+  if(/^(source|original|input|permalink|profile|author|creator|owner|channel|website)|(source|profile|author|page)_?url$/i.test(key)||/\/\/(www\.)?(t\.me|wa\.me|whatsapp\.com|chat\.whatsapp\.com|github\.com)\//i.test(link))return;
+  if(/tiktok\.com\/@|youtube\.com\/watch|youtu\.be\/|instagram\.com\/(p|reel)\/|facebook\.com\/.*(videos|reel|watch)/i.test(link))return;
+  if(seen.has(link))return;seen.add(link);
+  const names={play:"Video (no watermark)",hdplay:"Video HD",wmplay:"Video (watermark)",music:"Audio"};
+  out.push({url:link,label:names[key]||ctx||key})};
+ walk(json,"","");return{links:out,thumb,title}}
+async function call(a,link){
+ if(/rapidapi/i.test(a.ep)&&!a.key)throw Error("API key eka naha (admin ta kiyanna)");
+ const headers={},opt={method:a.method,headers};
+ if(a.host)headers["X-RapidAPI-Host"]=a.host;
+ if(a.key)headers["X-RapidAPI-Key"]=a.key;
+ if(a.method==="POST"){headers["Content-Type"]="application/json";opt.body=(a.body||'{"url":"{url}"}').split("{url}").join(JSON.stringify(link).slice(1,-1))}
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);opt.signal=ctl.signal;
+ try{
+  const r=await fetch(a.ep.split("{url}").join(encodeURIComponent(link)),opt);
+  if(!r.ok)throw Error("HTTP "+r.status+({401:" - key eka waradi",403:" - key eka waradi / subscribe karala naha",404:" - API address eka waradi",429:" - limit eka iwarai"}[r.status]||""));
+  const j=await r.json(),res=collect(j,a.ep);
+  if(!res.links.length)throw Error(String(j.msg||j.message||j.error||"Download link ekak awe naha").slice(0,150));
+  return res;
+ }catch(e){
+  if(e.name==="AbortError")throw Error("Time out - API eka reply karanne naha");
+  if(e instanceof TypeError)throw Error("Connect wenna bari (API down, nathnam browser requests block karanawa)");
+  if(e instanceof SyntaxError)throw Error("API eken awe waradi response ekak");
+  throw e;
+ }finally{clearTimeout(t)}}
+async function save(url,name,btn){
+ btn.disabled=true;const old=btn.textContent;btn.textContent="Download wenawa...";
+ try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download=name+(/audio/.test(b.type)?".mp3":/image/.test(b.type)?".jpg":".mp4");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ catch{g("dlMsg").textContent="Kelinma save karanna bari. 'Open' obala video eka hold karala save karanna."}
+ btn.disabled=false;btn.textContent=old}
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+let run=0;
+g("dlGo").onclick=async()=>{
+ const link=g("dlUrl").value.trim(),p=platform(link),msg=g("dlMsg"),out=g("dlOut"),me=++run;out.textContent="";
+ if(!p){msg.textContent="FB, TikTok, Insta nathnam YouTube link ekak danna";return}
+ const list=apis.filter(a=>has(a,p)).sort((x,y)=>!!y.star-!!x.star);
+ if(!list.length){msg.textContent=NAMES[p]+" walata API ekak naha. Admin ta kiyanna.";return}
+ const errors=[];
+ for(const a of list){
+  msg.textContent=a.name+" eken gannawa...";
+  try{const res=await call(a,link);if(me!==run)return;
+   msg.textContent="✅ "+a.name;const box=el("div","","dlBox");
+   if(res.thumb){const i=el("img");i.src=res.thumb;i.alt="";box.append(i)}
+   if(res.title)box.append(el("p",res.title));
+   res.links.slice(0,12).forEach((l,n)=>{const row=el("div"),b=el("button","⬇️ "+l.label),o=el("a","Open");
+    b.onclick=()=>save(l.url,NAMES[p]+"-"+(n+1),b);o.href=l.url;o.target="_blank";o.rel="noopener noreferrer";o.style.color="inherit";row.append(b,o);box.append(row)});
+   out.append(box);return}
+  catch(e){if(me!==run)return;errors.push("❌ "+a.name+": "+e.message)}}
+ msg.textContent=errors.join("\n")};
+const fields=["dlName","dlDesc","dlPf","dlMethod","dlEp","dlHost","dlKey","dlBody"],keys=["name","desc","pf","method","ep","host","key","body"];
+const clear=()=>{editing=-1;fields.forEach(f=>g(f).value="");g("dlPf").value="tt,fb,ig,yt";g("dlMethod").value="GET";g("dlFormTitle").textContent="Aluth API ekak"};
+const results=new Map();
+const net=()=>{g("apiNet").textContent=navigator.onLine?"📶 Online":"⚠️ Offline"};
+addEventListener("online",net);addEventListener("offline",net);
+function draw(){
+ const list=g("dlList");list.textContent="";
+ apis.forEach((a,i)=>{const card=el("div","","card"),head=el("div","","head"),status=el("div",results.get(a.ep)||"");
+  const b=(parent,t,f,cls)=>{const x=el("button",t,cls);x.onclick=f;parent.append(x);return x};
+  head.append(el("div","⬡","cube"),el("div",a.name,"name"));
+  b(head,a.star?"★":"☆",()=>commit(apis.map((x,n)=>n===i?{...x,star:!x.star}:x),"Wenas kala"),"star").setAttribute("aria-label","Mulinma try karanna");
+  const names=a.pf.split(",").map(x=>NAMES[x.trim()]||x).join(", ");
+  card.append(head,el("div",(a.desc?a.desc+" · ":"")+names,"desc"));
+  const one=el("div","","two"),two=el("div","","two");
+  b(one,"⧉ Copy URL",()=>navigator.clipboard.writeText(a.ep).then(()=>status.textContent="Copy una",()=>status.textContent=a.ep));
+  b(one,"▷ Test",async()=>{const sample=g("apiSample").value.trim();let p=platform(sample),u=sample;
+   if(!p||!has(a,p)){p=Object.keys(TEST).find(k=>has(a,k));u=TEST[p]}
+   if(!u){status.textContent="Udin me platform eke link ekak paste karanna";return}
+   status.textContent="Check karanawa...";let r;
+   try{await call(a,u);r="🟢 Live ("+NAMES[p]+")"}catch(e){r="🔴 Error: "+e.message}
+   results.set(a.ep,r);status.textContent=r},"solid");
+  b(two,"✎ Edit",()=>{editing=i;fields.forEach((f,n)=>g(f).value=a[keys[n]]||"");g("dlFormTitle").textContent="Edit: "+a.name;g("dlName").scrollIntoView({block:"center"})});
+  b(two,"🗑 Remove",async()=>{if(confirm(a.name+" ain karannada?")&&await commit(apis.filter((x,n)=>n!==i),"Ain kala"))clear()});
+  card.append(one,two,status);list.append(card)})}
+g("dlSave").onclick=async()=>{
+ const a={};fields.forEach((f,n)=>a[keys[n]]=g(f).value.trim());
+ if(!a.name||!/^https:\/\//i.test(a.ep)){g("apiState").textContent="Nama saha https:// API address eka danna";g("apiState").scrollIntoView();return}
+ const next=apis.slice();if(editing<0)next.unshift(a);else next[editing]={...a,star:!!apis[editing].star};
+ if(await commit(next,"API eka save una"))clear();g("apiState").scrollIntoView({block:"center"})};
+g("dlCancel").onclick=clear;
+g("dlReset").onclick=async()=>{if(confirm("Default API walata maru karannada? Dapu keys ain wenawa.")&&await commit(defaults(),"Default API damma"))clear()};
+g("apiClose").onclick=()=>{g("apiPage").style.display="none"};
+g("apiTheme").onclick=()=>g("apiPage").classList.toggle("day");
+window.openApiAdmin=()=>{if(!adm())return;g("apiPage").style.display="block";net();sync();draw()};
+g("dlClose").onclick=()=>{page.style.display="none"};
+window.openSocialDownload=()=>{const m=document.getElementById("more");if(m)m.open=false;page.style.display="block";sync()};
+const add=parent=>{if(!parent)return;const b=el("button","⬇️ Social Download");b.onclick=()=>setTimeout(window.openSocialDownload);parent.append(b)};
+add(document.querySelector("#more>div"));
+add(document.getElementById("fxPanel"));
+const anchor=[...document.querySelectorAll("details.group")].find(d=>/More features|Appearance/.test(d.querySelector("summary")?.textContent||""));
+if(anchor){const r=el("div","Social Download","item"),b=el("button","Open","mini");b.onclick=window.openSocialDownload;r.append(b);const d=el("details","","group");d.append(el("summary","⬇️ Downloader"),r);anchor.before(d)}
+})();
 </script>
 </body>
 </html>
