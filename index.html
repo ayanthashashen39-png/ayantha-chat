@@ -382,6 +382,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="myCard"><img id="myPfp" class="pfp" alt=""><div><b id="myName"></b><br><small id="myBio"></small></div></div>
 <details class="group"><summary><svg class="i" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 .1 0M4 20c0-8 16-8 16 0"/></svg>Profile</summary>
 <label class="item">Change profile photo<input type="file" accept="image/*" hidden onchange="setPfp(event)"><span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label>
+<div class="item"><input id="dispName" placeholder="Display name" maxlength="30" style="flex:1"><button class="mini" onclick="saveName()">Save</button></div>
 <div class="item"><input id="bio" placeholder="Write a bio" maxlength="80" style="flex:1"><button class="mini" onclick="saveBio()">Save</button></div></details>
 
 <div class="item">SAYVO tools <button class="mini" onclick="sayvoTools()">Open</button></div>
@@ -423,7 +424,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <button class="wide mini" onclick="logout()">Logout</button>
 <button class="wide danger" onclick="deleteAccount()">Delete Account</button>
 <p style="text-align:center"><small>SAYVO MESSENGER v2.5 · Developed by Shashen Ayantha</small></p>
-<div class="devLive"><div class="dvAv"><i></i><b>SA</b><span>&lt;/&gt;</span><span>{ }</span><span>JS</span></div>
+<div class="devLive"><div class="dvAv"><i></i><b><img src="data:image/webp;base64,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" alt="Ayantha Dev logo"></b><span>&lt;/&gt;</span><span>{ }</span><span>JS</span></div>
 <div class="dvTx"><em><u></u>Developer</em><strong>Shashen<br>Ayantha</strong><small>SAYVO Messenger</small><code>&gt; <q></q></code></div></div>
 </div></div>
 </div>
@@ -655,7 +656,7 @@ function start(user){
  let first=true;
  onSnapshot(doc(db,"users",me.uid),s=>{myData=s.data();if(!myData)return;
   window.ayName=myData.username;
-  $("myName").textContent="@"+myData.username;
+  $("myName").textContent=myData.name||"@"+myData.username;window.ayNick=myData.name||"";if($("dispName")&&document.activeElement!==$("dispName"))$("dispName").value=myData.name||"";
   $("myBio").textContent=myData.bio||"Online";
   if(document.activeElement!==$("bio"))$("bio").value=myData.bio||"";
   $("myPfp").src=/^(data:image\/|https:\/\/)/.test(myData.photo)?myData.photo:DEF;
@@ -681,6 +682,7 @@ window.setPfp=async e=>{const f=e.target.files[0];if(!f)return;
  try{await updateDoc(doc(db,"users",me.uid),{photo:await toBase64(f)});alert("Photo updated ");}catch{alert("Could not update photo");}};
 window.addEmoji=e=>{$("text").value+=e;typingNow();};
 
+window.saveName=async()=>{try{await updateDoc(doc(db,"users",me.uid),{name:$("dispName").value.trim().slice(0,30)});alert("Name saved");}catch(e){alert("Could not save the name: "+e.message);}};
 window.saveBio=async()=>{try{await updateDoc(doc(db,"users",me.uid),{bio:$("bio").value.trim()});alert("Bio saved");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
 window.resetMyPass=async()=>{if(!me.email)return;try{await sendPasswordResetEmail(auth,me.email);alert("Email sent. Check your spam folder too.");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
 window.showBlocked=async()=>{const box=$("blockedList");
@@ -758,7 +760,7 @@ window.searchUser=async()=>{
  const o=await findUser(n);if(!o)return $("result").innerHTML="User na ";
  const d=o.data();
  if(d.privacy?.privateAcc&&o.id!==me.uid)return $("result").innerHTML="Private account";
- $("result").innerHTML=`<div class="chatItem" data-chat="${esc(o.id)}"><img class="pfp" src="${pic(d)}" alt=""> @${esc(d.username)}
+ $("result").innerHTML=`<div class="chatItem" data-chat="${esc(o.id)}"><img class="pfp" src="${pic(d)}" alt=""> ${esc(d.name||"@"+d.username)}
   <small>${d.privacy?.hideOnline?"":isOnline(d)?"Online":"Offline"}</small>
   ${o.id!==me.uid?`<button class="mini" data-friend-add="${esc(o.id)}">＋ Add Friend</button>`:""}</div>`;};
 const isOnline=u=>u.online&&Date.now()-u.lastSeen<90000||u.online&&!u.lastSeen;
@@ -841,7 +843,7 @@ window.openChat=async uid=>{
  const ids=[me.uid,uid].sort(),id=ids.join("_");
  await setDoc(doc(db,"chats",id),{participants:ids,names:{[me.uid]:myData.username,[uid]:d.username}},{merge:true});
  chatId=id;otherId=uid;otherUser=d;
- $("chatWith").innerHTML=`<img class="pfp" src="${pic(d)}" alt=""> @${esc(d.username)}`;
+ $("chatWith").innerHTML=`<img class="pfp" src="${pic(d)}" alt=""> ${esc(d.name||"@"+d.username)}`;
  unsubs.push(onSnapshot(doc(db,"users",uid),s=>{otherUser=s.data();renderStatus();}));
  listenChat();};
 
@@ -1084,7 +1086,7 @@ function svgIcon(name,size=18){
 
 /* ---------- Admin ---------- */
 const isAdmin=()=>me?.emailVerified&&me.email?.toLowerCase()==="shashenayantha@gmail.com";
-window.ayAI={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","ai"),d=>ok(d.data()?.url||""),fail)};
+window.ayAI={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","ai"),d=>ok(d.data()||{}),fail),save:list=>setDoc(doc(db,"config","ai"),{list,at:Date.now()})};
 window.ayDl={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","downloadApis"),s=>ok(s.exists()?s.data().list:null),fail),save:list=>setDoc(doc(db,"config","downloadApis"),{list,at:Date.now()})};
 function addAdminTools(box,d){
  const all=async(...p)=>(await getDocs(collection(db,...p))).docs;
@@ -1135,7 +1137,7 @@ function addAdminTools(box,d){
   else if(!confirm("Maintenance off karannada?"))return;
   await setDoc(ref,{on,text});await log("maintenance "+(on?"on":"off"));show("Maintenance: "+(on?"ON":"OFF"));
  }]);
- tools.unshift(["🤖 AI API",async()=>{const u=prompt("AI API URL (message eka yana thanata {prompt}). Free default ekata '-'");if(!u)return;const url=u.trim()==="-"?"":u.trim();if(url&&!(url.startsWith("https://")&&url.includes("{prompt}")))return show("https:// URL ekak {prompt} ekka danna");await setDoc(doc(db,"config","ai"),{url});await log("ai api");show("AI API eka save una")}]);
+ tools.unshift(["🤖 AI API",()=>window.openApiAdmin()]);
  tools.unshift(["🔌 Download APIs",()=>window.openApiAdmin()]);
  tools.forEach(([label,fn])=>{const b=document.createElement("button");b.className="mini";b.textContent=label;b.onclick=async()=>{try{await fn()}catch(e){show("Error: "+e.message)}};grid.appendChild(b)});
  wrap.append(grid,out);
@@ -2145,7 +2147,7 @@ g("dlCancel").onclick=clear;
 g("dlReset").onclick=async()=>{if(confirm("Switch to the default APIs? Added keys will be removed.")&&await commit(defaults(),"Default APIs restored"))clear()};
 g("apiClose").onclick=()=>{g("apiPage").style.display="none"};
 g("apiTheme").onclick=()=>g("apiPage").classList.toggle("day");
-window.openApiAdmin=()=>{if(!adm())return;g("apiPage").style.display="block";net();sync();draw()};
+window.openApiAdmin=()=>{if(!adm())return;g("apiPage").style.display="block";net();sync();draw();window.aiPanel?.()};
 g("dlClose").onclick=()=>{page.style.display="none"};
 window.openSocialDownload=()=>{const m=document.getElementById("more");if(m)m.open=false;page.style.display="block";sync()};
 const add=parent=>{if(!parent)return;const b=el("button","⬇️ Social Download");b.onclick=()=>setTimeout(window.openSocialDownload);parent.append(b)};
@@ -2229,17 +2231,42 @@ body.ly .msg:not(.me){background:#1f1f22!important}
 <script>
 (()=>{
 const g=id=>document.getElementById(id),page=g("aiPage"),chat=g("aiChat"),home=g("aiHome"),input=g("aiInput");
-const FREE="https://text.pollinations.ai/openai";
-let history=[],busy=false,url="",unsub=null,session=0;
+const FREE="https://text.pollinations.ai/openai",BASE="https://cloud-dev-api-v1-ofc.vercel.app/api/ai/";
+const DEF=[{name:"ChatGPT",url:BASE+"chatgpt?q={prompt}",type:"text"},{name:"Photoleap",url:BASE+"photoleap?q={prompt}",type:"image"}];
+const list=()=>apiList||DEF,fill=(u,t)=>u.split("{prompt}").join(encodeURIComponent(t));
+const findUrl=v=>typeof v==="string"?(/^https:\/\//.test(v)?v:""):v&&typeof v==="object"?Object.values(v).map(findUrl).find(Boolean)||"":"";
+async function image(u){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
+ try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw Error("API error "+r.status);
+  if((r.headers.get("content-type")||"").startsWith("image/"))return u;
+  const j=await r.json(),x=j.result??j.data??j;if(j.status===false||x.status===false)throw Error(x.error||j.error||"The API failed");
+  const link=findUrl(x);if(!link)throw Error("The API sent no image");return link}
+ finally{clearTimeout(t)}}
+let box,editing=-1;
+function panel(){
+ const wrap=document.querySelector("#apiPage .wrap");if(!wrap)return;
+ if(!box){box=document.createElement("section");box.innerHTML='<h3>AI APIs</h3><div></div><input placeholder="Name"><input placeholder="https://…?q={prompt}"><select><option value="text">Chat reply</option><option value="image">Image</option><option value="edit">Photo edit</option></select><button class="solid">Save AI API</button><p role="status"></p>';wrap.append(box);
+  box.querySelector(".solid").onclick=()=>{const [n,u]=box.querySelectorAll("input"),a={name:n.value.trim(),url:u.value.trim(),type:box.querySelector("select").value};
+   if(!a.name||!a.url.startsWith("https://")||(a.type!=="edit"&&!a.url.includes("{prompt}")))return say("Enter a name and an https:// URL containing {prompt}");
+   const next=list().slice();if(editing<0)next.unshift(a);else next[editing]=a;store(next,()=>{n.value=u.value="";editing=-1})}}
+ const rows=box.querySelector("div");rows.textContent="";
+ list().forEach((a,i)=>{const c=document.createElement("div");c.className="card";const h=document.createElement("b");h.textContent=a.name+" ("+a.type+")";c.append(h);
+  const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;c.append(b)};
+  btn("▷ Test",async()=>{if(a.type==="edit")return say("Attach a photo in the chat to test this one");say("Checking "+a.name+"...");try{const u=fill(a.url,a.type==="image"?"a boy under the stars":"Hello");await(a.type==="image"?image(u):call(u));say("🟢 "+a.name+" is live")}catch(e){say("🔴 "+a.name+": "+e.message)}});
+  btn("✎ Edit",()=>{editing=i;const [n,u]=box.querySelectorAll("input");n.value=a.name;u.value=a.url;box.querySelector("select").value=a.type});
+  btn("🗑 Remove",()=>{if(confirm(a.name+" - remove this?"))store(list().filter((x,n)=>n!==i))});rows.append(c)})}
+const say=t=>box.querySelector("p").textContent=t;
+async function store(next,done){try{await window.ayAI.save(next);apiList=next;done?.();panel();say("Saved")}catch(e){say("Could not save: "+e.message)}}
+let history=[],busy=false,apiList=null,unsub=null,session=0;
 const note=t=>{const s=g("aiStatus");s.textContent=t;clearTimeout(note.t);note.t=setTimeout(()=>s.textContent="",3500)};
-const sync=()=>{if(unsub||!window.ayAI)return;unsub=window.ayAI.watch(u=>url=u,()=>{unsub=null})};
+const sync=()=>{if(unsub||!window.ayAI)return;unsub=window.ayAI.watch(d=>{apiList=Array.isArray(d.list)?d.list:d.url?[{name:"Custom",url:d.url,type:"text"},...DEF]:null;panel()},()=>{unsub=null})};
 const bubble=(text,user)=>{const d=document.createElement("div");d.className="chatbubble"+(user?" user":"");d.textContent=text;chat.append(d);chat.scrollTop=chat.scrollHeight;return d};
 const show=on=>{home.style.display=on?"none":"flex";chat.classList.toggle("show",on)};
 async function call(u,opt){
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
  try{const r=await fetch(u,{...opt,signal:ctl.signal});const j=await r.json().catch(()=>({}));
   if(!r.ok||j.success===false)throw Error(r.status===429?"Too many messages. Try again in 15 seconds.":"API error "+r.status);
-  const out=j.choices?.[0]?.message?.content||j.result?.text||(typeof j.result==="string"?j.result:"")||j.response||j.text;
+  const out=j.choices?.[0]?.message?.content||j.result?.text||j.result?.response||(typeof j.result==="string"?j.result:"")||j.response||j.text;
   if(!out)throw Error("The API sent no reply");
   return String(out).trim();
  }catch(e){
@@ -2247,19 +2274,44 @@ async function call(u,opt){
   if(e instanceof TypeError)throw Error("Could not connect. Check your internet and try again.");
   throw e;
  }finally{clearTimeout(t)}}
+window.aiPanel=()=>{sync();panel()};
+let attached=null;
+const pick=document.createElement("input"),plus=document.createElement("button"),tag=document.createElement("button");
+pick.type="file";pick.accept="image/*";pick.hidden=true;plus.id="aiPlus";plus.textContent="+";plus.setAttribute("aria-label","Attach photo");tag.id="aiTag";tag.hidden=true;
+input.before(plus,pick);g("aiStatus").before(tag);plus.onclick=()=>pick.click();
+const clearPhoto=()=>{attached=null;pick.value="";tag.hidden=true};tag.onclick=clearPhoto;
+pick.onchange=()=>{attached=pick.files[0]||null;tag.hidden=!attached;if(attached)tag.textContent="Photo: "+attached.name+"  ✕"};
+async function edit(u,body){const r=await fetch(u,{method:"POST",body,signal:AbortSignal.timeout(90000)});if(!r.ok)throw Error("API error "+r.status);
+ if((r.headers.get("content-type")||"").startsWith("image/"))return URL.createObjectURL(await r.blob());
+ const link=findUrl(await r.json());if(!link)throw Error("The API sent no image");return link}
+async function showImage(el,src,alt){const im=new Image();im.alt=alt;
+ await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error("The image took too long")),90000);im.onload=()=>{clearTimeout(t);ok()};im.onerror=()=>{clearTimeout(t);no(Error("Image API is busy. Try again."))};im.src=src});
+ el.textContent="Here is your image";el.append(im);
+ const btn=(t,f)=>{const b=document.createElement("button");b.className="aiCopy";b.textContent=t;b.onclick=f;el.append(b)};
+ btn("⬇ Download",async()=>{try{const b=await(await fetch(src)).blob(),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="sayvo-ai.jpg";l.click()}catch{window.open(src,"_blank","noopener")}});
+ btn("Share",()=>navigator.share?navigator.share({url:src}).catch(()=>{}):navigator.clipboard.writeText(src).then(()=>note("Copied")));chat.scrollTop=chat.scrollHeight}
 async function ask(v){
  const rules="You are SAYVO AI, the assistant in SAYVO Messenger. Reply in the user's language, including Sinhala in English letters. Plain text only.";
  const past=history.slice(-10);
- if(url){
+ for(const a of list().filter(a=>a.type==="text")){
   const text=rules+"\n"+past.map(h=>h[0]+": "+h[1].slice(0,300)).join("\n")+"\nUser: "+v+"\nAssistant:";
-  try{return await call(url.split("{prompt}").join(encodeURIComponent(text)))}catch{}
+  try{return await call(fill(a.url,text.length>3000?rules+"\nUser: "+v:text))}catch{}
  }
  const messages=[{role:"system",content:rules},...past.map(h=>({role:h[0]==="User"?"user":"assistant",content:h[1]})),{role:"user",content:v}];
  return call(FREE,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages})})}
 async function send(){
  const v=input.value.trim().slice(0,1500);if(busy||!v){input.focus();return}
  busy=true;const me=session;show(true);bubble(v,true);const a=bubble("✦ Thinking...");input.value="";
- try{const text=await ask(v);
+ try{
+   const photo=attached;
+   if(photo){const eds=list().filter(x=>x.type==="edit");if(!eds.length)throw Error("Photo editing needs an image-editing API. The admin can add one in AI APIs (type: Photo edit).");
+    let err;for(const x of eds)try{const f=new FormData();f.append("image",photo);f.append("prompt",v);const src=await edit(x.url,f);if(me!==session)return;await showImage(a,src,v);clearPhoto();busy=false;return}catch(e){err=e}throw err}
+   if(/^\/(image|img)\b|\b(draw|image|picture|photo|logo|wallpaper|poster)\b.*|පින්තූර|රූප/i.test(v)&&/^\/(image|img)|^draw\b|hada|dennako|denna|ona|make|create|generate|design|හද|දෙන්න|ඕන/i.test(v)){
+    a.textContent="Creating your image...";let q=v.replace(/^\/(image|img)\s*/i,"");
+    try{q=await ask("Rewrite this request as one short English image prompt. Reply with the prompt only: "+q)}catch{}
+    const tries=[...list().filter(x=>x.type==="image").map(x=>()=>image(fill(x.url,q))),async()=>"https://image.pollinations.ai/prompt/"+encodeURIComponent(q.slice(0,600))+"?width=768&height=768&seed="+Date.now()%100000];
+    let err;for(const t of tries)try{const src=await t();if(me!==session)return;await showImage(a,src,v);busy=false;return}catch(e){err=e}throw err}
+   const text=await ask(v);
   if(me!==session)return;
   history.push(["User",v],["Assistant",text]);
   a.textContent=text;const c=document.createElement("button");c.className="aiCopy";c.textContent="⧉ Copy";c.onclick=()=>navigator.clipboard.writeText(text).then(()=>note("Copied"),()=>note("Could not copy"));a.append(document.createElement("br"),c)}
@@ -2397,6 +2449,68 @@ const x=mk("button","","Clear");x.onclick=()=>{url.value="";msg.textContent="";$
 url.addEventListener("keydown",e=>{if(e.key==="Enter")go.click()});
 hist.after(mk("div","perks","<div><b>HD and SD</b>Pick the quality offered</div><div><b>MP3 audio</b>When the source provides it</div><div><b>Auto detect</b>Paste a link and it loads</div><div><b>TikTok search</b>Find videos by name</div>"));
 draw()})();
+</script>
+<style>
+#aiPage .wv{background:radial-gradient(600px 420px at 0 0,#3b0f7acc,transparent 70%),radial-gradient(420px 360px at 100% 55%,#6d1b8c55,transparent 70%),#05010d;color:#f4efff}
+#aiPage header,#aiPage footer{background:transparent}
+#aiPage header button,#aiSend{border-radius:50%!important;border:1px solid #7c3aed99;background:radial-gradient(circle,#2a0d55,#10041f)!important;box-shadow:inset 0 0 14px #9333ea66}
+#aiHome .orb.big{position:relative;width:170px;height:170px;flex:none;border-radius:50%;background:radial-gradient(circle,#fff 0 4%,#d8b4fe 10%,#7e22ce 36%,#22063f 66%,transparent 72%);box-shadow:0 0 60px #9333ea99;animation:aiPulse 3s ease-in-out infinite}
+#aiHome .orb.big svg{display:none}
+#aiHome .orb.big:before,#aiHome .orb.big:after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid transparent;border-top-color:#e9d5ff;border-bottom-color:#c026d3;animation:aiSpin 5s linear infinite}
+#aiHome .orb.big:after{inset:18px;border-width:3px;animation:aiSpin 3s linear infinite reverse}
+@keyframes aiSpin{from{transform:rotate(0) scaleY(.55)}50%{transform:rotate(180deg) scaleY(1)}to{transform:rotate(360deg) scaleY(.55)}}
+@keyframes aiPulse{50%{transform:scale(1.06);box-shadow:0 0 90px #a855f7cc}}
+@keyframes aiIn{from{opacity:0;transform:translateY(12px)}}
+#aiPage #aiHome h1{color:#fff}
+#aiPage #aiHome .card{background:linear-gradient(140deg,#1d0a3a,#0c0418);border:1px solid #6d28d966;border-radius:22px;color:#f4efff;animation:aiIn .5s both}
+#aiPage .chatbubble{background:#0f0720;border:1px solid #4c1d9566;border-radius:18px;color:#f4efff;animation:aiIn .3s both}
+#aiPage .chatbubble.user{background:#1c0938;border-color:#9333ea;box-shadow:inset 0 0 18px #7e22ce55}
+#aiPage .chatbubble img{display:block;width:100%;margin:8px 0;border-radius:16px}
+#aiPage .aiCopy{margin:8px 6px 0 0;padding:5px 12px;border:1px solid #6d28d988;border-radius:99px;color:#d8b4fe}
+#aiPage .pill{background:#14072a;border:1px solid #7c3aed;box-shadow:0 0 18px #7c3aed55;padding-left:8px}
+#aiPlus{font-size:24px!important;margin-right:8px;color:#d8b4fe!important}
+#aiTag{margin:0 16px;padding:8px 14px;border-radius:99px;background:#1c0938;color:#e9d5ff;border:1px solid #7c3aed}
+#aiTag[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#aiPage *,#aiPage *:before,#aiPage *:after{animation:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+#ayShade{position:fixed;inset:0;z-index:500;background:#000a;visibility:hidden;opacity:0;transition:.25s}
+#ayDrawer{position:fixed;top:0;bottom:0;left:0;width:min(82vw,340px);z-index:501;overflow:auto;background:#080d19;color:#dbe7f5;font-family:Outfit,sans-serif;padding:calc(env(safe-area-inset-top) + 8px) 14px 30px;transform:translateX(-105%);visibility:hidden;transition:.3s}
+body.ayOpen #ayShade{visibility:visible;opacity:1}body.ayOpen #ayDrawer{transform:none;visibility:visible}
+#ayDrawer .x{float:right;background:none;border:0;color:#9fb0c8;font-size:22px}
+#ayDrawer .devLive{clear:both;margin:6px 0 12px;padding:18px 14px;gap:16px}
+.devLive{font-family:Outfit,sans-serif}.devLive strong{font-weight:800;text-transform:uppercase}.devLive code,.devLive em,.devLive small,.devLive span{font-family:'JetBrains Mono',monospace!important;text-transform:uppercase}
+.devLive .dvAv b img{width:100%;height:100%;border-radius:27px;object-fit:cover}
+#ayDrawer .me,#ayDrawer nav button{display:flex;align-items:center;width:100%;box-sizing:border-box;gap:12px;margin:0 0 9px;padding:15px 16px;border-radius:18px;border:1px solid #ffffff17;background:#111827;color:#dbe7f5;font:600 15px Outfit,sans-serif;text-align:left}
+#ayDrawer .me{border-color:#22d3ee55}#ayDrawer .me small{margin-left:auto;color:#34f58a;font:700 11px 'JetBrains Mono',monospace}
+#ayDrawer h4{font:700 12px 'JetBrains Mono',monospace;letter-spacing:2px;color:#64748b;margin:16px 4px 10px}
+#ayDrawer nav button:active{border-color:#22d3ee;background:#0b2b36;color:#67e8f9}
+#ayDrawer nav i{margin-left:auto;font:500 11px 'JetBrains Mono',monospace;border:1px solid #ffffff1f;border-radius:99px;padding:3px 9px}
+#ayDrawer .svi{color:#22d3ee;width:20px;height:20px}
+#ayBurger{background:none;border:0;color:inherit;font-size:24px;padding:4px 10px 4px 0}
+#dlPage.pro{font-family:Outfit,sans-serif;background:linear-gradient(#22d3ee0a 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#22d3ee0a 1px,transparent 1px) 0 0/24px 24px,#080d19}
+#dlPage.pro .dlTitle{font-weight:800;text-transform:uppercase;color:#38d5ff}
+#dlPage.pro :is(.chips span,h3,small,input){font-family:'JetBrains Mono',monospace}
+#dlPage.pro button{font-family:Outfit,sans-serif}
+#dlPage.pro .dlBar{border-color:#22d3ee88;border-radius:20px;background:#111827;box-shadow:0 0 24px #22d3ee33}
+#dlPage.pro .chips span.on,#dlPage.pro .dlMain,#dlPage.pro .dlBox button{background:linear-gradient(90deg,#22d3ee,#3b82f6);color:#04101c}
+#dlPage.pro .dlBox,#dlPage.pro .hist button,#dlPage.pro .perks div{background:#111827;border:1px solid #22d3ee2e;border-radius:18px}
+</style>
+<script>
+(()=>{const g=id=>document.getElementById(id),top1=document.querySelector("#appBox .top");if(!top1)return;
+const mk=(t,p,txt)=>{const e=document.createElement(t);if(txt)e.textContent=txt;p.append(e);return e};
+const shade=mk("div",document.body),d=mk("aside",document.body);shade.id="ayShade";d.id="ayDrawer";
+const burger=document.createElement("button");burger.id="ayBurger";burger.textContent="☰";burger.setAttribute("aria-label","Menu");top1.prepend(burger);
+const close=()=>document.body.classList.remove("ayOpen");shade.onclick=close;
+const x=mk("button",d,"×");x.className="x";x.setAttribute("aria-label","Close menu");x.onclick=close;
+const card=document.querySelector(".devLive");if(card)d.append(card);
+const me=mk("div",d);me.className="me";const who=mk("span",me);mk("small",me,"● ONLINE");
+mk("h4",d,"MAIN SECTIONS");const nav=mk("nav",d);
+[["⬇","Social Download","Media",()=>window.openSocialDownload?.()]]
+.forEach(([ic,label,badge,fn])=>{const b=mk("button",nav,ic+" "+label);mk("i",b,badge);b.onclick=()=>{close();setTimeout(fn)}});
+burger.onclick=()=>{who.textContent=window.ayNick||(window.ayName?"@"+window.ayName:"My account");document.body.classList.add("ayOpen")};
+addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();
 </script>
 </body>
 </html>
