@@ -44,7 +44,7 @@ h2{font-size:28px;margin:18px 0 12px}
 .end{text-align:right;font-size:11px;color:var(--muted);align-self:flex-start;padding-top:4px}
 .unread .mid small{color:var(--text);font-weight:600}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-top:8px}
-#chatList:empty::after{content:"Thama chats nehe. Username ekak search karanna.";display:block;text-align:center;padding:60px 20px;color:var(--muted)}
+#chatList:empty::after{content:"No chats yet. Search for a username.";display:block;text-align:center;padding:60px 20px;color:var(--muted)}
 
 #chatBox{display:none;position:fixed;inset:0;max-width:520px;margin:0 auto;height:100dvh;z-index:60;flex-direction:column;background:var(--chatBg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #chatBox.open{display:flex}
@@ -311,7 +311,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="aCard"><div class="aCrest"></div>
 <h1 class="aTitle">SAYVO <b>MESSENGER</b></h1><div class="aSub">CONNECT • CHAT • SHARE</div>
 <div class="aTabs"><button id="tabLogin" class="on" onclick="authMode(false)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6s7 2 7 6"/></svg> Login</button><button id="tabReg" onclick="authMode(true)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></svg> Register</button></div>
-<div class="aField" id="userField" style="display:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="username" placeholder="Username (nathnam auto hadenawa)" maxlength="20" autocapitalize="none"></div>
+<div class="aField" id="userField" style="display:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="username" placeholder="Username (leave blank to auto-create)" maxlength="20" autocapitalize="none"></div>
 <div class="aField"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="email" type="email" placeholder="Enter your email address" autocapitalize="off" autocorrect="off" autocomplete="email"></div>
 <div class="aField"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="pass" type="password" placeholder="Enter your password"><button class="aEye" aria-label="Show password" onclick="pass.type=pass.type==='password'?'text':'password'"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 <div class="aRow"><label><input type="checkbox" id="remember" checked onchange="setRemember(this.checked)"> Remember Me</label><span onclick="forgotPass()">Forgot Password?</span></div>
@@ -324,7 +324,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="aOr"><button class="aLink" onclick="authMode(true)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Create Account with Email <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
 </div>
 <div class="aHello">Welcome to SAYVO Messenger</div></div>
-<footer class="aFoot"><span>Developed by <b>ayantha dev</b> | Powered by <b>SAYVO Messenger</b></span>
+<footer class="aFoot"><span>Developed by <b>Shashen Ayantha</b> | Powered by <b>SAYVO Messenger</b></span>
 <span><button class="aLink" onclick="openLink('discord')" aria-label="Discord"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6c3-1 5-1 8 0l3 1c2 3 3 7 2 10l-4 2-2-3H9l-2 3-4-2c-1-3 0-7 2-10z"/><path d="M9 12h.01M15 12h.01"/></svg></button><button class="aLink" onclick="openLink('youtube')" aria-label="YouTube"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></button><button class="aLink" onclick="openLink('telegram')" aria-label="Telegram"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3 2 11l6 2 2 7 4-4 5 4z"/><path d="m8 13 10-6-8 8"/></svg></button><button class="aLink" onclick="openLink('whatsapp')" aria-label="WhatsApp"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-5A9 9 0 1 1 8 19.4z"/><path d="M9 8c0 4 3 7 7 7"/></svg></button></span></footer>
 </div>
 
@@ -361,9 +361,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 <div id="screen-status" class="screen"><div class="box">
 <h2>Status</h2>
-<div class="myCard" onclick="document.getElementById('statusText').focus()"><span class="statusAddIcon"><svg class="svgIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><div><b>My Status</b><br><small>Status update ekak danna</small></div></div>
-<div class="row"><select id="statusAudience" aria-label="Status audience"><option value="all">Okkoma</option><option value="friends">Yaluwo witharai</option><option value="pick">Thoragaththa aya</option></select>
-<input id="statusText" placeholder="Status ekak danna" maxlength="300"><button onclick="addStatus()">Post</button></div>
+<div class="myCard" onclick="document.getElementById('statusText').focus()"><span class="statusAddIcon"><svg class="svgIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><div><b>My Status</b><br><small>Write a status update</small></div></div>
+<div class="row"><select id="statusAudience" aria-label="Status audience"><option value="all">Okkoma</option><option value="friends">Friends only</option><option value="pick">Thoragaththa aya</option></select>
+<input id="statusText" placeholder="Write a status" maxlength="300"><button onclick="addStatus()">Post</button></div>
 <div class="row"><label class="mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Photo status<input type="file" accept="image/*" hidden onchange="addPhotoStatus(event)"></label><label>Paata <input type="color" id="statusBg" value="#5b16c9" style="width:52px;padding:2px"></label></div>
 <h4>Recent Updates</h4><div id="statusList"></div>
 </div></div>
@@ -373,7 +373,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <input id="groupName" class="wide" placeholder="Group name" maxlength="50">
 <input id="groupUsers" class="wide" placeholder="usernames, comma dala">
 <button class="wide" onclick="createGroup()">Create Group</button>
-<div class="premiumPanel"><h3>Group invitations</h3><p class="securityHint">Invite link ekak open karala group ekakata join request ekak yawanna puluwan.</p><input id="groupInviteInput" class="wide" placeholder="Paste group invite link"><button class="wide" onclick="requestGroupJoin()">Request to Join</button><div id="myJoinRequests"></div></div>
+<div class="premiumPanel"><h3>Group invitations</h3><p class="securityHint">Open an invite link to send a join request to a group.</p><input id="groupInviteInput" class="wide" placeholder="Paste group invite link"><button class="wide" onclick="requestGroupJoin()">Request to Join</button><div id="myJoinRequests"></div></div>
 <p><small>New groups appear in Chats</small></p>
 </div></div>
 
@@ -381,8 +381,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <h2>Settings</h2>
 <div class="myCard"><img id="myPfp" class="pfp" alt=""><div><b id="myName"></b><br><small id="myBio"></small></div></div>
 <details class="group"><summary><svg class="i" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 .1 0M4 20c0-8 16-8 16 0"/></svg>Profile</summary>
-<label class="item">Profile photo wenas karanna<input type="file" accept="image/*" hidden onchange="setPfp(event)"><span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label>
-<div class="item"><input id="bio" placeholder="Bio ekak liyanna" maxlength="80" style="flex:1"><button class="mini" onclick="saveBio()">Save</button></div></details>
+<label class="item">Change profile photo<input type="file" accept="image/*" hidden onchange="setPfp(event)"><span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label>
+<div class="item"><input id="bio" placeholder="Write a bio" maxlength="80" style="flex:1"><button class="mini" onclick="saveBio()">Save</button></div></details>
 
 <div class="item">SAYVO tools <button class="mini" onclick="sayvoTools()">Open</button></div>
 <details class="group"><summary><svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10"/></svg>Appearance</summary>
@@ -391,11 +391,11 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <label class="item">Chat wallpaper<input type="file" accept="image/*" hidden onchange="setBgPhoto(event)"><span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label>
 <div class="item">Profile accent <input type="color" id="profileAccent" value="#8b12ff" onchange="setProfileAccent(this.value)" style="width:58px;padding:4px"></div>
 <div class="item">Language / භාෂාව<button class="mini langBtn" onclick="toggleLang()"></button></div>
-<div class="item">Design eka reset karanna<button class="mini" onclick="resetDesign()">Reset</button></div></details>
+<div class="item">Reset design<button class="mini" onclick="resetDesign()">Reset</button></div></details>
 
 <details class="group"><summary><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</summary>
-<label class="item">Enter eken send karanna<input type="checkbox" id="enterSend" onchange="savePref(this)"></label>
-<label class="item">Aluth message ekata vibrate<input type="checkbox" id="vibrate" onchange="savePref(this)"></label>
+<label class="item">Send with Enter<input type="checkbox" id="enterSend" onchange="savePref(this)"></label>
+<label class="item">Vibrate on new message<input type="checkbox" id="vibrate" onchange="savePref(this)"></label>
 <label class="item">Chat sound (send / receive)<input type="checkbox" id="sound" onchange="savePref(this)"></label>
 </details>
 
@@ -405,7 +405,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <label class="item">Profile photo hanganna<input type="checkbox" id="hidePhoto" onchange="savePrivacy()"></label>
 <label class="item">Private account<input type="checkbox" id="privateAcc" onchange="savePrivacy()"></label>
 <label class="item">Messages 24h walin makenawa<input type="checkbox" id="disappear" onchange="savePrivacy()"></label>
-<div class="item">Block karapu aya<button class="mini" onclick="showBlocked()">Balanna</button></div>
+<div class="item">Block karapu aya<button class="mini" onclick="showBlocked()">View</button></div>
 <div id="blockedList"></div>
 <label class="item">Who can add me to groups <select id="groupPrivacy" onchange="saveGroupPrivacy(this.value)" style="max-width:150px"><option value="everyone">Everyone</option><option value="friends">Friends only</option></select></label>
 </details>
@@ -417,12 +417,14 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </details>
 
 <details class="group"><summary><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Account</summary>
-<div class="item">Password reset email<button class="mini" onclick="resetMyPass()">Yawanna</button></div>
-<div class="item">Yaluwanta app eka<button class="mini" onclick="invite()">Share</button></div></details>
+<div class="item">Password reset email<button class="mini" onclick="resetMyPass()">Send</button></div>
+<div class="item">Share the app<button class="mini" onclick="invite()">Share</button></div></details>
 
 <button class="wide mini" onclick="logout()">Logout</button>
 <button class="wide danger" onclick="deleteAccount()">Delete Account</button>
-<p style="text-align:center"><small>SAYVO MESSENGER v2.5 · Developed by ayantha dev</small></p>
+<p style="text-align:center"><small>SAYVO MESSENGER v2.5 · Developed by Shashen Ayantha</small></p>
+<div class="devLive"><div class="dvAv"><i></i><b>SA</b><span>&lt;/&gt;</span><span>{ }</span><span>JS</span></div>
+<div class="dvTx"><em><u></u>Developer</em><strong>Shashen<br>Ayantha</strong><small>SAYVO Messenger</small><code>&gt; <q></q></code></div></div>
 </div></div>
 </div>
 
@@ -439,20 +441,20 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div id="groupInfo"></div>
 <div id="viewer" onclick="this.style.display='none'"><img alt="Photo"></div>
 <script>
-(()=>{const T={"Photo eka kiyawanna baha":["Couldn't read the photo","Photo එක කියවන්න බැහැ"], "Ayeth sadarayen piligannawa": ["Welcome back", "නැවත සාදරයෙන් පිළිගනිමු"], "Username (nathnam auto hadenawa)": ["Username (auto-created if empty)", "Username (හිස් නම් ඉබේ හැදේ)"], "Password pennanna": ["Show password", "Password පෙන්වන්න"], "Password amathakada?": ["Forgot password?", "Password අමතකද?"], "Status update ekak danna": ["Add a status update", "Status update එකක් දාන්න"], "Status ekak danna": ["Write a status", "Status එකක් ලියන්න"], "usernames, comma dala": ["usernames, separated by commas", "usernames, කොමා වලින් වෙන් කර"], "Group eka haduwama Chats walata enawa": ["New groups appear in Chats", "හදන group එක Chats වලට එනවා"], "Profile photo wenas karanna": ["Change profile photo", "Profile photo වෙනස් කරන්න"], "Bio ekak liyanna": ["Write a bio", "Bio එකක් ලියන්න"], "Akuru size": ["Text size", "අකුරු ප්‍රමාණය"], "Design eka reset karanna": ["Reset design", "Design එක reset කරන්න"], "Enter eken send karanna": ["Send with Enter", "Enter එකෙන් යවන්න"], "Aluth message ekata vibrate": ["Vibrate on new message", "අලුත් message එකකට vibrate"], "Online pennanna epa": ["Hide online status", "Online බව හංගන්න"], "Last seen hanganna": ["Hide last seen", "Last seen හංගන්න"], "Profile photo hanganna": ["Hide profile photo", "Profile photo හංගන්න"], "Messages 24h walin makenawa": ["Disappearing messages (24h)", "පැය 24කින් message මැකේ"], "Block karapu aya": ["Blocked users", "Block කළ අය"], "Balanna": ["View", "බලන්න"], "Yawanna": ["Send", "යවන්න"], "Yaluwanta app eka": ["Share app with friends", "යාළුවන්ට app එක යවන්න"], "Link eka copy karanna": ["Copy the link", "Link එක copy කරන්න"], "Email eka saha password eka danna": ["Enter your email and password", "Email සහ password ඇතුළත් කරන්න"], "Email eka ho password eka waradi. Google walin account eka haduwa nam 'Continue with Google' obanna. Nathnam 'Password amathakada?' obala aluth password ekak hadanna.": ["Wrong email or password. If you signed up with Google, tap 'Continue with Google'. Otherwise use 'Forgot password?'.", "Email හෝ password වැරදියි. Google වලින් account හැදුවා නම් 'Continue with Google' ඔබන්න. නැත්නම් 'Password අමතකද?' ඔබන්න."], "Mulinma Email eka type karanna": ["Type your email first", "මුලින් email එක type කරන්න"], "Account ekak thiyenawa nam reset link eka email ekata enawa. Spam folder ekath balanna.": ["If an account exists, a reset link will be emailed. Check spam too.", "Account එකක් තියෙනවා නම් reset link එක email එකට එයි. Spam folder එකත් බලන්න."], "Username eka akuru 3-20 (a-z, 0-9, . _) wenna one": ["Username must be 3-20 characters (a-z, 0-9, . _)", "Username අකුරු 3-20 විය යුතුයි (a-z, 0-9, . _)"], "Username eka aran!": ["Username is taken!", "මේ username එක දැනටමත් තියෙනවා!"], "Popup eka block una. Ayeth parak obanna.": ["Popup was blocked. Tap again.", "Popup එක block වුණා. ආයෙත් ඔබන්න."], "Phone storage eke ida madi": ["Not enough phone storage", "Phone එකේ ඉඩ මදි"], "Photo update una": ["Photo updated", "Photo එක update වුණා"], "Photo update una naha": ["Photo update failed", "Photo එක update වුණේ නැහැ"], "Bio save una": ["Bio saved", "Bio එක save වුණා"], "Email eka yawwa. Spam folder ekath balanna.": ["Email sent. Check spam too.", "Email එක යැව්වා. Spam folder එකත් බලන්න."], "Kawruwath block karala na": ["Nobody is blocked", "කිසිවෙක් block කර නැහැ"], "User na": ["User not found", "User කෙනෙක් නැහැ"], "Me account eka delete karala": ["This account was deleted", "මේ account එක delete කර ඇත"], "Mulimma chat ekak open karapan": ["Open a chat first", "මුලින් chat එකක් open කරන්න"], "Chat ekak open karapan": ["Open a chat first", "මුලින් chat එකක් open කරන්න"], "Message yawanna baha (block karala wenna puluwan)": ["Can't send message (you may be blocked)", "Message යවන්න බැහැ (block කර තිබිය හැක)"], "Photo eka loku wadi": ["Photo is too large", "Photo එක ලොකු වැඩියි"], "Voice eka digai wadi": ["Voice message is too long", "Voice එක දිග වැඩියි"], "Mic permission denna": ["Allow microphone permission", "Mic permission දෙන්න"], "Copy karanna baha": ["Couldn't copy", "Copy කරන්න බැහැ"], "Ube text message witharai edit karanna puluwan": ["You can only edit your own text messages", "ඔබේ text message පමණක් edit කළ හැක"], "React karanna baha": ["Couldn't react", "React කරන්න බැහැ"], "Ube message witharai delete karanna puluwan": ["You can only delete your own messages", "ඔබේ message පමණක් delete කළ හැක"], "Delete karannada?": ["Delete this?", "Delete කරන්නද?"], "Wena usernames denna": ["Enter other usernames", "වෙන usernames දෙන්න"], "Members 50 i uparima": ["Maximum 50 members", "උපරිම members 50යි"], "Group haduwa": ["Group created", "Group එක හැදුවා"], "hambune na:": ["not found:", "හමු නොවූ:"], "Privacy save una": ["Privacy saved", "Privacy save වුණා"], "Block kala": ["Blocked", "Block කළා"], "Unblock kala": ["Unblocked", "Unblock කළා"], "Report kala": ["Reported", "Report කළා"], "Chat eka clear karannada? Ube messages delete wenawa, anith ayage messages ube phone eken hide wenawa.": ["Clear this chat? Your messages are deleted; others' are hidden on your phone.", "Chat එක clear කරන්නද? ඔබේ message delete වේ, අනිත් අයගේ message ඔබේ phone එකෙන් හැංගේ."], "Clear una": ["Cleared", "Clear වුණා"], "Arakshawata: logout wela ayeth login wela, winadi 4k athulatha delete karapan": ["For security, log out, log in again, and delete within 4 minutes", "ආරක්ෂාවට: logout වී නැවත login වී විනාඩි 4ක් ඇතුළත delete කරන්න"], "Account delete karannada?": ["Delete your account?", "Account එක delete කරන්නද?"], "Account delete una": ["Account deleted", "Account එක delete වුණා"], "Login": ["Login", "ලොග් වන්න"], "Register": ["Register", "ලියාපදිංචි වන්න"], "Continue with Google": ["Continue with Google", "Google සමඟ ඉදිරියට"], "Search": ["Search", "සොයන්න"], "Settings": ["Settings", "සැකසුම්"], "Profile": ["Profile", "පැතිකඩ"], "Appearance": ["Appearance", "පෙනුම"], "Privacy": ["Privacy", "පෞද්ගලිකත්වය"], "Account": ["Account", "ගිණුම"], "Groups": ["Groups", "සමූහ"], "All Chats": ["All Chats", "සියලු chats"], "Friends": ["Friends", "යාළුවන්"], "My Status": ["My Status", "මගේ Status"], "Recent Updates": ["Recent Updates", "මෑත updates"], "Create Group": ["Create Group", "Group හදන්න"], "Save": ["Save", "සුරකින්න"], "Delete": ["Delete", "මකන්න"], "Delete Account": ["Delete Account", "Account එක මකන්න"], "Logout": ["Logout", "ඉවත් වන්න"], "Share": ["Share", "Share කරන්න"], "Reply": ["Reply", "පිළිතුරු"], "Copy": ["Copy", "පිටපත්"], "Edit": ["Edit", "වෙනස් කරන්න"], "Cancel": ["Cancel", "අවලංගු"], "Type a message...": ["Type a message...", "Message එකක් ලියන්න..."]};
-Object.assign(T,{"Thama chats nehe. Username ekak search karanna.": ["No chats yet. Search for a username.", "තවම chats නැහැ. Username එකක් සොයන්න."], "Status update ekak danna": ["Add a status update", "Status එකක් එක් කරන්න"], "Status ekak danna": ["Type a status", "Status එකක් ලියන්න"], "Okkoma": ["Everyone", "සියලු දෙනා"], "Yaluwo witharai": ["Friends only", "යාළුවන්ට පමණයි"], "Thoragaththa aya": ["Selected people", "තෝරාගත් අය"], "Invite link ekak open karala group ekakata join request ekak yawanna puluwan.": ["Open an invite link to request to join a group.", "Group එකකට එක්වීමට invite link එක open කරන්න."], "Profile photo wenas karanna": ["Change profile photo", "Profile photo වෙනස් කරන්න"], "Bio ekak liyanna": ["Write a bio", "Bio එකක් ලියන්න"], "Design eka reset karanna": ["Reset design", "Design එක මුල් තත්ත්වයට ගන්න"], "Design reset karannada?": ["Reset the design?", "Design එක reset කරන්නද?"], "Enter eken send karanna": ["Send with Enter", "Enter එකෙන් යවන්න"], "Aluth message ekata vibrate": ["Vibrate on new message", "අලුත් message එකකට vibrate"], "Yaluwanta app eka": ["Tell your friends", "යාළුවන්ට කියන්න"], "Link eka copy karanna": ["Copy link", "Link එක copy කරන්න"], "Username eka aran!": ["Username is taken!", "එම username එක ගෙන ඇත!"], "Mulinma Email eka type karanna": ["Type your email first", "මුලින් email එක ලියන්න"], "Photo update una naha": ["Photo update failed", "Photo එක update වුණේ නැහැ"], "Aluth message ekak awa": ["You have a new message", "අලුත් message එකක් ආවා"], "Me account eka delete karala": ["This account was deleted", "මෙම account එක මකා ඇත"], "Photo eka loku wadi": ["Photo is too large", "Photo එක විශාල වැඩියි"], "Copy karanna baha": ["Cannot copy", "Copy කළ නොහැක"], "React karanna baha": ["Cannot react", "React කළ නොහැක"], "Delete karannada?": ["Delete this?", "මකන්නද?"], "Ube message witharai delete karanna puluwan": ["You can only delete your own messages", "ඔබේ messages පමණක් මැකිය හැක"], "Mulimma chat ekak open karapan": ["Open a chat first", "මුලින් chat එකක් open කරන්න"], "Mulinma chat ekak open karanna": ["Open a chat first", "මුලින් chat එකක් open කරන්න"], "Chat ekak open karapan": ["Open a chat", "Chat එකක් open කරන්න"], "Chat ekak select karapan": ["Select a chat", "Chat එකක් තෝරන්න"], "Invite link eka paste karanna": ["Paste the invite link", "Invite link එක paste කරන්න"], "Account delete karannada?": ["Delete your account?", "Account එක මකන්නද?"], "Reply karanna...": ["Reply...", "පිළිතුරක් ලියන්න..."], "Yawwa": ["Sent", "යවන ලදී"], "Ain kala": ["Removed", "ඉවත් කළා"], "Hari": ["Done", "හරි"], "Admin ta witharai": ["Admins only", "Admin ට පමණයි"], "Admins ta witharai": ["Admins only", "Admins ලාට පමණයි"], "Ain karanna baha": ["Cannot remove", "ඉවත් කළ නොහැක"], "Dan admins ta witharai msg danna puluwan": ["Only admins can send messages now", "දැන් admins ලාට පමණක් msg යැවිය හැක"], "Okkotama msg danna puluwan": ["Everyone can send messages", "සැමටම msg යැවිය හැක"], "Unlock karannada?": ["Unlock the app?", "Unlock කරන්නද?"], "Internet naha": ["No internet", "Internet නැහැ"], "Internet aawa": ["Back online", "Internet ආවා"], "Mukuth naha": ["Nothing here", "කිසිවක් නැත"], "Mulinma chat": ["Open a chat", "Chat එකක් open කරන්න"], "Location permission naha": ["Location permission denied", "Location අවසර නැත"], "Me browser eke support naha": ["Not supported in this browser", "මෙම browser එකේ නොහැක"], "Block kala ": ["Blocked ", "Block කළා "], "Unblock kala ": ["Unblocked ", "Unblock කළා "], "Report kala ": ["Reported ", "Report කළා "], "⛔ Oyawa suspend karala: thawa minithu ": ["⛔ You are suspended. Minutes left: ", "⛔ ඔබව suspend කර ඇත. ඉතිරි මිනිත්තු: "], "Neethi kadima nisa paya 2kata suspend kala: ": ["Suspended for 2 hours for breaking the rules: ", "නීති කැඩීම නිසා පැය 2කට suspend කළා: "], "Saved notes": ["Saved notes", "සුරැකි සටහන්"], "Quick replies": ["Quick replies", "ඉක්මන් පිළිතුරු"], "Schedule msg": ["Schedule message", "Message කාලසටහන"], "Reminder": ["Reminder", "මතක් කිරීම"], "To-do list": ["To-do list", "කළ යුතු දේ"], "Voice typing": ["Voice typing", "හඬින් ලිවීම"], "Read aloud": ["Read aloud", "ශබ්ද නගා කියවන්න"], "Translate": ["Translate", "පරිවර්තනය"], "Chat stats": ["Chat stats", "Chat විස්තර"], "Export chat": ["Export chat", "Chat එක බාගන්න"], "App lock": ["App lock", "App අගුල"], "Privacy blur": ["Privacy blur", "බොඳ කර හංගන්න"], "My location": ["My location", "මගේ ස්ථානය"], "Chat top": ["Top of chat", "Chat එකේ උඩට"], "Notification history": ["Notification history", "Notification ඉතිහාසය"], "Quiet 1 hour": ["Quiet for 1 hour", "පැයක් නිහඬව"], "Install app": ["Install app", "App එක install කරන්න"], "Fullscreen": ["Fullscreen", "සම්පූර්ණ තිරය"], "Share app": ["Share app", "App එක share කරන්න"], "Screen on": ["Keep screen on", "තිරය නිවන්න එපා"], "Battery saver": ["Battery saver", "Battery ඉතිරිය"], "Calculator": ["Calculator", "ගණක යන්ත්‍රය"], "Members": ["Members", "සාමාජිකයන්"], "Remove member": ["Remove member", "සාමාජිකයා ඉවත් කරන්න"], "Admins only": ["Admins only", "Admins පමණයි"], "My status": ["My status", "මගේ status"], "My Status": ["My status", "මගේ status"], "Recent updates": ["Recent updates", "මෑත updates"]});
+(()=>{const T={"Could not read the photo":["Couldn't read the photo","Photo එක කියවන්න බැහැ"], "Welcome back": ["Welcome back", "නැවත සාදරයෙන් පිළිගනිමු"], "Username (leave blank to auto-create)": ["Username (auto-created if empty)", "Username (හිස් නම් ඉබේ හැදේ)"], "Password pennanna": ["Show password", "Password පෙන්වන්න"], "Password amathakada?": ["Forgot password?", "Password අමතකද?"], "Write a status update": ["Add a status update", "Status update එකක් දාන්න"], "Write a status": ["Write a status", "Status එකක් ලියන්න"], "usernames, comma dala": ["usernames, separated by commas", "usernames, කොමා වලින් වෙන් කර"], "New groups appear in Chats": ["New groups appear in Chats", "හදන group එක Chats වලට එනවා"], "Change profile photo": ["Change profile photo", "Profile photo වෙනස් කරන්න"], "Write a bio": ["Write a bio", "Bio එකක් ලියන්න"], "Akuru size": ["Text size", "අකුරු ප්‍රමාණය"], "Reset design": ["Reset design", "Design එක reset කරන්න"], "Send with Enter": ["Send with Enter", "Enter එකෙන් යවන්න"], "Vibrate on new message": ["Vibrate on new message", "අලුත් message එකකට vibrate"], "Online pennanna epa": ["Hide online status", "Online බව හංගන්න"], "Last seen hanganna": ["Hide last seen", "Last seen හංගන්න"], "Profile photo hanganna": ["Hide profile photo", "Profile photo හංගන්න"], "Messages 24h walin makenawa": ["Disappearing messages (24h)", "පැය 24කින් message මැකේ"], "Block karapu aya": ["Blocked users", "Block කළ අය"], "View": ["View", "බලන්න"], "Send": ["Send", "යවන්න"], "Share the app": ["Share app with friends", "යාළුවන්ට app එක යවන්න"], "Copy the link": ["Copy the link", "Link එක copy කරන්න"], "Enter your email and password": ["Enter your email and password", "Email සහ password ඇතුළත් කරන්න"], "Wrong email or password. If you signed up with Google, tap ‘Continue with Google’. Otherwise use ‘Forgot Password?’ to set a new one.": ["Wrong email or password. If you signed up with Google, tap 'Continue with Google'. Otherwise use 'Forgot password?'.", "Email හෝ password වැරදියි. Google වලින් account හැදුවා නම් 'Continue with Google' ඔබන්න. නැත්නම් 'Password අමතකද?' ඔබන්න."], "Type your email first": ["Type your email first", "මුලින් email එක type කරන්න"], "If an account exists, a reset link will be emailed. Check your spam folder too.": ["If an account exists, a reset link will be emailed. Check spam too.", "Account එකක් තියෙනවා නම් reset link එක email එකට එයි. Spam folder එකත් බලන්න."], "Username must be 3-20 characters (a-z, 0-9, . _)": ["Username must be 3-20 characters (a-z, 0-9, . _)", "Username අකුරු 3-20 විය යුතුයි (a-z, 0-9, . _)"], "That username is taken!": ["Username is taken!", "මේ username එක දැනටමත් තියෙනවා!"], "The popup was blocked. Please try again.": ["Popup was blocked. Tap again.", "Popup එක block වුණා. ආයෙත් ඔබන්න."], "Not enough phone storage": ["Not enough phone storage", "Phone එකේ ඉඩ මදි"], "Photo updated": ["Photo updated", "Photo එක update වුණා"], "Could not update photo": ["Photo update failed", "Photo එක update වුණේ නැහැ"], "Bio saved": ["Bio saved", "Bio එක save වුණා"], "Email sent. Check your spam folder too.": ["Email sent. Check spam too.", "Email එක යැව්වා. Spam folder එකත් බලන්න."], "No one is blocked": ["Nobody is blocked", "කිසිවෙක් block කර නැහැ"], "No user": ["User not found", "User කෙනෙක් නැහැ"], "This account was deleted": ["This account was deleted", "මේ account එක delete කර ඇත"], "Open a chat first": ["Open a chat first", "මුලින් chat එකක් open කරන්න"], "Open a chat": ["Open a chat first", "මුලින් chat එකක් open කරන්න"], "Could not send message (you may be blocked)": ["Can't send message (you may be blocked)", "Message යවන්න බැහැ (block කර තිබිය හැක)"], "The photo is too large": ["Photo is too large", "Photo එක ලොකු වැඩියි"], "The voice clip is too long": ["Voice message is too long", "Voice එක දිග වැඩියි"], "Allow microphone permission": ["Allow microphone permission", "Mic permission දෙන්න"], "Could not copy": ["Couldn't copy", "Copy කරන්න බැහැ"], "You can only edit your own text messages": ["You can only edit your own text messages", "ඔබේ text message පමණක් edit කළ හැක"], "Could not react": ["Couldn't react", "React කරන්න බැහැ"], "You can only delete your own messages": ["You can only delete your own messages", "ඔබේ message පමණක් delete කළ හැක"], "Delete this?": ["Delete this?", "Delete කරන්නද?"], "Enter other usernames": ["Enter other usernames", "වෙන usernames දෙන්න"], "Members 50 i uparima": ["Maximum 50 members", "උපරිම members 50යි"], "Group haduwa": ["Group created", "Group එක හැදුවා"], "not found:": ["not found:", "හමු නොවූ:"], "Privacy saved": ["Privacy saved", "Privacy save වුණා"], "Blocked": ["Blocked", "Block කළා"], "Unblocked": ["Unblocked", "Unblock කළා"], "Reported": ["Reported", "Report කළා"], "Clear this chat? Your messages will be deleted and the other person’s messages will be hidden on your phone.": ["Clear this chat? Your messages are deleted; others' are hidden on your phone.", "Chat එක clear කරන්නද? ඔබේ message delete වේ, අනිත් අයගේ message ඔබේ phone එකෙන් හැංගේ."], "Cleared": ["Cleared", "Clear වුණා"], "Arakshawata: logout wela ayeth login wela, winadi 4k athulatha delete karapan": ["For security, log out, log in again, and delete within 4 minutes", "ආරක්ෂාවට: logout වී නැවත login වී විනාඩි 4ක් ඇතුළත delete කරන්න"], "Delete your account?": ["Delete your account?", "Account එක delete කරන්නද?"], "Account deleted": ["Account deleted", "Account එක delete වුණා"], "Login": ["Login", "ලොග් වන්න"], "Register": ["Register", "ලියාපදිංචි වන්න"], "Continue with Google": ["Continue with Google", "Google සමඟ ඉදිරියට"], "Search": ["Search", "සොයන්න"], "Settings": ["Settings", "සැකසුම්"], "Profile": ["Profile", "පැතිකඩ"], "Appearance": ["Appearance", "පෙනුම"], "Privacy": ["Privacy", "පෞද්ගලිකත්වය"], "Account": ["Account", "ගිණුම"], "Groups": ["Groups", "සමූහ"], "All Chats": ["All Chats", "සියලු chats"], "Friends": ["Friends", "යාළුවන්"], "My Status": ["My Status", "මගේ Status"], "Recent Updates": ["Recent Updates", "මෑත updates"], "Create Group": ["Create Group", "Group හදන්න"], "Save": ["Save", "සුරකින්න"], "Delete": ["Delete", "මකන්න"], "Delete Account": ["Delete Account", "Account එක මකන්න"], "Logout": ["Logout", "ඉවත් වන්න"], "Share": ["Share", "Share කරන්න"], "Reply": ["Reply", "පිළිතුරු"], "Copy": ["Copy", "පිටපත්"], "Edit": ["Edit", "වෙනස් කරන්න"], "Cancel": ["Cancel", "අවලංගු"], "Type a message...": ["Type a message...", "Message එකක් ලියන්න..."]};
+Object.assign(T,{"No chats yet. Search for a username.": ["No chats yet. Search for a username.", "තවම chats නැහැ. Username එකක් සොයන්න."], "Write a status update": ["Add a status update", "Status එකක් එක් කරන්න"], "Write a status": ["Type a status", "Status එකක් ලියන්න"], "Okkoma": ["Everyone", "සියලු දෙනා"], "Friends only": ["Friends only", "යාළුවන්ට පමණයි"], "Thoragaththa aya": ["Selected people", "තෝරාගත් අය"], "Open an invite link to send a join request to a group.": ["Open an invite link to request to join a group.", "Group එකකට එක්වීමට invite link එක open කරන්න."], "Change profile photo": ["Change profile photo", "Profile photo වෙනස් කරන්න"], "Write a bio": ["Write a bio", "Bio එකක් ලියන්න"], "Reset design": ["Reset design", "Design එක මුල් තත්ත්වයට ගන්න"], "Reset the design?": ["Reset the design?", "Design එක reset කරන්නද?"], "Send with Enter": ["Send with Enter", "Enter එකෙන් යවන්න"], "Vibrate on new message": ["Vibrate on new message", "අලුත් message එකකට vibrate"], "Share the app": ["Tell your friends", "යාළුවන්ට කියන්න"], "Copy the link": ["Copy link", "Link එක copy කරන්න"], "That username is taken!": ["Username is taken!", "එම username එක ගෙන ඇත!"], "Type your email first": ["Type your email first", "මුලින් email එක ලියන්න"], "Could not update photo": ["Photo update failed", "Photo එක update වුණේ නැහැ"], "New message": ["You have a new message", "අලුත් message එකක් ආවා"], "This account was deleted": ["This account was deleted", "මෙම account එක මකා ඇත"], "The photo is too large": ["Photo is too large", "Photo එක විශාල වැඩියි"], "Could not copy": ["Cannot copy", "Copy කළ නොහැක"], "Could not react": ["Cannot react", "React කළ නොහැක"], "Delete this?": ["Delete this?", "මකන්නද?"], "You can only delete your own messages": ["You can only delete your own messages", "ඔබේ messages පමණක් මැකිය හැක"], "Open a chat first": ["Open a chat first", "මුලින් chat එකක් open කරන්න"], "Open a chat first": ["Open a chat first", "මුලින් chat එකක් open කරන්න"], "Open a chat": ["Open a chat", "Chat එකක් open කරන්න"], "Select a chat": ["Select a chat", "Chat එකක් තෝරන්න"], "Paste the invite link": ["Paste the invite link", "Invite link එක paste කරන්න"], "Delete your account?": ["Delete your account?", "Account එක මකන්නද?"], "Type a reply...": ["Reply...", "පිළිතුරක් ලියන්න..."], "Send": ["Sent", "යවන ලදී"], "Removed": ["Removed", "ඉවත් කළා"], "Done": ["Done", "හරි"], "Admins only": ["Admins only", "Admin ට පමණයි"], "Admins only": ["Admins only", "Admins ලාට පමණයි"], "Could not remove": ["Cannot remove", "ඉවත් කළ නොහැක"], "Now only admins can send messages": ["Only admins can send messages now", "දැන් admins ලාට පමණක් msg යැවිය හැක"], "Everyone can send messages": ["Everyone can send messages", "සැමටම msg යැවිය හැක"], "Unlock?": ["Unlock the app?", "Unlock කරන්නද?"], "No internet": ["No internet", "Internet නැහැ"], "Internet aawa": ["Back online", "Internet ආවා"], "Nothing here": ["Nothing here", "කිසිවක් නැත"], "Open a chat first": ["Open a chat", "Chat එකක් open කරන්න"], "Location permission denied": ["Location permission denied", "Location අවසර නැත"], "This browser does not support it": ["Not supported in this browser", "මෙම browser එකේ නොහැක"], "Block ": ["Blocked ", "Block කළා "], "Unblock ": ["Unblocked ", "Unblock කළා "], "Report ": ["Reported ", "Report කළා "], "⛔ You are suspended. Minutes left: ": ["⛔ You are suspended. Minutes left: ", "⛔ ඔබව suspend කර ඇත. ඉතිරි මිනිත්තු: "], "Suspended for 2 hours for breaking the rules: ": ["Suspended for 2 hours for breaking the rules: ", "නීති කැඩීම නිසා පැය 2කට suspend කළා: "], "Saved notes": ["Saved notes", "සුරැකි සටහන්"], "Quick replies": ["Quick replies", "ඉක්මන් පිළිතුරු"], "Schedule msg": ["Schedule message", "Message කාලසටහන"], "Reminder": ["Reminder", "මතක් කිරීම"], "To-do list": ["To-do list", "කළ යුතු දේ"], "Voice typing": ["Voice typing", "හඬින් ලිවීම"], "Read aloud": ["Read aloud", "ශබ්ද නගා කියවන්න"], "Translate": ["Translate", "පරිවර්තනය"], "Chat stats": ["Chat stats", "Chat විස්තර"], "Export chat": ["Export chat", "Chat එක බාගන්න"], "App lock": ["App lock", "App අගුල"], "Privacy blur": ["Privacy blur", "බොඳ කර හංගන්න"], "My location": ["My location", "මගේ ස්ථානය"], "Chat top": ["Top of chat", "Chat එකේ උඩට"], "Notification history": ["Notification history", "Notification ඉතිහාසය"], "Quiet 1 hour": ["Quiet for 1 hour", "පැයක් නිහඬව"], "Install app": ["Install app", "App එක install කරන්න"], "Fullscreen": ["Fullscreen", "සම්පූර්ණ තිරය"], "Share app": ["Share app", "App එක share කරන්න"], "Screen on": ["Keep screen on", "තිරය නිවන්න එපා"], "Battery saver": ["Battery saver", "Battery ඉතිරිය"], "Calculator": ["Calculator", "ගණක යන්ත්‍රය"], "Members": ["Members", "සාමාජිකයන්"], "Remove member": ["Remove member", "සාමාජිකයා ඉවත් කරන්න"], "Admins only": ["Admins only", "Admins පමණයි"], "My status": ["My status", "මගේ status"], "My Status": ["My status", "මගේ status"], "Recent updates": ["Recent updates", "මෑත updates"]});
 let L="en";try{L=localStorage.getItem("lang")||"en"}catch{}
 const i=L==="si"?1:0;
 const tr=s=>{if(typeof s!=="string")return s;const m=s.trim().match(/^(.*?)([^\x00-\x7F\u0D80-\u0DFF\u200D]*\s*)$/u),k=m?m[1].trim():s.trim();
  if(T[s.trim()])return s.replace(s.trim(),T[s.trim()][i]);
  if(T[k])return s.replace(k,T[k][i]);
  if(s.startsWith("Login fail: "))return (i?"Login අසාර්ථකයි: ":"Login failed: ")+s.slice(12);
- if(s.startsWith("Group haduwa"))return s.replace("Group haduwa",T["Group haduwa"][i]).replace("hambune na:",T["hambune na:"][i]);
+ if(s.startsWith("Group haduwa"))return s.replace("Group haduwa",T["Group haduwa"][i]).replace("not found:",T["not found:"][i]);
  const p=Object.keys(T).find(x=>x.endsWith(" ")&&s.startsWith(x));if(p)return T[p][i]+s.slice(p.length);
  const e=s.match(/^([^A-Za-z\u0D80-\u0DFF]+)(.+)$/s);if(e&&T[e[2].trim()])return e[1]+T[e[2].trim()][i];
  if(s.includes("\n"))return s.split("\n").map(tr).join("\n");
  return s};
-for(const [k,v] of Object.entries({"Link eka thawama danna na": ["No link has been added yet", "Link eka thawama danna na"], "Message eka hoyaganna bari una.": ["Couldn't find the message.", "Message eka hoyaganna bari una."], "Pinned message eka ain karannada?": ["Remove the pinned message?", "Pinned message eka ain karannada?"], "Message eka current loaded messages athule naha. Search/Load older messages use karanna.": ["Message isn't loaded. Use Search or Load older messages.", "Message eka current loaded messages athule naha. Search/Load older messages use karanna."], "Forward una": ["Forwarded", "Forward una"], "Group eken ain wenawada?": ["Leave this group?", "Group eken ain wenawada?"], "Group eken successfully ain una.": ["You left the group.", "Group eken successfully ain una."], "Okkoma users lata message": ["Message to all users", "Okkoma users lata message"], "Wachana comma walin wen karanna": ["Separate words with commas", "Wachana comma walin wen karanna"], "Message (his thibboth default message eka)": ["Message (empty uses the default)", "Message (his thibboth default message eka)"], "eka message eka nawatha nawatha yaweema": ["sending the same message repeatedly", "eka message eka nawatha nawatha yaweema"], "Okkoma users lata lock karannada?": ["Lock the app for all users?", "Okkoma users lata lock karannada?"], "User na:": ["User not found:", "User na:"], "Kenek wath thoragaththe naha": ["No one selected", "Kenek wath thoragaththe naha"], "Aluth ekak type karanna, makanna -number": ["Type a new one, or -number to delete", "Aluth ekak type karanna, makanna -number"], "Number ekak, nathnam aluth reply ekak": ["A number, or a new reply", "Number ekak, nathnam aluth reply ekak"], "App eka saha e chat eka open nam yawanawa": ["Sends while the app and that chat are open", "App eka saha e chat eka open nam yawanawa"], "Mathak karanna ona de": ["What should I remind you about?", "Mathak karanna ona de"], "Translate karanna ona text": ["Text to translate", "Translate karanna ona text"], "PIN lock eka off karannada?": ["Turn off PIN lock?", "PIN lock eka off karannada?"], "Paya 1k notification naha": ["No notifications for 1 hour", "Paya 1k notification naha"], "\u2190 Media: mukuth naha": ["\u2190 No media", "\u2190 Media: mukuth naha"], "No links": ["No links", "Links naha"], "Link eka copy karanna": ["Copy the link", "Link eka copy karanna"], "Balanna": ["View", "Balanna"], "Yawanna": ["Send", "Yawanna"]}))if(!T[k])T[k]=[v[0],v[0]];
+for(const [k,v] of Object.entries({"This link has not been added yet": ["No link has been added yet", "This link has not been added yet"], "Could not find the message.": ["Couldn't find the message.", "Could not find the message."], "Remove the pinned message?": ["Remove the pinned message?", "Remove the pinned message?"], "The message is not in the loaded messages. Use Search or Load older messages.": ["Message isn't loaded. Use Search or Load older messages.", "The message is not in the loaded messages. Use Search or Load older messages."], "Forwarded": ["Forwarded", "Forwarded"], "Leave the group?": ["Leave this group?", "Leave the group?"], "You left the group.": ["You left the group.", "You left the group."], "Okkoma users lata message": ["Message to all users", "Okkoma users lata message"], "Separate words with commas": ["Separate words with commas", "Separate words with commas"], "Message (leave empty for the default message)": ["Message (empty uses the default)", "Message (leave empty for the default message)"], "repeating the same message": ["sending the same message repeatedly", "repeating the same message"], "Lock all users?": ["Lock the app for all users?", "Lock all users?"], "No user:": ["User not found:", "No user:"], "No one was selected": ["No one selected", "No one was selected"], "Type a new one, or -number to delete": ["Type a new one, or -number to delete", "Type a new one, or -number to delete"], "A number, or a new reply": ["A number, or a new reply", "A number, or a new reply"], "Sends if the app and that chat are open": ["Sends while the app and that chat are open", "Sends if the app and that chat are open"], "What should I remind you about?": ["What should I remind you about?", "What should I remind you about?"], "Text to translate": ["Text to translate", "Text to translate"], "Turn off the PIN lock?": ["Turn off PIN lock?", "Turn off the PIN lock?"], "No notifications for 1 hour": ["No notifications for 1 hour", "No notifications for 1 hour"], "\u2190 Media: nothing here": ["\u2190 No media", "\u2190 Media: nothing here"], "No links": ["No links", "No links"], "Copy the link": ["Copy the link", "Copy the link"], "View": ["View", "View"], "Send": ["Send", "Send"]}))if(!T[k])T[k]=[v[0],v[0]];
 window.ayTr=tr;
 for(const f of ["alert","confirm","prompt"]){const o=window[f].bind(window);window[f]=(a,...r)=>o(tr(a),...r);}
 const user="#chat,#chatWith,#myName,#myBio,#chatList,#statusList";
@@ -470,8 +472,8 @@ document.documentElement.lang=L;})();
 <script>
 // Oyage links methanata danna
 const LINKS={support:"",discord:"",youtube:"",telegram:"",whatsapp:""};
-function openLink(k){LINKS[k]?window.open(LINKS[k],"_blank","noopener"):alert("Link eka thawama danna na")}
-function aboutApp(){alert("SAYVO Messenger - Developed by Ayantha")}
+function openLink(k){LINKS[k]?window.open(LINKS[k],"_blank","noopener"):alert("This link has not been added yet")}
+function aboutApp(){alert("SAYVO Messenger - Developed by Shashen Ayantha")}
 var regMode=false;
 function authMode(r){regMode=r;userField.style.display=r?"flex":"none";tabReg.classList.toggle("on",r);tabLogin.classList.toggle("on",!r);goBtn.innerHTML='<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>'+(r?" Create Account":" Login Now")}
 </script>
@@ -481,7 +483,7 @@ let downAt=0;
 addEventListener("pointerdown",()=>downAt=Date.now(),true);
 addEventListener("click",e=>{if(e.target.matches("#chat img.ph")&&Date.now()-downAt<350){const v=document.getElementById("viewer");v.firstChild.src=e.target.src;v.style.display="flex";}});
 function invite(){const url=location.href.split(/[?#]/)[0];
- if(navigator.share)navigator.share({title:"SAYVO Messenger",url}).catch(()=>{});else prompt("Link eka copy karanna",url);}
+ if(navigator.share)navigator.share({title:"SAYVO Messenger",url}).catch(()=>{});else prompt("Copy the link",url);}
 </script>
 <div id="totpDialog" class="modal" style="display:none;position:fixed;inset:0;z-index:150;background:#080612ee;align-items:center;justify-content:center;padding:18px"><div class="premiumPanel" style="width:min(100%,430px);max-height:85dvh;overflow:auto"><h3 id="totpTitle">Authenticator setup</h3><p id="totpHelp" class="securityHint"></p><div id="totpSecretBox" style="display:none"><label class="securityHint">Secret key · Authenticator app එකට manually add කරන්න</label><div id="totpSecret" style="word-break:break-all;background:var(--input);padding:12px;border-radius:10px;font-weight:700;letter-spacing:1px"></div><button class="mini" onclick="copyTotpSecret()">Copy secret</button><p class="securityHint">Account name: SAYVO MESSENGER<br>Time-based (TOTP), 6 digits, 30 seconds</p></div><input id="totpCode" class="wide" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><div class="row" style="margin-top:12px"><button class="wide" id="totpSubmit" onclick="submitTotpCode()">Verify</button><button class="mini" onclick="closeTotpDialog()">Cancel</button></div></div></div>
 <script type="module">
@@ -516,7 +518,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const safe=(u,re)=>typeof u==="string"&&re.test(u)?esc(u):"";
 const pic=d=>d?.privacy?.hidePhoto?esc(DEF):(safe(d?.photo,/^(data:image\/|https:\/\/)/)||esc(DEF));
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},
- set:(k,v)=>{try{localStorage.setItem(k,v)}catch{alert("Phone storage eke ida madi")}},
+ set:(k,v)=>{try{localStorage.setItem(k,v)}catch{alert("Not enough phone storage")}},
  del:k=>{try{localStorage.removeItem(k)}catch{}}};
 
 let me=null,myData=null,chatId=null,otherId=null,otherUser=null,chatData=null,msgSnap=null;
@@ -537,7 +539,7 @@ function applyDesign(){const r=document.documentElement;r.removeAttribute("style
 applyDesign();
 window.setUi=(k,v)=>{ui[k]=v;if(k==="theme")delete ui.wall;applyDesign();store.set("ui",JSON.stringify(ui));};
 window.svReset=async()=>{const m=auth.currentUser?.email;if(!m)return alert("Please log in first");try{await sendPasswordResetEmail(auth,m);alert("Password email sent to "+m)}catch(e){alert(e.code||e.message)}};
-window.resetDesign=()=>{if(!confirm("Design reset karannada?"))return;["ui","ay_profile_accent","ay_premium_style"].forEach(store.del);location.reload();};
+window.resetDesign=()=>{if(!confirm("Reset the design?"))return;["ui","ay_profile_accent","ay_premium_style"].forEach(store.del);location.reload();};
 window.savePref=el=>{pref[el.id]=el.checked;store.set("pref",JSON.stringify(pref));};
 // Short original notification tones (Web Audio); browsers unlock audio after a user gesture.
 let chatAudio=null,audioUnlocked=false;
@@ -559,7 +561,7 @@ const toBase64=file=>new Promise((res,rej)=>{const img=new Image(),url=URL.creat
  img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,600/Math.max(img.width,img.height));
   c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
   URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.7));};
- img.onerror=()=>{alert("Photo eka kiyawanna baha");rej();};img.src=url;});
+ img.onerror=()=>{alert("Could not read the photo");rej();};img.src=url;});
 window.setBgPhoto=async e=>{const f=e.target.files[0];if(f)setUi("wall",`url(${await toBase64(f)}) center/cover`);};
 
 window.showScreen=(name,btn)=>{
@@ -572,7 +574,7 @@ const validName=u=>/^[a-z0-9._]{3,20}$/.test(u.toLowerCase());
 const findUser=async n=>(await getDocs(query(collection(db,"users"),where("usernameLower","==",n.toLowerCase())))).docs[0];
 
 async function claim(user,username,loginType){
- if(await findUser(username))throw new Error("Username eka aran!");
+ if(await findUser(username))throw new Error("That username is taken!");
  const low=username.toLowerCase(),b=writeBatch(db);
  const photo=(user.photoURL||"").startsWith("https://")?user.photoURL:"";
  b.set(doc(db,"usernames",low),{uid:user.uid});
@@ -599,11 +601,11 @@ const authMsg=e=>{const M={
 const locked=v=>document.querySelectorAll("#authBox button").forEach(b=>b.disabled=v);
 const filled=()=>$("email").value.trim()&&$("pass").value||(alert(msg("Enter your email and password.","Email එකයි password එකයි දාන්න.")),false);
 window.forgotPass=async()=>{const m=$("email").value.trim();
- if(!m)return alert("Mulinma Email eka type karanna");
- try{await sendPasswordResetEmail(auth,m);alert("Account ekak thiyenawa nam reset link eka email ekata enawa. Spam folder ekath balanna.");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(authMsg(e));}};
+ if(!m)return alert("Type your email first");
+ try{await sendPasswordResetEmail(auth,m);alert("If an account exists, a reset link will be emailed. Check your spam folder too.");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(authMsg(e));}};
 window.register=async()=>{
  const u=$("username").value.trim();
- if(u&&!validName(u))return alert("Username eka akuru 3-20 (a-z, 0-9, . _) wenna one");
+ if(u&&!validName(u))return alert("Username must be 3-20 characters (a-z, 0-9, . _)");
  if(busy||!filled())return;
  busy=true;locked(true);let user;
  try{
@@ -676,16 +678,16 @@ window.logout=async()=>{
  await signOut(auth);try{await terminate(db);await clearIndexedDbPersistence(db);}catch{}location.reload();};
 
 window.setPfp=async e=>{const f=e.target.files[0];if(!f)return;
- try{await updateDoc(doc(db,"users",me.uid),{photo:await toBase64(f)});alert("Photo update una ");}catch{alert("Photo update una naha");}};
+ try{await updateDoc(doc(db,"users",me.uid),{photo:await toBase64(f)});alert("Photo updated ");}catch{alert("Could not update photo");}};
 window.addEmoji=e=>{$("text").value+=e;typingNow();};
 
-window.saveBio=async()=>{try{await updateDoc(doc(db,"users",me.uid),{bio:$("bio").value.trim()});alert("Bio save una");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
-window.resetMyPass=async()=>{if(!me.email)return;try{await sendPasswordResetEmail(auth,me.email);alert("Email eka yawwa. Spam folder ekath balanna.");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
+window.saveBio=async()=>{try{await updateDoc(doc(db,"users",me.uid),{bio:$("bio").value.trim()});alert("Bio saved");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
+window.resetMyPass=async()=>{if(!me.email)return;try{await sendPasswordResetEmail(auth,me.email);alert("Email sent. Check your spam folder too.");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
 window.showBlocked=async()=>{const box=$("blockedList");
  try{const s=await getDocs(collection(db,"users",me.uid,"blocked"));
   const rows=await Promise.all(s.docs.map(async b=>{const d=(await getDoc(doc(db,"users",b.id))).data();
    return `<div class="item">@${esc(d?.username||"user")}<button class="mini" data-unblock="${esc(b.id)}">Unblock</button></div>`;}));
-  box.innerHTML=rows.join("")||'<div class="item"><small>Kawruwath block karala na</small></div>';}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
+  box.innerHTML=rows.join("")||'<div class="item"><small>No one is blocked</small></div>';}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
 $("blockedList").addEventListener("click",async e=>{const id=e.target.dataset.unblock;if(!id)return;
  try{await deleteDoc(doc(db,"users",me.uid,"blocked",id));showBlocked();}catch(err){diagError("Handled application error",err?.message||String(err),err?.stack||"");alert(err.message);}});
 
@@ -818,7 +820,7 @@ function loadChatList(){
   chatDocs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   const fresh=firstSnap?[]:chatDocs.filter(c=>c.lastFrom&&c.lastFrom!==me.uid&&c.updatedAt>(before[c.id]||0)&&!list_("muted").includes(c.id));
   if(fresh.length){playChatSound("receive");if(pref.vibrate)navigator.vibrate?.([200,100,200]);
-   window.ayNotify?.("SAYVO Messenger","Aluth message ekak awa");}
+   window.ayNotify?.("SAYVO Messenger","New message");}
   firstSnap=false;drawChats();
   chatDocs.filter(c=>!c.isGroup).forEach(c=>need(c.participants.find(x=>x!==me.uid)));});}
 
@@ -835,7 +837,7 @@ window.closeChat=()=>{
 window.openChat=async uid=>{
  closeChat();
  const d=(await getDoc(doc(db,"users",uid))).data();
- if(!d)return alert("Me account eka delete karala");
+ if(!d)return alert("This account was deleted");
  const ids=[me.uid,uid].sort(),id=ids.join("_");
  await setDoc(doc(db,"chats",id),{participants:ids,names:{[me.uid]:myData.username,[uid]:d.username}},{merge:true});
  chatId=id;otherId=uid;otherUser=d;
@@ -916,23 +918,23 @@ function paintPinned(){
 window.pinSelected=async()=>{
  $("bubbleMenu").style.display="none";
  if(!chatId||!selectedMsg||!msgTexts[selectedMsg])return;
- const item=msgSnap?.docs?.find(d=>d.id===selectedMsg);if(!item)return alert("Message eka hoyaganna bari una.");
+ const item=msgSnap?.docs?.find(d=>d.id===selectedMsg);if(!item)return alert("Could not find the message.");
  const x=item.data();
  try{
   await updateDoc(doc(db,"chats",chatId),{pinnedMessage:{id:selectedMsg,text:(x.text||x.fileName||(x.image?"Photo":"Voice message")).slice(0,180),from:x.from,at:Date.now()}});
   alert("Message pinned");
- }catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert("Pin karanna bari una: "+(e.code||e.message));}
+ }catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert("Could not pin: "+(e.code||e.message));}
 };
 window.unpinMessage=async()=>{
  if(!chatId||!chatData?.pinnedMessage)return;
- if(!confirm("Pinned message eka ain karannada?"))return;
+ if(!confirm("Remove the pinned message?"))return;
  try{await updateDoc(doc(db,"chats",chatId),{pinnedMessage:deleteField()});}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}
 };
 window.jumpPinned=()=>{
  const id=chatData?.pinnedMessage?.id;if(!id)return;
  const el=$("chat").querySelector(`[data-id="${CSS.escape(id)}"]`);
  if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("pop");}
- else alert("Message eka current loaded messages athule naha. Search/Load older messages use karanna.");
+ else alert("The message is not in the loaded messages. Use Search or Load older messages.");
 };
 
 /* ---------- Typing + send ---------- */
@@ -943,21 +945,21 @@ window.typingNow=()=>{if(!chatId)return;
  clearTimeout(typingTimer);typingTimer=setTimeout(stopTyping,1500);};
 
 async function pushMsg(data,last,target=chatId){
- if(!target)return alert("Mulimma chat ekak open karapan"),false;
+ if(!target)return alert("Open a chat first"),false;
  const gone=!!myData?.privacy?.disappear;
  try{
   await addDoc(collection(db,"chats",target,"messages"),{...data,from:me.uid,seen:false,expire:gone?Date.now()+86400000:null,createdAt:serverTimestamp()});
   await updateDoc(doc(db,"chats",target),{lastMessage:gone?"Disappearing message":last.slice(0,100),lastFrom:me.uid,updatedAt:Date.now(),...Object.fromEntries((chatDocs.find(c=>c.id===target)?.participants||[]).filter(u=>u!==me.uid).map(u=>[`unread.${u}`,increment(1)]))});
   playChatSound("send");
   return true;
- }catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.code==="permission-denied"?"Message yawanna baha (block karala wenna puluwan)":e.message);return false;}}
+ }catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.code==="permission-denied"?"Could not send message (you may be blocked)":e.message);return false;}}
 
 window.sendMsg=async()=>{const t=$("text").value.trim();if(!t||!chatId)return;
  const r=replyTo;$("text").value="";cancelReply();stopTyping();
  if(!await pushMsg({text:t,replyTo:r},t))$("text").value=t;};
 window.sendPhoto=async e=>{const f=e.target.files[0],target=chatId;e.target.value="";if(!f)return;
  const image=await toBase64(f);
- if(image.length>900000)return alert("Photo eka loku wadi");
+ if(image.length>900000)return alert("The photo is too large");
  await pushMsg({image,text:""},"Photo",target);};
 
 /* ---------- Stickers ---------- */
@@ -979,10 +981,10 @@ vb.onpointerdown=async e=>{
   const chunks=[],mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":(MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":""),rec=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
   rec.ondataavailable=ev=>chunks.push(ev.data);
   rec.onstop=()=>{release();const r=new FileReader();
-   r.onload=()=>r.result.length>900000?alert("Voice eka digai wadi"):pushMsg({audio:r.result,text:""},"Voice",target);
+   r.onload=()=>r.result.length>900000?alert("The voice clip is too long"):pushMsg({audio:r.result,text:""},"Voice",target);
    r.readAsDataURL(new Blob(chunks,{type:(rec.mimeType||"audio/webm").split(";")[0]}));};
   rec.start();recorder=rec;vb.classList.add("rec");voiceLimit=setTimeout(stopVoice,60000);
- }catch{holding=false;alert("Mic permission denna");}};
+ }catch{holding=false;alert("Allow microphone permission");}};
 function stopVoice(){holding=false;clearTimeout(voiceLimit);vb.classList.remove("rec");
  if(recorder){recorder.stop();recorder=null;}}
 vb.onpointerup=vb.onpointercancel=stopVoice;
@@ -1003,9 +1005,9 @@ document.addEventListener("click",e=>{
  if(Date.now()-menuAt>500&&!$("bubbleMenu").contains(e.target))$("bubbleMenu").style.display="none";});
 
 const RI={"heart": "M12 20C-4 10 6 0 12 7c6-7 16 3 0 13", "like": "M7 11v9H4v-9zM7 11l4-8c3 0 2 4 2 6h6l-2 11H7", "haha": "M12 3a9 9 0 1 0 .1 0M7 13q5 7 10 0zM8 9h1M15 9h1", "wow": "M12 3a9 9 0 1 0 .1 0M12 13a2 2 0 1 0 .1 0M8 9h1M15 9h1", "fire": "M12 3c1 5 7 6 6 12a6 6 0 0 1-12 0c0-4 3-4 3-7 2 1 3 3 3 4 1-2 1-6 0-9"};
-window.copyMsg=()=>{$("bubbleMenu").style.display="none";navigator.clipboard.writeText(msgTexts[selectedMsg]?.raw||"").catch(()=>alert("Copy karanna baha"));};
+window.copyMsg=()=>{$("bubbleMenu").style.display="none";navigator.clipboard.writeText(msgTexts[selectedMsg]?.raw||"").catch(()=>alert("Could not copy"));};
 window.editMsg=async()=>{$("bubbleMenu").style.display="none";const m=msgTexts[selectedMsg];
- if(m?.from!==me.uid||!m.raw)return alert("Ube text message witharai edit karanna puluwan");
+ if(m?.from!==me.uid||!m.raw)return alert("You can only edit your own text messages");
  const ref=msgRef(),t=prompt("Edit message",m.raw)?.trim();
  if(t)await updateDoc(ref,{text:t.slice(0,2000),edited:true}).catch(e=>alert(e.message));};
 window.$s=()=>{const i=$("msgSearch");i.classList.toggle("show");i.value="";searchMsgs();i.focus();};
@@ -1015,25 +1017,25 @@ window.addEventListener("pagehide",()=>{stopTyping();if(me)updateDoc(doc(db,"use
 const msgRef=()=>doc(db,"chats",chatId,"messages",selectedMsg);
 $("bubbleMenu").addEventListener("click",async e=>{const r=e.target.closest("[data-r]")?.dataset.r;if(!r)return;
  $("bubbleMenu").style.display="none";
- await updateDoc(msgRef(),{reaction:r}).catch(()=>alert("React karanna baha"));});
+ await updateDoc(msgRef(),{reaction:r}).catch(()=>alert("Could not react"));});
 window.forwardMsg=()=>{$("bubbleMenu").style.display="none";
  const x=msgSnap?.docs.find(d=>d.id===selectedMsg)?.data();if(!x)return;
  const box=$("groupInfo");
  box.innerHTML='<button class="mini">Cancel</button><h2>Forward</h2>'+chatDocs.map(c=>`<button class="mini wide" data-to="${esc(c.id)}">${esc(c.isGroup?c.groupName||"Group":c.names?.[c.participants.find(u=>u!==me.uid)]||"user")}</button>`).join("");
  box.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const to=b.dataset.to;box.style.display="none";box.onclick=null;
   if(!to)return;const data=x.image?{image:x.image,text:""}:x.audio?{audio:x.audio,text:""}:x.file?{file:x.file,fileName:x.fileName,text:""}:{text:x.text};
-  if(await pushMsg(data,x.text||(x.image?"Photo":"Voice"),to))alert("Forward una");};
+  if(await pushMsg(data,x.text||(x.image?"Photo":"Voice"),to))alert("Forwarded");};
  box.style.display="block";};
 window.addMember=async()=>{const n=prompt("Username")?.trim();if(!n)return;
  try{const u=await findUser(n);if(!u)return alert("User na ");
   if(u.data().groupPrivacy==="friends"){const [a,b]=await Promise.all([getDocs(query(collection(db,"friendRequests"),where("from","==",me.uid))),getDocs(query(collection(db,"friendRequests"),where("to","==",me.uid)))]);const accepted=[...a.docs,...b.docs].some(d=>d.data().status==="accepted"&&(d.data().from===u.id||d.data().to===u.id));if(!accepted)throw Error("This member only accepts group invites from friends");}
   if(chatData.participants.length>=50)return alert("Members 50 i uparima");
   await updateDoc(doc(db,"chats",chatId),{participants:arrayUnion(u.id)});await logGroupActivity("Member added","added a member");$("groupInfo").style.display="none";}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
-window.leaveGroup=async()=>{if(!confirm("Group eken ain wenawada?"))return;
+window.leaveGroup=async()=>{if(!confirm("Leave the group?"))return;
  try{const id=chatId;
   await logGroupActivity("Member left","a member left the group");await updateDoc(doc(db,"chats",id),{participants:arrayRemove(me.uid)});
-  $("groupInfo").style.display="none";closeChat();alert("Group eken successfully ain una.");
- }catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert("Group eken ain wenna bari una: "+(e.code||e.message));}};
+  $("groupInfo").style.display="none";closeChat();alert("You left the group.");
+ }catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert("Could not leave the group: "+(e.code||e.message));}};
 window.startReply=()=>{$("bubbleMenu").style.display="none";
  replyTo=msgTexts[selectedMsg]?.text?.slice(0,200)||null;if(!replyTo)return;
  $("replyBar").style.display="block";
@@ -1041,8 +1043,8 @@ window.startReply=()=>{$("bubbleMenu").style.display="none";
  $("text").focus();};
 window.cancelReply=()=>{replyTo=null;$("replyBar").style.display="none";};
 window.delSelected=async()=>{$("bubbleMenu").style.display="none";
- if(msgTexts[selectedMsg]?.from!==me.uid)return alert("Ube message witharai delete karanna puluwan");
- if(confirm("Delete karannada?"))await deleteDoc(msgRef()).catch(e=>alert(e.message));};
+ if(msgTexts[selectedMsg]?.from!==me.uid)return alert("You can only delete your own messages");
+ if(confirm("Delete this?"))await deleteDoc(msgRef()).catch(e=>alert(e.message));};
 
 /* ---------- Runtime diagnostics (owner-visible) ---------- */
 const DIAG_KEY="ayantha_runtime_errors_v1";
@@ -1093,18 +1095,18 @@ function addAdminTools(box,d){
  wrap.innerHTML='<div class="adminSection"><h3>Admin Tools</h3><small>24 tools</small></div>';
  grid.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
  out.style.cssText="white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto";
- const show=a=>out.textContent=[].concat(a).join("\n")||"Mukuth naha";
+ const show=a=>out.textContent=[].concat(a).join("\n")||"Nothing here";
  const log=action=>addDoc(collection(db,"adminLogs"),{action,at:Date.now()}).catch(()=>{});
- const pick=()=>{const n=(prompt("Username")||"").replace(/^@/,"").toLowerCase();if(!n)return;const x=users.find(y=>y.usernameLower===n);if(!x)alert("User na");return x};
+ const pick=()=>{const n=(prompt("Username")||"").replace(/^@/,"").toLowerCase();if(!n)return;const x=users.find(y=>y.usernameLower===n);if(!x)alert("No user");return x};
  const save=(name,text)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click()};
  const cell=v=>'"'+String(v??"").replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
  const csv=rows=>rows.map(r=>r.map(cell).join(",")).join("\n");
  const active=ms=>users.filter(x=>x.lastSeen>Date.now()-ms);
  const names=a=>a.map(x=>"@"+x.username+" · "+when(x.lastSeen));
- const userAct=async(label,fn)=>{const x=pick();if(!x||x.id===me.uid||!confirm(label+" @"+x.username+"?"))return;await fn(x);await log(label+" @"+x.username);show("Hari: "+label)};
+ const userAct=async(label,fn)=>{const x=pick();if(!x||x.id===me.uid||!confirm(label+" @"+x.username+"?"))return;await fn(x);await log(label+" @"+x.username);show("Done: "+label)};
  const tools=[
- ["📢 Announcement",async()=>{const text=prompt("Okkoma users lata message");if(!text)return;await setDoc(doc(db,"appSettings","announcement"),{text:text.slice(0,300),at:Date.now()});await log("announcement");show("Yawwa")}],
- ["🔕 Remove announcement",async()=>{await deleteDoc(doc(db,"appSettings","announcement"));show("Ain kala")}],
+ ["📢 Announcement",async()=>{const text=prompt("Okkoma users lata message");if(!text)return;await setDoc(doc(db,"appSettings","announcement"),{text:text.slice(0,300),at:Date.now()});await log("announcement");show("Send")}],
+ ["🔕 Remove announcement",async()=>{await deleteDoc(doc(db,"appSettings","announcement"));show("Removed")}],
  ["🟢 Active 24h",()=>show(names(active(864e5)))],
  ["💤 Inactive 30 days",()=>show(names(users.filter(x=>x.lastSeen&&x.lastSeen<Date.now()-30*864e5)))],
  ["📊 Login types",()=>{const c={};users.forEach(x=>c[x.loginType||"other"]=(c[x.loginType||"other"]||0)+1);show(Object.entries(c).map(e=>e.join(": ")))}],
@@ -1124,16 +1126,16 @@ function addAdminTools(box,d){
  ["⬇️ Errors JSON",async()=>save("errors.json",JSON.stringify((await all("errors")).map(e=>e.data()),null,1))],
  ["📜 Admin log",async()=>show((await all("adminLogs")).map(l=>l.data()).sort((a,b)=>b.at-a.at).slice(0,50).map(l=>when(l.at)+" · "+l.action))]
  ];
- tools.push(["🚫 Banned words",async()=>{const old=(await getDoc(doc(db,"config","moderation"))).data()?.words||[],r=prompt("Wachana comma walin wen karanna",old.join(","));if(r===null)return;const words=r.split(",").map(w=>w.trim().toLowerCase()).filter(Boolean),esc2=words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));await setDoc(doc(db,"config","moderation"),{words,pattern:words.length?"(?s)(.*[\\s.,!?])?("+esc2.join("|")+")([\\s.,!?].*)?":""});await log("banned words");show(words)}],
+ tools.push(["🚫 Banned words",async()=>{const old=(await getDoc(doc(db,"config","moderation"))).data()?.words||[],r=prompt("Separate words with commas",old.join(","));if(r===null)return;const words=r.split(",").map(w=>w.trim().toLowerCase()).filter(Boolean),esc2=words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));await setDoc(doc(db,"config","moderation"),{words,pattern:words.length?"(?s)(.*[\\s.,!?])?("+esc2.join("|")+")([\\s.,!?].*)?":""});await log("banned words");show(words)}],
  ["⏱️ Unsuspend",()=>userAct("Unsuspend",x=>deleteDoc(doc(db,"suspensions",x.id)))]);
  tools.unshift(["🚧 Maintenance ON/OFF",async()=>{
   const ref=doc(db,"config","maintenance"),on=!(await getDoc(ref)).data()?.on;
   let text="";
-  if(on){const r=prompt("Message (his thibboth default message eka)","");if(r===null)return;text=r.trim().slice(0,300);}
+  if(on){const r=prompt("Message (leave empty for the default message)","");if(r===null)return;text=r.trim().slice(0,300);}
   else if(!confirm("Maintenance off karannada?"))return;
   await setDoc(ref,{on,text});await log("maintenance "+(on?"on":"off"));show("Maintenance: "+(on?"ON":"OFF"));
  }]);
- tools.unshift(["🤖 AI API",async()=>{const u=prompt("AI API URL (message eka yana thanata {prompt}). Default ekata '-'");if(!u)return;const url=u.trim()==="-"?"":u.trim();if(url&&!(url.startsWith("https://")&&url.includes("{prompt}")))return show("https:// URL ekak {prompt} ekka danna");await setDoc(doc(db,"config","ai"),{url});await log("ai api");show("AI API eka save una")}]);
+ tools.unshift(["🤖 AI API",async()=>{const u=prompt("AI API URL (message eka yana thanata {prompt}). Free default ekata '-'");if(!u)return;const url=u.trim()==="-"?"":u.trim();if(url&&!(url.startsWith("https://")&&url.includes("{prompt}")))return show("https:// URL ekak {prompt} ekka danna");await setDoc(doc(db,"config","ai"),{url});await log("ai api");show("AI API eka save una")}]);
  tools.unshift(["🔌 Download APIs",()=>window.openApiAdmin()]);
  tools.forEach(([label,fn])=>{const b=document.createElement("button");b.className="mini";b.textContent=label;b.onclick=async()=>{try{await fn()}catch(e){show("Error: "+e.message)}};grid.appendChild(b)});
  wrap.append(grid,out);
@@ -1147,7 +1149,7 @@ function watchModeration(){
   clearInterval(timer);document.getElementById("susBar")?.remove();
   const at=s.data({serverTimestamps:"estimate"})?.at;if(!at||isAdmin())return;
   const end=at.toMillis()+7200000,bar=document.createElement("div");bar.id="susBar";bar.className="errToast";document.body.appendChild(bar);
-  const tick=()=>{const m=Math.ceil((end-Date.now())/60000);if(m<=0){clearInterval(timer);return bar.remove();}bar.textContent="⛔ Oyawa suspend karala: thawa minithu "+m+" ("+s.data().reason+")";};
+  const tick=()=>{const m=Math.ceil((end-Date.now())/60000);if(m<=0){clearInterval(timer);return bar.remove();}bar.textContent="⛔ You are suspended. Minutes left: "+m+" ("+s.data().reason+")";};
   tick();timer=setInterval(tick,15000);
  },()=>{});
  const send=window.sendMsg;
@@ -1158,8 +1160,8 @@ function watchModeration(){
    let reason="";
    if(modPattern&&new RegExp("^(?:"+modPattern.replace("(?s)","")+")$","s").test(t))reason="thahanam wachana";
    else if(recent.length>10)reason="spam";
-   else if(recent.filter(x=>x.t===t).length>4)reason="eka message eka nawatha nawatha yaweema";
-   if(reason){recent=[];$("text").value="";await setDoc(doc(db,"suspensions",me.uid),{at:serverTimestamp(),reason}).catch(()=>{});alert("Neethi kadima nisa paya 2kata suspend kala: "+reason);return;}
+   else if(recent.filter(x=>x.t===t).length>4)reason="repeating the same message";
+   if(reason){recent=[];$("text").value="";await setDoc(doc(db,"suspensions",me.uid),{at:serverTimestamp(),reason}).catch(()=>{});alert("Suspended for 2 hours for breaking the rules: "+reason);return;}
   }
   return send(...a);
  };
@@ -1172,12 +1174,12 @@ function groupExtras(){
  const add=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=async()=>{panel.style.display="none";try{await fn()}catch(e){alert(e.message)}};panel.appendChild(b)};
  add("👤 Members",async()=>alert((await members()).map(m=>"@"+m.name+(m.id===chatData.ownerId?" (owner)":chatData.admins?.includes(m.id)?" (admin)":"")).join("\n")));
  add("@ Mention",async()=>{const list=await members(),n=prompt("Username (all = okkoma)\n"+list.map(m=>m.name).join(", "));if(n)$("text").value+=(n==="all"?list.map(m=>"@"+m.name).join(" "):"@"+n)+" "});
- add("➖ Remove member",async()=>{if(!boss())return alert("Admin ta witharai");const id=chatId,n=(prompt("Username")||"").toLowerCase(),m=(await members()).find(x=>x.name.toLowerCase()===n);if(!m||m.id===me.uid||m.id===chatData.ownerId)return alert("Ain karanna baha");if(!confirm("@"+m.name+" ain karannada?"))return;
-  const change={participants:arrayRemove(m.id)};if(chatData.admins?.includes(m.id))change.admins=arrayRemove(m.id);await updateDoc(doc(db,"chats",id),change);alert("Ain kala")});
- add("🔇 Admins only",async()=>{if(!boss())return alert("Admin ta witharai");const v=!chatData.adminsOnly;await updateDoc(doc(db,"chats",chatId),{adminsOnly:v});alert(v?"Dan admins ta witharai msg danna puluwan":"Okkotama msg danna puluwan")});
+ add("➖ Remove member",async()=>{if(!boss())return alert("Admins only");const id=chatId,n=(prompt("Username")||"").toLowerCase(),m=(await members()).find(x=>x.name.toLowerCase()===n);if(!m||m.id===me.uid||m.id===chatData.ownerId)return alert("Could not remove");if(!confirm("@"+m.name+" - remove this?"))return;
+  const change={participants:arrayRemove(m.id)};if(chatData.admins?.includes(m.id))change.admins=arrayRemove(m.id);await updateDoc(doc(db,"chats",id),change);alert("Removed")});
+ add("🔇 Admins only",async()=>{if(!boss())return alert("Admins only");const v=!chatData.adminsOnly;await updateDoc(doc(db,"chats",chatId),{adminsOnly:v});alert(v?"Now only admins can send messages":"Everyone can send messages")});
  btn.onclick=()=>panel.style.display=panel.style.display==="grid"?"none":"grid";
  setInterval(()=>{const on=!!chatData?.isGroup;btn.style.display=on?"block":"none";if(!on)panel.style.display="none";
-  const lock=on&&chatData.adminsOnly&&!boss(),t=$("text");t.disabled=lock;t.placeholder=lock?"Admins ta witharai":"Type a message...";},800);
+  const lock=on&&chatData.adminsOnly&&!boss(),t=$("text");t.disabled=lock;t.placeholder=lock?"Admins only":"Type a message...";},800);
 }
 function watchMaintenance(){
  onSnapshot(doc(db,"config","maintenance"),s=>{
@@ -1201,7 +1203,7 @@ function chatExtras(){
  const button=(label,fn)=>{const b=document.createElement("button");b.className="mini";b.textContent=label;b.onclick=fn;bar.appendChild(b)};
  button("Copy",()=>{navigator.clipboard.writeText(texts().join("\n"));clear()});
  button("Delete",async()=>{const mine=[...chat.querySelectorAll(".msg.me.picked")].map(m=>m.dataset.id),id=chatId;
-  if(!mine.length)return alert("Ube message witharai delete karanna puluwan");if(!confirm("Delete karannada? ("+mine.length+")"))return;
+  if(!mine.length)return alert("You can only delete your own messages");if(!confirm("Delete karannada? ("+mine.length+")"))return;
   clear();await Promise.all(mine.map(m=>deleteDoc(doc(db,"chats",id,"messages",m)))).catch(e=>alert(e.message));});
  button("Forward",()=>{const t=texts().join("\n").slice(0,2000);if(!t)return;const box=$("groupInfo"),old=box.style.display;box.innerHTML="<h2>Forward</h2>";
   const done=()=>{box.style.display="none";box.innerHTML=""};
@@ -1273,7 +1275,7 @@ async function adminPanel(q=""){
    if(a==="copyAllErrors"){const t=window.__cloudErrors.map(x=>`${x.time} | ${x.kind}\n${x.message}\n${x.where}\n${x.stack}`).join("\n\n----------------\n\n");if(!t)return alert("No errors to copy");navigator.clipboard?.writeText(t).then(()=>alert("Error log copied")).catch(()=>alert("Copy not available"));return;}
    if(a==="clearErrors"){if(!confirm("Clear all captured error logs?"))return;saveDiag([]);await Promise.all((await getDocs(collection(db,"errors"))).docs.map(d=>deleteDoc(d.ref)));return adminPanel($("adminQ")?.value||"");}
    try{
-    if(a==="lock"){if(!confirm(locked?"Unlock karannada?":"Okkoma users lata lock karannada?"))return;await setDoc(doc(db,"config","security"),{locked:!locked});}
+    if(a==="lock"){if(!confirm(locked?"Unlock?":"Lock all users?"))return;await setDoc(doc(db,"config","security"),{locked:!locked});}
      if(a==="ban"){if(id===me.uid||!confirm("Are you sure?"))return;banned.has(id)?await deleteDoc(doc(db,"banned",id)):await setDoc(doc(db,"banned",id),{at:Date.now()});}
     if(a==="verify")await updateDoc(doc(db,"users",id),{verified:!u.find(d=>d.id===id).data().verified});
     if(a==="delReport")await deleteDoc(doc(db,"reports",id));
@@ -1317,7 +1319,7 @@ $("chat").addEventListener("dblclick",e=>{const m=e.target.closest(".msg");if(!m
 window.addStatus=async()=>{const text=$("statusText").value.trim();if(!text)return;const bg=$("statusBg").value;
  try{await postStatus(bg==="#5b16c9"?{text}:{text,bg});$("statusText").value="";}catch(e){alert(e.message);}};
 let statusDocs=[];
-const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?"Dan":m<60?m+"m ago":Math.floor(m/60)+"h ago";};
+const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?"Just now":m<60?m+"m ago":Math.floor(m/60)+"h ago";};
 function drawStatus(){queue(paintStatus);}
 const seenIds=()=>{try{return JSON.parse(store.get("seenStatus"))||[]}catch{return[]}};
 const liveStatus=uid=>statusDocs.map(d=>({id:d.id,...d.data()})).filter(s=>s.expire>Date.now()&&(!uid||s.uid===uid)).sort((a,b)=>a.at-b.at);
@@ -1350,7 +1352,7 @@ $("svBody").addEventListener("pointerdown",e=>{svDown=Date.now();$("svBody").set
 $("svBody").addEventListener("pointerup",e=>{if(Date.now()-svDown<250)stepStatus(e.clientX<$("svBody").getBoundingClientRect().left+$("svBody").clientWidth*.3?-1:1);else playStatus();});
 $("svBody").addEventListener("pointercancel",()=>playStatus());
 $("svClose").onclick=closeStatus;
-$("svDel").onclick=async()=>{pauseStatus();if(!confirm("Delete karannada?"))return playStatus();
+$("svDel").onclick=async()=>{pauseStatus();if(!confirm("Delete this?"))return playStatus();
  const s=sv.items[sv.i];closeStatus();await deleteDoc(doc(db,"status",s.id)).catch(e=>alert(e.message));};
 $("svText").onfocus=pauseStatus;$("svText").onblur=()=>{if(sv&&!$("svText").value)playStatus();};
 $("svSend").onclick=async()=>{const t=$("svText").value.trim();if(!t||!sv)return;const s=sv.items[sv.i];closeStatus();
@@ -1363,14 +1365,14 @@ async function audienceIds(){
   for(const [mine,other] of [["from","to"],["to","from"]])(await getDocs(query(collection(db,"friendRequests"),where(mine,"==",me.uid)))).forEach(d=>{if(d.data().status==="accepted")ids.add(d.data()[other])});
  }else{
   for(const n of (prompt("Usernames (comma walin)")||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)){const d=await getDoc(doc(db,"usernames",n));if(!d.exists())throw new Error("User na: "+n);ids.add(d.data().uid)}
-  if(ids.size<2)throw new Error("Kenek wath thoragaththe naha");
+  if(ids.size<2)throw new Error("No one was selected");
  }
  return[...ids].slice(0,500);
 }
 async function postStatus(extra){
  await addDoc(collection(db,"status"),{uid:me.uid,name:myData.username,at:Date.now(),expire:Date.now()+86400000,allowed:await audienceIds(),...extra});}
 window.addPhotoStatus=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
- try{const image=await toBase64(f);if(image.length>900000)return alert("Photo eka loku wadi");
+ try{const image=await toBase64(f);if(image.length>900000)return alert("The photo is too large");
   await postStatus({image,text:$("statusText").value.trim()});$("statusText").value="";}catch(x){if(x)alert("Photo status danna baha: "+x.message);}};
 function loadStatus(){
  const parts={};
@@ -1385,7 +1387,7 @@ window.createGroup=async()=>{
   const [sentReq,receivedReq]=await Promise.all([getDocs(query(collection(db,"friendRequests"),where("from","==",me.uid))),getDocs(query(collection(db,"friendRequests"),where("to","==",me.uid)))]);
   const friendIds=new Set([...sentReq.docs,...receivedReq.docs].filter(d=>d.data().status==="accepted").map(d=>d.data().from===me.uid?d.data().to:d.data().from));
   for(const n of names){const u=await findUser(n);if(!u){missing.push(n);continue;}if(u.data().groupPrivacy==="friends"&&!friendIds.has(u.id)){missing.push(n+" (group privacy)");continue;}ids.add(u.id);}
-  if(ids.size<2)return alert("Wena usernames denna");
+  if(ids.size<2)return alert("Enter other usernames");
   if(ids.size>50)return alert("Members 50 i uparima");
   const gid=`group_${Date.now()}_${me.uid}`,inviteCode=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));
   await setDoc(doc(db,"chats",gid),{participants:[...ids],isGroup:true,ownerId:me.uid,admins:[],inviteCode,inviteEnabled:true,groupDescription:"",groupName:$("groupName").value.trim()||"Group",createdAt:Date.now(),updatedAt:Date.now(),lastMessage:"Group created "});
@@ -1400,7 +1402,7 @@ const isGroupAdmin=()=>!!chatData?.isGroup&&(chatData.ownerId===me.uid||chatData
 const logGroupActivity=(type,details="")=>chatId&&me?addDoc(collection(db,"chats",chatId,"activity"),{type,details:String(details).slice(0,160),actor:me.uid,at:Date.now()}).catch(()=>{}):Promise.resolve();
 window.copyGroupInvite=async()=>{if(!chatData?.isGroup)return;if(chatData.inviteEnabled===false)return alert("Group invite link is disabled by an admin");try{let code=chatData.inviteCode;if(!code){code=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);await updateDoc(doc(db,"chats",chatId),{inviteCode:code,inviteEnabled:true});}await setDoc(doc(db,"groupInvites",code),{chatId:chatId,enabled:true,createdBy:me.uid,createdAt:Date.now()},{merge:true});const url=location.origin+location.pathname+"?join="+encodeURIComponent(code);await navigator.clipboard.writeText(url);alert("Group invite link copied");}catch(e){alert("Invite link create/copy failed: "+e.message);}};
 window.toggleGroupInvite=async()=>{if(!isGroupAdmin())return alert("Only admins can change invite settings");try{const enabled=chatData.inviteEnabled===false;await updateDoc(doc(db,"chats",chatId),{inviteEnabled:enabled});chatData.inviteEnabled=enabled;if(chatData.inviteCode)await updateDoc(doc(db,"groupInvites",chatData.inviteCode),{enabled});await logGroupActivity("Invite setting",enabled?"enabled":"disabled");alert(enabled?"Invite link enabled":"Invite link disabled");}catch(e){alert(e.message);}};
-window.requestGroupJoin=async()=>{const raw=$("groupInviteInput")?.value.trim();if(!raw)return alert("Invite link eka paste karanna");try{const code=raw.includes("join=")?new URL(raw).searchParams.get("join"):raw;const inv=await getDoc(doc(db,"groupInvites",code));if(!inv.exists()||inv.data().enabled!==true)throw Error("Invalid or disabled invite link");const groupId=inv.data().chatId;await addDoc(collection(db,"groupJoinRequests"),{chatId:groupId,inviteCode:code,uid:me.uid,username:myData.username||"member",status:"pending",createdAt:Date.now()});alert("Join request sent");$("groupInviteInput").value="";}catch(e){alert(e.message);}};
+window.requestGroupJoin=async()=>{const raw=$("groupInviteInput")?.value.trim();if(!raw)return alert("Paste the invite link");try{const code=raw.includes("join=")?new URL(raw).searchParams.get("join"):raw;const inv=await getDoc(doc(db,"groupInvites",code));if(!inv.exists()||inv.data().enabled!==true)throw Error("Invalid or disabled invite link");const groupId=inv.data().chatId;await addDoc(collection(db,"groupJoinRequests"),{chatId:groupId,inviteCode:code,uid:me.uid,username:myData.username||"member",status:"pending",createdAt:Date.now()});alert("Join request sent");$("groupInviteInput").value="";}catch(e){alert(e.message);}};
 window.manageGroupRequests=async()=>{if(!isGroupAdmin())return alert("Only group admins can manage requests");const box=$("groupRequestsBox");box.innerHTML="Loading requests…";try{const q=query(collection(db,"groupJoinRequests"),where("chatId","==",chatId),where("status","==","pending"));const snap=await getDocs(q);box.innerHTML=snap.empty?"<p class='securityHint'>No pending requests</p>":snap.docs.map(d=>{const x=d.data();return `<div class="item">@${esc(x.username||"member")} <button class="mini" onclick="resolveGroupRequest('${d.id}','${esc(x.uid)}',true)">Approve</button><button class="mini danger" onclick="resolveGroupRequest('${d.id}','${esc(x.uid)}',false)">Reject</button></div>`}).join("");}catch(e){box.textContent="Could not load requests: "+e.message;}};
 window.resolveGroupRequest=async(id,uid,approve)=>{if(!isGroupAdmin())return;try{if(approve){if(chatData.participants.length>=50)throw Error("Group is full");await updateDoc(doc(db,"chats",chatId),{participants:arrayUnion(uid)});}await updateDoc(doc(db,"groupJoinRequests",id),{status:approve?"approved":"rejected",reviewedAt:Date.now(),reviewedBy:me.uid});await logGroupActivity("Join request",approve?"member approved":"request rejected");await manageGroupRequests();}catch(e){alert(e.message);}};
 window.manageGroupRoles=async()=>{if(!chatData?.isGroup||chatData.ownerId!==me.uid&&chatData.participants?.[0]!==me.uid)return alert("Only group owner can manage admin roles");const username=prompt("Member username to promote/demote");if(!username)return;try{const u=await findUser(username.replace(/^@/,""));if(!u||!chatData.participants.includes(u.id))throw Error("Group member not found");if(u.id===me.uid)throw Error("Owner role cannot be changed");const admins=new Set(chatData.admins||[]);if(admins.has(u.id))admins.delete(u.id);else admins.add(u.id);await updateDoc(doc(db,"chats",chatId),{admins:[...admins]});chatData.admins=[...admins];await logGroupActivity("Admin role",admins.has(u.id)?"promoted a member":"removed admin role");alert(admins.has(u.id)?"Admin role granted":"Admin role removed");}catch(e){alert(e.message);}};
@@ -1420,23 +1422,23 @@ applyV25Prefs();
 /* ---------- Privacy + safety ---------- */
 window.savePrivacy=async()=>{
  const privacy={};["hideOnline","hideLastSeen","hidePhoto","privateAcc","disappear"].forEach(k=>privacy[k]=$(k).checked);
- try{await updateDoc(doc(db,"users",me.uid),{privacy});myData.privacy=privacy;beat();alert("Privacy save una ");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
-window.blockUser=async()=>{if(!otherId)return alert("Chat ekak open karapan");
- await setDoc(doc(db,"users",me.uid,"blocked",otherId),{at:Date.now()});alert("Block kala ");};
-window.unblockUser=async()=>{if(!otherId)return alert("Chat ekak open karapan");
- await deleteDoc(doc(db,"users",me.uid,"blocked",otherId));alert("Unblock kala ");};
-window.reportUser=async()=>{if(!otherId)return alert("Chat ekak open karapan");
- await addDoc(collection(db,"reports"),{from:me.uid,against:otherId,at:Date.now()});alert("Report kala ");};
+ try{await updateDoc(doc(db,"users",me.uid),{privacy});myData.privacy=privacy;beat();alert("Privacy saved ");}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
+window.blockUser=async()=>{if(!otherId)return alert("Open a chat");
+ await setDoc(doc(db,"users",me.uid,"blocked",otherId),{at:Date.now()});alert("Block ");};
+window.unblockUser=async()=>{if(!otherId)return alert("Open a chat");
+ await deleteDoc(doc(db,"users",me.uid,"blocked",otherId));alert("Unblock ");};
+window.reportUser=async()=>{if(!otherId)return alert("Open a chat");
+ await addDoc(collection(db,"reports"),{from:me.uid,against:otherId,at:Date.now()});alert("Report ");};
 window.clearChat=async()=>{
- if(!chatId)return alert("Chat ekak open karapan");
- if(!confirm("Chat eka clear karannada? Ube messages delete wenawa, anith ayage messages ube phone eken hide wenawa."))return;
+ if(!chatId)return alert("Open a chat");
+ if(!confirm("Clear this chat? Your messages will be deleted and the other person’s messages will be hidden on your phone."))return;
  const id=chatId,s=await getDocs(collection(db,"chats",id,"messages"));
  store.set("cleared_"+id,Date.now());
  await Promise.all(s.docs.filter(d=>d.data().from===me.uid).map(d=>deleteDoc(d.ref)));
- renderMsgs();alert("Clear una ");};
+ renderMsgs();alert("Cleared ");};
 window.deleteAccount=async()=>{
  if(Date.now()-Date.parse(me.metadata.lastSignInTime)>240000)return alert("Arakshawata: logout wela ayeth login wela, winadi 4k athulatha delete karapan");
- if(!confirm("Account delete karannada?"))return;
+ if(!confirm("Delete your account?"))return;
  try{
   const blocked=await getDocs(collection(db,"users",me.uid,"blocked"));
   await Promise.all(blocked.docs.map(d=>deleteDoc(d.ref)));
@@ -1444,14 +1446,14 @@ window.deleteAccount=async()=>{
   await Promise.all(st.docs.map(d=>deleteDoc(d.ref)));
   const b=writeBatch(db);
   b.delete(doc(db,"usernames",myData.usernameLower));b.delete(doc(db,"users",me.uid));
-  await b.commit();await me.delete();alert("Account delete una");location.reload();
+  await b.commit();await me.delete();alert("Account deleted");location.reload();
  }catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 <div id="sv"><div id="svBars"></div>
 <div id="svHead"><span></span><button class="mini" id="svDel">Delete</button><button class="mini" id="svClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="svBody"></div>
-<div id="svReply"><input id="svText" placeholder="Reply karanna..." maxlength="500"><button id="svSend">Send</button></div></div>
+<div id="svReply"><input id="svText" placeholder="Type a reply..." maxlength="500"><button id="svSend">Send</button></div></div>
 <style>
 #fxBtn{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 72px);z-index:150;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text)}
 #fxPanel{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:220;max-width:500px;margin:auto;max-height:70vh;overflow:auto;padding:14px;border-radius:22px;background:var(--card);color:var(--text);border:1px solid var(--line);grid-template-columns:1fr 1fr;gap:8px}
@@ -1469,19 +1471,19 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem("fx_"+k))??d}catch{
 const set=(k,v)=>{try{localStorage.setItem("fx_"+k,JSON.stringify(v))}catch{}};
 const key=()=>head.textContent.trim();
 const put=v=>{text.value=(text.value?text.value+" ":"")+v;text.focus()};
-const needChat=()=>key()&&chat.offsetParent?true:(alert("Mulinma chat ekak open karanna"),false);
+const needChat=()=>key()&&chat.offsetParent?true:(alert("Open a chat first"),false);
 const msgs=()=>[...chat.querySelectorAll("[data-id]")];
-const list=(k,label)=>{const a=get(k,[]),r=prompt(label+"\n"+a.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nAluth ekak type karanna, makanna -number");if(!r)return;if(/^-\d+$/.test(r))a.splice(-r-1,1);else a.push(r);set(k,a)};
+const list=(k,label)=>{const a=get(k,[]),r=prompt(label+"\n"+a.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nType a new one, or -number to delete");if(!r)return;if(/^-\d+$/.test(r))a.splice(-r-1,1);else a.push(r);set(k,a)};
 const F=[
 ["📝 Saved notes",()=>list("notes","Saved notes")],
-["⚡ Quick replies",()=>{const a=get("quick",["Hari","Passe kiyannam","Thank you"]),r=prompt(a.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nNumber ekak, nathnam aluth reply ekak");if(!r)return;if(a[r-1])put(a[r-1]);else{a.push(r);set("quick",a)}}],
-["🕒 Schedule msg",()=>{if(!needChat())return;const m=prompt("Message"),n=+prompt("Minithu keeyakin?");if(m&&n>0){set("sched",[...get("sched",[]),{m,k:key(),t:Date.now()+n*60000}]);alert("App eka saha e chat eka open nam yawanawa")}}],
-["⏰ Reminder",()=>{const m=prompt("Mathak karanna ona de"),n=+prompt("Minithu keeyakin?");if(m&&n>0)setTimeout(()=>alert("⏰ "+m),n*60000)}],
-["🎤 Voice typing",()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert("Me browser eke support naha");const r=new R();r.lang=prompt("Language: si-LK / en-US","si-LK")||"si-LK";r.onresult=e=>put(e.results[0][0].transcript);r.start()}],
+["⚡ Quick replies",()=>{const a=get("quick",["Done","I will tell you later","Thank you"]),r=prompt(a.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nA number, or a new reply");if(!r)return;if(a[r-1])put(a[r-1]);else{a.push(r);set("quick",a)}}],
+["🕒 Schedule msg",()=>{if(!needChat())return;const m=prompt("Message"),n=+prompt("In how many minutes?");if(m&&n>0){set("sched",[...get("sched",[]),{m,k:key(),t:Date.now()+n*60000}]);alert("Sends if the app and that chat are open")}}],
+["⏰ Reminder",()=>{const m=prompt("What should I remind you about?"),n=+prompt("In how many minutes?");if(m&&n>0)setTimeout(()=>alert("⏰ "+m),n*60000)}],
+["🎤 Voice typing",()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert("This browser does not support it");const r=new R();r.lang=prompt("Language: si-LK / en-US","si-LK")||"si-LK";r.onresult=e=>put(e.results[0][0].transcript);r.start()}],
 ["🔊 Read aloud",()=>{const m=msgs().pop();if(m&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(m.innerText))}],
-["🌐 Translate",()=>{const t=text.value||prompt("Translate karanna ona text");if(t)open("https://translate.google.com/?sl=auto&tl=si&text="+encodeURIComponent(t),"_blank","noopener")}],
+["🌐 Translate",()=>{const t=text.value||prompt("Text to translate");if(t)open("https://translate.google.com/?sl=auto&tl=si&text="+encodeURIComponent(t),"_blank","noopener")}],
 ["📊 Chat stats",()=>{if(needChat())alert("Penena messages: "+msgs().length+"\nWachana: "+msgs().reduce((n,m)=>n+m.innerText.split(/\s+/).length,0))}],
-["🔒 App lock",async()=>{if(get("pin")){if(confirm("PIN lock eka off karannada?"))set("pin",null);return}const p=prompt("Aluth PIN (ankha 4+)");if(/^\d{4,}$/.test(p||""))set("pin",await hash(p))}],
+["🔒 App lock",async()=>{if(get("pin")){if(confirm("Turn off the PIN lock?"))set("pin",null);return}const p=prompt("New PIN (4+ digits)");if(/^\d{4,}$/.test(p||""))set("pin",await hash(p))}],
 ["🙈 Privacy blur",()=>set("blur",document.body.classList.toggle("fxBlur"))],
 ["⬆️ Chat top",()=>chat.scrollTo({top:0,behavior:"smooth"})]
 ];
@@ -1572,10 +1574,10 @@ window.ayNotify=async(title,body,system=true)=>{
 window.alert=m=>window.ayNotify("SAYVO Messenger",window.ayTr?window.ayTr(String(m)):String(m));
 document.addEventListener("click",()=>{if(window.Notification?.permission==="default")Notification.requestPermission()},{once:true});
 let install,wake;addEventListener("beforeinstallprompt",e=>{e.preventDefault();install=e});
-addEventListener("offline",()=>alert("Internet naha"));addEventListener("online",()=>alert("Internet aawa"));
+addEventListener("offline",()=>alert("No internet"));addEventListener("online",()=>alert("Internet aawa"));
 const panel=document.getElementById("fxPanel");
-[["🔔 Notification history",()=>alert(hist.join("\n")||"Mukuth naha")],
-["🌙 Quiet 1 hour",()=>{localStorage.setItem("ay_quiet",Date.now()+36e5);alert("Paya 1k notification naha")}],
+[["🔔 Notification history",()=>alert(hist.join("\n")||"Nothing here")],
+["🌙 Quiet 1 hour",()=>{localStorage.setItem("ay_quiet",Date.now()+36e5);alert("No notifications for 1 hour")}],
 ["📲 Install app",()=>install?install.prompt():alert("Chrome menu → Add to Home screen")],
 ["⛶ Fullscreen",()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()],
 ["💡 Screen on",async()=>{if(wake){await wake.release();wake=null;alert("Off")}else{wake=await navigator.wakeLock.request("screen");alert("On")}}],
@@ -1956,16 +1958,16 @@ setInterval(()=>{const n=list.querySelectorAll(".chatItem .badge").length;docume
 </style>
 <div id="dlPage" role="dialog" aria-label="Social Download"><div class="dlWrap">
 <button id="dlClose">← Back</button>
-<h2 class="dlTitle">Link eka danna, video eka ganna</h2>
-<p class="dlLead">TikTok, Instagram, Facebook. TikTok video nama gahala search karannath puluwan.</p>
-<div class="dlBar"><input id="dlUrl" type="text" inputmode="url" aria-label="Video link" placeholder="Link eka, nathnam TikTok search"><button id="dlPaste">Paste</button></div>
-<button id="dlGo" class="dlMain">Video eka hoyanna</button>
+<h2 class="dlTitle">Paste a link, get the video</h2>
+<p class="dlLead">TikTok, Instagram, Facebook. You can also search TikTok videos by name.</p>
+<div class="dlBar"><input id="dlUrl" type="text" inputmode="url" aria-label="Video link" placeholder="Link or TikTok search"><button id="dlPaste">Paste</button></div>
+<button id="dlGo" class="dlMain">Find video</button>
 <div id="dlMsg" role="status"></div><div id="dlOut"></div>
 <h3>Download karana widiya</h3>
-<ol><li>Video eke Share obala link eka copy karanna.</li><li>Uda Paste obanna. Wisthara auto load wenawa.</li><li>HD, SD, nathnam MP3 thorala download karanna.</li></ol>
-<details><summary>Watermark nathuwa enawada?</summary><p>Platform eken clean video ekak denawa nam witharai.</p></details>
-<details><summary>iPhone eke Photos walata save karanne kohomada?</summary><p>Files app eke Downloads walin video eka open karala, Share → Save Video obanna.</p></details>
-<small>Oyage video, nathnam awasara thiyena video witharak download karanna. Public links witharai.</small>
+<ol><li>Tap Share on the video and copy the link.</li><li>Tap Paste above. Details load automatically.</li><li>Choose HD, SD or MP3 and download.</li></ol>
+<details><summary>Is there a watermark?</summary><p>Only if the platform does not provide a clean video.</p></details>
+<details><summary>How do I save to iPhone Photos?</summary><p>Open the video from Downloads in the Files app, then tap Share → Save Video.</p></details>
+<small>Only download your own videos or ones you have permission for. Public links only.</small>
 </div></div>
 <style>
 #apiPage{--b:#000;--c:#0c0c0e;--l:#26262b;--t:#f4f4f5;--m:#8b8b93;--inv:#f4f4f5;--it:#111;display:none;position:fixed;inset:0;z-index:650;overflow:auto;background:var(--b);color:var(--t);text-align:left}
@@ -1989,16 +1991,16 @@ setInterval(()=>{const n=list.querySelectorAll(".chatItem .badge").length;docume
 <div id="apiPage" role="dialog" aria-label="API admin"><div class="wrap">
 <header><button id="apiClose" aria-label="Back">←</button><b>SAYVO API</b><button id="apiNet" class="pill"></button><button id="apiTheme" aria-label="Theme">☀</button></header>
 <div id="apiState" role="status"></div>
-<input id="apiSample" type="text" inputmode="url" placeholder="Test karanna link ekak (nattan sample link eka)">
+<input id="apiSample" type="text" inputmode="url" placeholder="Link to test (or use the sample link)">
 <div id="dlList"></div>
-<div class="card"><b id="dlFormTitle">Aluth API ekak</b>
+<div class="card"><b id="dlFormTitle">New API</b>
 <input id="dlName" placeholder="Nama / endpoint">
 <input id="dlDesc" placeholder="Visthare">
 <input id="dlPf" value="tt,fb,ig" placeholder="Platforms: tt,fb,ig,ttq">
 <select id="dlMethod"><option>GET</option><option>POST</option></select>
 <input id="dlEp" placeholder="https://...?url={url}">
-<input id="dlHost" placeholder="X-RapidAPI-Host (ona nam)">
-<input id="dlKey" placeholder="API key (ona nam)" autocomplete="off">
+<input id="dlHost" placeholder="X-RapidAPI-Host (optional)">
+<input id="dlKey" placeholder="API key (optional)" autocomplete="off">
 <input id="dlBody" placeholder='POST body: {"url":"{url}"}'>
 <div class="two"><button id="dlCancel">Clear</button><button id="dlSave" class="solid">Save</button></div>
 <div class="two"><button id="dlReset">Default API</button></div></div>
@@ -2016,14 +2018,14 @@ const defaults=()=>[
 {name:"/api/instagram2",desc:"HashuZz",pf:"ig",method:"GET",ep:"https://hashuzz-apis.vercel.app/api/instagram2?url={url}",host:"",key:"",body:""},
 {name:"/api/instagram",desc:"HashuZz",pf:"ig",method:"GET",ep:"https://hashuzz-apis.vercel.app/api/instagram?url={url}",host:"",key:"",body:""},
 {name:"TikWM (free)",pf:"tt",method:"GET",ep:"https://www.tikwm.com/api/?hd=1&url={url}",host:"",key:"",body:""},
-{name:"RapidAPI All-in-One (key ona)",pf:"tt,fb,ig",method:"POST",ep:"https://social-download-all-in-one.p.rapidapi.com/v1/social/autolink",host:"social-download-all-in-one.p.rapidapi.com",key:"",body:'{"url":"{url}"}'}];
+{name:"RapidAPI All-in-One (key required)",pf:"tt,fb,ig",method:"POST",ep:"https://social-download-all-in-one.p.rapidapi.com/v1/social/autolink",host:"social-download-all-in-one.p.rapidapi.com",key:"",body:'{"url":"{url}"}'}];
 let apis=defaults(),editing=-1,unsub=null;
 const adm=()=>!!window.ayDl?.isAdmin();
-const sync=()=>{if(unsub||!window.ayDl)return;unsub=window.ayDl.watch(list=>{apis=Array.isArray(list)?list:defaults();draw()},e=>{unsub=null;g("apiState").textContent="API list eka load karanna bari: "+e.code})};
+const sync=()=>{if(unsub||!window.ayDl)return;unsub=window.ayDl.watch(list=>{apis=Array.isArray(list)?list:defaults();draw()},e=>{unsub=null;g("apiState").textContent="Could not load the API list: "+e.code})};
 const commit=async(next,done)=>{
- if(!adm())return false;g("apiState").textContent="Save wenawa...";
+ if(!adm())return false;g("apiState").textContent="Saving...";
  try{await window.ayDl.save(next);apis=next;draw();g("apiState").textContent="✅ "+done;return true}
- catch(e){g("apiState").textContent="❌ Save une naha: "+(e.code||e.message)+"\nFirestore rules balanna.";return false}};
+ catch(e){g("apiState").textContent="❌ Could not save: "+(e.code||e.message)+"\nCheck the Firestore rules.";return false}};
 const platform=u=>{let h;try{h=new URL(u).hostname}catch{return null}
  const is=(...d)=>d.some(x=>h===x||h.endsWith("."+x));
  return is("tiktok.com")?"tt":is("facebook.com","fb.watch","fb.com")?"fb":is("instagram.com")?"ig":null};
@@ -2056,7 +2058,7 @@ function items(j,base){
   if(v&&typeof v==="object")q.push(...Object.values(v))}
  return[]}
 async function call(a,link){
- if(/rapidapi/i.test(a.ep)&&!a.key)throw Error("API key eka naha (admin ta kiyanna)");
+ if(/rapidapi/i.test(a.ep)&&!a.key)throw Error("No API key (contact the admin)");
  const headers={},opt={method:a.method,headers};
  if(a.host)headers["X-RapidAPI-Host"]=a.host;
  if(a.key)headers["X-RapidAPI-Key"]=a.key;
@@ -2064,22 +2066,22 @@ async function call(a,link){
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);opt.signal=ctl.signal;
  try{
   const r=await fetch(a.ep.split("{url}").join(encodeURIComponent(link)),opt);
-  if(!r.ok)throw Error("HTTP "+r.status+({401:" - key eka waradi",403:" - key eka waradi / subscribe karala naha",404:" - API address eka waradi",429:" - limit eka iwarai"}[r.status]||""));
+  if(!r.ok)throw Error("HTTP "+r.status+({401:" - wrong key",403:" - wrong key or not subscribed",404:" - wrong API address",429:" - limit reached"}[r.status]||""));
   const j=await r.json(),res=collect(j,a.ep);
-  if(!res.links.length)throw Error(String(j.msg||j.message||j.error||"Download link ekak awe naha").slice(0,150));
+  if(!res.links.length)throw Error(String(j.msg||j.message||j.error||"No download link received").slice(0,150));
   res.items=items(j,a.ep);
   return res;
  }catch(e){
-  if(e.name==="AbortError")throw Error("Time out - API eka reply karanne naha");
-  if(e instanceof TypeError)throw Error("Connect wenna bari (API down, nathnam browser requests block karanawa)");
-  if(e instanceof SyntaxError)throw Error("API eken awe waradi response ekak");
+  if(e.name==="AbortError")throw Error("Timed out - the API is not responding");
+  if(e instanceof TypeError)throw Error("Could not connect (API is down or blocks browser requests)");
+  if(e instanceof SyntaxError)throw Error("The API sent an invalid response");
   throw e;
  }finally{clearTimeout(t)}}
 async function save(url,name,btn,audio){
- btn.disabled=true;const old=btn.textContent;btn.textContent="Download wenawa...";
+ btn.disabled=true;const old=btn.textContent;btn.textContent="Downloading...";
  try{const r=await fetch(url);if(!r.ok)throw 0;const b=await r.blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);
   a.download=name+(audio||/audio/.test(b.type)?".mp3":/image/.test(b.type)?".jpg":".mp4");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
- catch{g("dlMsg").textContent="Kelinma save karanna bari. 'Open' obala video eka hold karala save karanna."}
+ catch{g("dlMsg").textContent="Could not save directly. Tap ‘Open’, then press and hold the video to save it."}
  btn.disabled=false;btn.textContent=old}
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 let run=0,wait=0;
@@ -2087,16 +2089,16 @@ const quality=t=>/audio|music|mp3/i.test(t)?"MP3 (audio)":/watermark\)/i.test(t)
 /* link eka daapu gaman auto load */
 const auto=()=>{clearTimeout(wait);wait=setTimeout(()=>{if(platform(pickLink(g("dlUrl").value)))g("dlGo").click()},700)};
 g("dlUrl").oninput=auto;
-g("dlPaste").onclick=async()=>{try{g("dlUrl").value=await navigator.clipboard.readText();auto()}catch{g("dlUrl").focus();g("dlMsg").textContent="Box eka hold karala Paste obanna"}};
+g("dlPaste").onclick=async()=>{try{g("dlUrl").value=await navigator.clipboard.readText();auto()}catch{g("dlUrl").focus();g("dlMsg").textContent="Press and hold the box, then tap Paste"}};
 g("dlGo").onclick=async()=>{
  clearTimeout(wait);
 const raw=g("dlUrl").value.trim(),link=pickLink(raw),p=platform(link)||(raw&&!/https?:\/\/|\w\.\w+\//i.test(raw)?"ttq":null),msg=g("dlMsg"),out=g("dlOut"),me=++run;out.textContent="";
- if(!p){msg.textContent="FB, TikTok, Insta link ekak, nathnam TikTok search wachanayak danna";return}
+ if(!p){msg.textContent="Enter an FB, TikTok or Instagram link, or a TikTok search word";return}
  const list=apis.filter(a=>has(a,p)).sort((x,y)=>!!y.star-!!x.star);
- if(!list.length){msg.textContent=NAMES[p]+" walata API ekak naha. Admin ta kiyanna.";return}
+ if(!list.length){msg.textContent=NAMES[p]+" has no API yet. Contact the admin.";return}
  const errors=[];
  for(const a of list){
-  msg.textContent=a.name+" eken gannawa...";
+  msg.textContent=a.name+": loading...";
   try{const res=await call(a,link);if(me!==run)return;
    msg.textContent="✅ "+a.name;
    for(const res2 of (p==="ttq"&&res.items.length?res.items:[res])){
@@ -2110,7 +2112,7 @@ const raw=g("dlUrl").value.trim(),link=pickLink(raw),p=platform(link)||(raw&&!/h
   catch(e){if(me!==run)return;errors.push("❌ "+a.name+": "+e.message)}}
  msg.textContent=errors.join("\n")};
 const fields=["dlName","dlDesc","dlPf","dlMethod","dlEp","dlHost","dlKey","dlBody"],keys=["name","desc","pf","method","ep","host","key","body"];
-const clear=()=>{editing=-1;fields.forEach(f=>g(f).value="");g("dlPf").value="tt,fb,ig";g("dlMethod").value="GET";g("dlFormTitle").textContent="Aluth API ekak"};
+const clear=()=>{editing=-1;fields.forEach(f=>g(f).value="");g("dlPf").value="tt,fb,ig";g("dlMethod").value="GET";g("dlFormTitle").textContent="New API"};
 const results=new Map();
 const net=()=>{g("apiNet").textContent=navigator.onLine?"📶 Online":"⚠️ Offline"};
 addEventListener("online",net);addEventListener("offline",net);
@@ -2119,28 +2121,28 @@ function draw(){
  apis.forEach((a,i)=>{const card=el("div","","card"),head=el("div","","head"),status=el("div",results.get(a.ep)||"");
   const b=(parent,t,f,cls)=>{const x=el("button",t,cls);x.onclick=f;parent.append(x);return x};
   head.append(el("div","⬡","cube"),el("div",a.name,"name"));
-  b(head,a.star?"★":"☆",()=>commit(apis.map((x,n)=>n===i?{...x,star:!x.star}:x),"Wenas kala"),"star").setAttribute("aria-label","Mulinma try karanna");
+  b(head,a.star?"★":"☆",()=>commit(apis.map((x,n)=>n===i?{...x,star:!x.star}:x),"Updated"),"star").setAttribute("aria-label","Try this first");
   const names=a.pf.split(",").map(x=>NAMES[x.trim()]||x).join(", ");
   card.append(head,el("div",(a.desc?a.desc+" · ":"")+names,"desc"));
   const one=el("div","","two"),two=el("div","","two");
-  b(one,"⧉ Copy URL",()=>navigator.clipboard.writeText(a.ep).then(()=>status.textContent="Copy una",()=>status.textContent=a.ep));
+  b(one,"⧉ Copy URL",()=>navigator.clipboard.writeText(a.ep).then(()=>status.textContent="Copied",()=>status.textContent=a.ep));
   b(one,"▷ Test",async()=>{const sample=pickLink(g("apiSample").value);let p=platform(sample),u=sample;
    if(!p||!has(a,p)){p=Object.keys(TEST).find(k=>has(a,k));u=TEST[p]}
-   if(!u){status.textContent="Udin me platform eke link ekak paste karanna";return}
-   status.textContent="Check karanawa...";let r;
+   if(!u){status.textContent="Paste a link for this platform above";return}
+   status.textContent="Checking...";let r;
    try{await call(a,u);r="🟢 Live ("+NAMES[p]+")"}catch(e){r="🔴 Error: "+e.message}
    results.set(a.ep,r);status.textContent=r},"solid");
   b(two,"✎ Edit",()=>{editing=i;fields.forEach((f,n)=>g(f).value=a[keys[n]]||"");g("dlFormTitle").textContent="Edit: "+a.name;g("dlName").scrollIntoView({block:"center"})});
-  b(two,"🗑 Remove",async()=>{if(confirm(a.name+" ain karannada?")&&await commit(apis.filter((x,n)=>n!==i),"Ain kala"))clear()});
+  b(two,"🗑 Remove",async()=>{if(confirm(a.name+" - remove this?")&&await commit(apis.filter((x,n)=>n!==i),"Removed"))clear()});
   card.append(one,two,status);list.append(card)})}
 g("dlSave").onclick=async()=>{
  const a={};fields.forEach((f,n)=>a[keys[n]]=g(f).value.trim());
- if(!a.name||!/^https:\/\//i.test(a.ep)){g("apiState").textContent="Nama saha https:// API address eka danna";g("apiState").scrollIntoView();return}
- if(a.method==="GET"&&!a.ep.includes("{url}")){g("apiState").textContent="GET API address eke {url} thiyenna ona";g("apiState").scrollIntoView();return}
+ if(!a.name||!/^https:\/\//i.test(a.ep)){g("apiState").textContent="Enter a name and an https:// API address";g("apiState").scrollIntoView();return}
+ if(a.method==="GET"&&!a.ep.includes("{url}")){g("apiState").textContent="A GET API address needs {url}";g("apiState").scrollIntoView();return}
  const next=apis.slice();if(editing<0)next.unshift(a);else next[editing]={...a,star:!!apis[editing].star};
- if(await commit(next,"API eka save una"))clear();g("apiState").scrollIntoView({block:"center"})};
+ if(await commit(next,"API saved"))clear();g("apiState").scrollIntoView({block:"center"})};
 g("dlCancel").onclick=clear;
-g("dlReset").onclick=async()=>{if(confirm("Default API walata maru karannada? Dapu keys ain wenawa.")&&await commit(defaults(),"Default API damma"))clear()};
+g("dlReset").onclick=async()=>{if(confirm("Switch to the default APIs? Added keys will be removed.")&&await commit(defaults(),"Default APIs restored"))clear()};
 g("apiClose").onclick=()=>{g("apiPage").style.display="none"};
 g("apiTheme").onclick=()=>g("apiPage").classList.toggle("day");
 window.openApiAdmin=()=>{if(!adm())return;g("apiPage").style.display="block";net();sync();draw()};
@@ -2227,44 +2229,48 @@ body.ly .msg:not(.me){background:#1f1f22!important}
 <script>
 (()=>{
 const g=id=>document.getElementById(id),page=g("aiPage"),chat=g("aiChat"),home=g("aiHome"),input=g("aiInput");
-const DEFAULT="https://supunofc.site/api/ai/deepseek?prompt={prompt}&apikey=supun_1badb6775c4f4b070fb191f4cf65127b";
+const FREE="https://text.pollinations.ai/openai";
 let history=[],busy=false,url="",unsub=null,session=0;
 const note=t=>{const s=g("aiStatus");s.textContent=t;clearTimeout(note.t);note.t=setTimeout(()=>s.textContent="",3500)};
 const sync=()=>{if(unsub||!window.ayAI)return;unsub=window.ayAI.watch(u=>url=u,()=>{unsub=null})};
 const bubble=(text,user)=>{const d=document.createElement("div");d.className="chatbubble"+(user?" user":"");d.textContent=text;chat.append(d);chat.scrollTop=chat.scrollHeight;return d};
 const show=on=>{home.style.display=on?"none":"flex";chat.classList.toggle("show",on)};
-async function ask(v){
- const rules="You are SAYVO AI, the assistant in SAYVO Messenger. Reply in the user's language, including Sinhala in English letters. Plain text only.";
- const past=history.slice(-6).map(h=>h[0]+": "+h[1].slice(0,400)).join("\n");
- const text=rules+"\n"+past+(past?"\n":"")+"User: "+v+"\nAssistant:";
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
- try{
-  const r=await fetch((url||DEFAULT).split("{prompt}").join(encodeURIComponent(text)),{signal:ctl.signal});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok||j.success===false)throw Error("API error "+r.status+" "+(j.message||j.error||""));
-  const out=j.result?.text||(typeof j.result==="string"?j.result:"")||j.response||j.text;
-  if(!out)throw Error("API eken reply ekak awe naha");
+async function call(u,opt){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
+ try{const r=await fetch(u,{...opt,signal:ctl.signal});const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.success===false)throw Error(r.status===429?"Too many messages. Try again in 15 seconds.":"API error "+r.status);
+  const out=j.choices?.[0]?.message?.content||j.result?.text||(typeof j.result==="string"?j.result:"")||j.response||j.text;
+  if(!out)throw Error("The API sent no reply");
   return String(out).trim();
  }catch(e){
-  if(e.name==="AbortError")throw Error("Time out una");
-  if(e instanceof TypeError)throw Error("API ekata connect wenna bari (down, nathnam browser requests block karanawa)");
+  if(e.name==="AbortError")throw Error("Timed out");
+  if(e instanceof TypeError)throw Error("Could not connect. Check your internet and try again.");
   throw e;
  }finally{clearTimeout(t)}}
+async function ask(v){
+ const rules="You are SAYVO AI, the assistant in SAYVO Messenger. Reply in the user's language, including Sinhala in English letters. Plain text only.";
+ const past=history.slice(-10);
+ if(url){
+  const text=rules+"\n"+past.map(h=>h[0]+": "+h[1].slice(0,300)).join("\n")+"\nUser: "+v+"\nAssistant:";
+  try{return await call(url.split("{prompt}").join(encodeURIComponent(text)))}catch{}
+ }
+ const messages=[{role:"system",content:rules},...past.map(h=>({role:h[0]==="User"?"user":"assistant",content:h[1]})),{role:"user",content:v}];
+ return call(FREE,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages})})}
 async function send(){
  const v=input.value.trim().slice(0,1500);if(busy||!v){input.focus();return}
- busy=true;const me=session;show(true);bubble(v,true);const a=bubble("✦ Hithanawa...");input.value="";
+ busy=true;const me=session;show(true);bubble(v,true);const a=bubble("✦ Thinking...");input.value="";
  try{const text=await ask(v);
   if(me!==session)return;
   history.push(["User",v],["Assistant",text]);
-  a.textContent=text;const c=document.createElement("button");c.className="aiCopy";c.textContent="⧉ Copy";c.onclick=()=>navigator.clipboard.writeText(text).then(()=>note("Copy una"),()=>note("Copy karanna bari una"));a.append(document.createElement("br"),c)}
+  a.textContent=text;const c=document.createElement("button");c.className="aiCopy";c.textContent="⧉ Copy";c.onclick=()=>navigator.clipboard.writeText(text).then(()=>note("Copied"),()=>note("Could not copy"));a.append(document.createElement("br"),c)}
  catch(e){if(me!==session)return;a.textContent="⚠️ "+e.message;input.value=v}
  finally{if(me===session){busy=false;chat.scrollTop=chat.scrollHeight}}}
 g("aiSend").onclick=send;
 input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)send()});
 page.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;send()});
 g("aiNew").onclick=()=>{session++;busy=false;history=[];chat.textContent="";show(false);input.value=""};
-g("aiMic").onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return note("Me browser eke voice support naha");
- const r=new R();r.lang="si-LK";r.onresult=e=>input.value=e.results[0][0].transcript;r.onerror=()=>note("Mic eka wada kare naha");r.start();note("Ahagena innawa...")};
+g("aiMic").onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return note("This browser does not support voice input");
+ const r=new R();r.lang="si-LK";r.onresult=e=>input.value=e.results[0][0].transcript;r.onerror=()=>note("The microphone is not working");r.start();note("Listening...")};
 g("aiBack").onclick=()=>page.style.display="none";
 window.openAI=()=>{sync();const n=window.ayName;const h=new Date().getHours();g("aiHello").textContent="Good "+(h<12?"morning":h<17?"afternoon":"evening")+(n?", "+n:"");page.style.display="block"};
 const nav=document.getElementById("bottomNav");
@@ -2295,6 +2301,102 @@ if(top){const brand=top.querySelector(".brand");const t=[...brand.childNodes].fi
 if(nav){const find=r=>[...nav.querySelectorAll(".navBtn")].find(b=>r.test(b.textContent));const s=find(/Status/),gr=find(/Groups/);if(s&&gr)nav.insertBefore(s,gr);
  const plus=nav.querySelector(".plus");if(plus)plus.innerHTML="<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 4H5v15h15v-6M9 15l1-4 8-8 3 3-8 8z\"/></svg>"}
 })();
+</script>
+<style>
+.devLive{box-sizing:border-box;display:flex;align-items:center;gap:20px;max-width:420px;margin:14px auto;padding:20px;text-align:left;color:#e8f6ff;border:1px solid #1d4e68;border-radius:22px;background:linear-gradient(#22d3ee0d 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#22d3ee0d 1px,transparent 1px) 0 0/22px 22px,#081322}
+.devLive .dvAv{position:relative;flex:none;width:100px;height:100px;display:grid;place-items:center}
+.devLive .dvAv i{position:absolute;inset:0;border-radius:32px;background:conic-gradient(#22d3ee,#8b5cf6,#081322,#22d3ee);animation:dvSpin 6s linear infinite}
+.devLive .dvAv b{position:relative;width:88px;height:88px;border-radius:27px;display:grid;place-items:center;background:#0d1d33;font-size:30px}
+.devLive .dvAv span{position:absolute;padding:3px 7px;border-radius:8px;background:#0d1d33;border:1px solid #2b6a88;font:700 11px monospace;color:#67e8f9;animation:dvFloat 3s ease-in-out infinite}
+.devLive span:nth-of-type(1){top:-10px;left:36px}.devLive span:nth-of-type(2){left:-12px;bottom:14px;animation-delay:-1s}.devLive span:nth-of-type(3){right:-10px;bottom:26px;animation-delay:-2s}
+.devLive .dvTx{display:grid;gap:5px;min-width:0}
+.devLive em{justify-self:start;display:flex;align-items:center;gap:6px;font-style:normal;font-size:12px;color:#67e8f9;border:1px solid #2b6a88;border-radius:99px;padding:3px 10px}
+.devLive u{width:8px;height:8px;border-radius:50%;background:#34f58a;animation:dvBlink 1.4s infinite}
+.devLive strong{font-size:25px;line-height:1.1;color:#38d5ff}
+.devLive small{color:#7dd3fc;font-size:12px;letter-spacing:2px}
+.devLive code{font-size:13px;white-space:nowrap}
+.devLive q{quotes:none;border-right:7px solid #22d3ee;padding-right:3px}
+@keyframes dvSpin{to{transform:rotate(360deg)}}@keyframes dvFloat{50%{transform:translateY(-5px)}}@keyframes dvBlink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.devLive *{animation:none!important}}
+</style>
+<script>
+(()=>{const w=["Web Developer","Chat App Builder","UI Designer"];let i=0,n=0,d=1;
+const tick=()=>{n+=d;document.querySelectorAll(".devLive q").forEach(q=>q.textContent=w[i].slice(0,n));
+let t=d>0?110:50;if(n>=w[i].length){d=-1;t=1400}else if(n<=0){d=1;i=(i+1)%w.length}setTimeout(tick,t)};tick()})();
+</script>
+<style>.svi{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.svi:only-child{margin:0}#fxPanel .row:before,.row:before{filter:grayscale(1)}</style>
+<script>
+(()=>{const G=[
+["📢🔔📊","M4 10v4h4l8 5V5l-8 5zM19 9v6"],["🔕🔇","M4 10v4h4l8 5V5l-8 5zM19 9l3 6M22 9l-3 6"],
+["🟢🔵","M12 7a5 5 0 1 0 .1 0"],["💤🌙","M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"],["✔✅☑","M4 12l5 5L20 6"],
+["⛔🚫🚧","M12 3a9 9 0 1 0 .1 0M6 6l12 12"],["👤🪪","M12 4a4 4 0 1 0 .1 0M5 21c0-8 14-8 14 0"],
+["👥","M9 5a3.5 3.5 0 1 0 .1 0M2 21c0-8 14-8 14 0M16 5a3.5 3.5 0 0 1 0 7M18 15q4 1 4 6"],
+["🕘🕒⏱⏰","M12 3a9 9 0 1 0 .1 0M12 7v5l4 2"],["🚩⚠","M12 3L2 20h20zM12 9v5M12 17v.1"],["🔎🔍","M11 4a7 7 0 1 0 .1 0M16 16l5 5"],
+["📝✎✏🗒📜","M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"],["🖼","M3 5h18v14H3zM3 17l6-6 5 5 3-3 4 4"],["🧹🗑","M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"],
+["⬇","M12 3v12M7 10l5 5 5-5M4 21h16"],["⬆","M12 21V5M6 11l6-6 6 6"],["🤖🧠","M5 8h14v12H5zM12 8V4M9 13v.1M15 13v.1M9 17h6"],
+["🔌⚡🔋","M13 2L4 14h7l-1 8 9-12h-7z"],["➖","M5 12h14"],["🎤🎙","M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11c0 9 14 9 14 0M12 18v4"],
+["🔊","M4 10v4h4l6 5V5l-6 5zM17 8q4 4 0 8"],["🌐🌍","M12 3a9 9 0 1 0 .1 0M3 12h18M12 3q-9 9 0 18 9-9 0-18"],["🔒🔑","M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"],
+["🙈","M3 12q9-12 18 0-9 12-18 0M4 4l16 16"],["📲","M7 2h10v20H7zM11 18h2"],["⛶","M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"],["💡","M9 18h6M10 22h4M8 15a7 7 0 1 1 8 0z"],
+["✨✦🎨","M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"],["⭐★☆","M12 3l3 6 6 1-4.5 4 1 7-5.5-3-5.5 3 1-7L3 10l6-1z"],["✕","M6 6l12 12M18 6L6 18"],
+["📅🎂","M4 5h16v16H4zM4 10h16M8 2v5M16 2v5"],["💼📦","M3 8h18v12H3zM8 8V4h8v4"],["🏠","M3 11l9-8 9 8M5 10v11h14V10"],["☀","M12 8a4 4 0 1 0 .1 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1"],
+["📶","M5 12q7-6 14 0M8 16q4-3 8 0M12 20v.1"],["⧉","M8 8h12v12H8zM4 16V4h12"],["▷","M7 4l13 8-13 8z"],["⬡🔨📏🧮🎲🪙","M12 2l9 5v10l-9 5-9-5V7z"]];
+const M={};G.forEach(([k,d])=>[...k].forEach(c=>M[c]=d));
+const R=new RegExp("("+Object.keys(M).join("|")+")\\uFE0F?","u"),SEL="button,summary,h2,h3,.cube";
+const fix=t=>{const p=t.parentElement;if(!p||!p.closest(SEL)||p.closest("[onclick^=addEmoji],script,style"))return;
+const m=t.data.match(R);if(!m)return;const v=document.createElementNS("http://www.w3.org/2000/svg","svg");
+v.setAttribute("viewBox","0 0 24 24");v.setAttribute("class","svi");v.setAttribute("aria-hidden","true");
+v.innerHTML='<path d="'+M[m[1]]+'"/>';const rest=t.splitText(m.index);rest.data=rest.data.slice(m[0].length).replace(/^ +/,"");p.insertBefore(v,rest);
+if(!p.textContent.trim()&&!p.getAttribute("aria-label"))p.setAttribute("aria-label","Action");fix(rest)};
+const scan=n=>{if(n.nodeType===3)return fix(n);const w=document.createTreeWalker(n,4),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix)};
+new MutationObserver(l=>l.forEach(x=>x.type==="characterData"?scan(x.target):x.addedNodes.forEach(scan))).observe(document.body,{subtree:true,childList:true,characterData:true});
+scan(document.body)})();
+</script>
+<style>
+#dlPage.pro{background:radial-gradient(520px 300px at 50% -40px,#5b21b6aa,transparent),#090b18;color:#f3f1ff}
+#dlPage.pro .dlWrap{max-width:500px;margin:auto;padding-bottom:40px}
+#dlPage.pro #dlClose{background:#ffffff12;color:#fff;border:1px solid #ffffff24;border-radius:99px;width:auto}
+#dlPage.pro .dlTitle{font-size:30px;line-height:1.15;margin:22px 0 8px;color:#fff}
+#dlPage.pro .dlLead,#dlPage.pro small{color:#b4b1d6}
+#dlPage.pro .chips{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+#dlPage.pro .chips span{padding:7px 14px;border-radius:99px;border:1px solid #ffffff2b;background:#ffffff0d;font-size:13px;transition:.2s}
+#dlPage.pro .chips span.on{background:linear-gradient(90deg,#7c3aed,#06b6d4);border-color:transparent}
+#dlPage.pro .dlBar{background:#14162b;border:1px solid #6d5bd0;box-shadow:0 12px 40px #7c3aed44}
+#dlPage.pro .dlBar input{color:#fff}
+#dlPage.pro .dlBar button{background:#ffffff14;color:#fff;border:0;border-radius:12px}
+#dlPage.pro .dlMain{width:100%;margin:14px 0;padding:16px;border:0;border-radius:18px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#7c3aed,#2563eb,#06b6d4)}
+#dlPage.pro .load{height:4px;border-radius:9px;background:linear-gradient(90deg,transparent,#22d3ee,transparent) 0/50% 100% no-repeat;animation:dlRun 1s linear infinite;visibility:hidden}
+@keyframes dlRun{from{background-position:-100% 0}to{background-position:200% 0}}
+#dlPage.pro .dlBox{background:#14162b;border:1px solid #ffffff1f;border-radius:22px;padding:14px;margin:14px 0}
+#dlPage.pro .dlBox img{width:100%;max-height:340px;object-fit:cover;border-radius:16px}
+#dlPage.pro .dlBox button{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;border:0;border-radius:14px;padding:13px}
+#dlPage.pro .hist button{display:block;width:100%;margin:8px 0;padding:12px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#ffffff0d;color:#e4e1ff;border:1px solid #ffffff1c;border-radius:14px}
+#dlPage.pro .hist .del{width:auto;color:#fda4af}
+#dlPage.pro .perks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+#dlPage.pro .perks div{padding:14px;border-radius:18px;background:#ffffff0a;border:1px solid #ffffff18;font-size:12px;color:#b4b1d6}
+#dlPage.pro .perks b{display:block;font-size:14px;color:#fff;margin-bottom:3px}
+#dlPage.pro ol li,#dlPage.pro details{background:#ffffff0a;border-radius:14px;padding:10px 12px}
+#dlPage.pro ol{list-style-position:inside;padding:0}
+@media(prefers-reduced-motion:reduce){#dlPage.pro .load{animation:none}}
+</style>
+<script>
+(()=>{const $=id=>document.getElementById(id),pg=$("dlPage");if(!pg)return;pg.classList.add("pro");
+const url=$("dlUrl"),go=$("dlGo"),msg=$("dlMsg"),mk=(t,c,h)=>{const e=document.createElement(t);e.className=c;if(h)e.innerHTML=h;return e};
+const chips=mk("div","chips","<span data-h='tiktok'>TikTok</span><span data-h='instagram'>Instagram</span><span data-h='facebook|fb\\.'>Facebook</span>");
+pg.querySelector(".dlBar").before(chips);
+const load=mk("div","load");go.after(load);
+new MutationObserver(()=>load.style.visibility=/(loading|\.\.\.)$/.test(msg.textContent)?"visible":"hidden").observe(msg,{childList:true,characterData:true,subtree:true});
+const light=()=>chips.querySelectorAll("span").forEach(c=>c.classList.toggle("on",new RegExp(c.dataset.h,"i").test(url.value)));
+url.addEventListener("input",light);
+const hist=mk("div","hist");$("dlOut").after(hist);
+const K="ay_dl_history",read=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch{return[]}},write=a=>{try{localStorage.setItem(K,JSON.stringify(a))}catch{}};
+const draw=()=>{hist.textContent="";const a=read();if(!a.length)return;hist.append(mk("h3","","Recent links"));
+a.forEach(v=>{const b=mk("button","");b.textContent=v;b.onclick=()=>{url.value=v;light();go.click()};hist.append(b)});
+const d=mk("button","del","Clear history");d.onclick=()=>{write([]);draw()};hist.append(d)};
+go.addEventListener("click",()=>{const v=url.value.trim();light();if(!v)return;write([v,...read().filter(x=>x!==v)].slice(0,5));draw()});
+const x=mk("button","","Clear");x.onclick=()=>{url.value="";msg.textContent="";$("dlOut").textContent="";light();url.focus()};$("dlPaste").after(x);
+url.addEventListener("keydown",e=>{if(e.key==="Enter")go.click()});
+hist.after(mk("div","perks","<div><b>HD and SD</b>Pick the quality offered</div><div><b>MP3 audio</b>When the source provides it</div><div><b>Auto detect</b>Paste a link and it loads</div><div><b>TikTok search</b>Find videos by name</div>"));
+draw()})();
 </script>
 </body>
 </html>
