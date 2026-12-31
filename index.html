@@ -1084,6 +1084,7 @@ function svgIcon(name,size=18){
 
 /* ---------- Admin ---------- */
 const isAdmin=()=>me?.emailVerified&&me.email?.toLowerCase()==="shashenayantha@gmail.com";
+window.ayAI={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","ai"),d=>ok(d.data()?.key||""),fail)};
 window.ayDl={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","downloadApis"),s=>ok(s.exists()?s.data().list:null),fail),save:list=>setDoc(doc(db,"config","downloadApis"),{list,at:Date.now()})};
 function addAdminTools(box,d){
  const all=async(...p)=>(await getDocs(collection(db,...p))).docs;
@@ -1134,6 +1135,7 @@ function addAdminTools(box,d){
   else if(!confirm("Maintenance off karannada?"))return;
   await setDoc(ref,{on,text});await log("maintenance "+(on?"on":"off"));show("Maintenance: "+(on?"ON":"OFF"));
  }]);
+ tools.unshift(["🤖 AI key",async()=>{const k=prompt("Gemini API key (ain karanna '-' danna)");if(!k)return;await setDoc(doc(db,"config","ai"),{key:k.trim()==="-"?"":k.trim()});await log("ai key");show("AI key eka save una")}]);
  tools.unshift(["🔌 Download APIs",()=>window.openApiAdmin()]);
  tools.forEach(([label,fn])=>{const b=document.createElement("button");b.className="mini";b.textContent=label;b.onclick=async()=>{try{await fn()}catch(e){show("Error: "+e.message)}};grid.appendChild(b)});
  wrap.append(grid,out);
@@ -1477,7 +1479,6 @@ const F=[
 ["⚡ Quick replies",()=>{const a=get("quick",["Hari","Passe kiyannam","Thank you"]),r=prompt(a.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nNumber ekak, nathnam aluth reply ekak");if(!r)return;if(a[r-1])put(a[r-1]);else{a.push(r);set("quick",a)}}],
 ["🕒 Schedule msg",()=>{if(!needChat())return;const m=prompt("Message"),n=+prompt("Minithu keeyakin?");if(m&&n>0){set("sched",[...get("sched",[]),{m,k:key(),t:Date.now()+n*60000}]);alert("App eka saha e chat eka open nam yawanawa")}}],
 ["⏰ Reminder",()=>{const m=prompt("Mathak karanna ona de"),n=+prompt("Minithu keeyakin?");if(m&&n>0)setTimeout(()=>alert("⏰ "+m),n*60000)}],
-["✅ To-do list",()=>list("todo","To-do")],
 ["🎤 Voice typing",()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert("Me browser eke support naha");const r=new R();r.lang=prompt("Language: si-LK / en-US","si-LK")||"si-LK";r.onresult=e=>put(e.results[0][0].transcript);r.start()}],
 ["🔊 Read aloud",()=>{const m=msgs().pop();if(m&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(m.innerText))}],
 ["🌐 Translate",()=>{const t=text.value||prompt("Translate karanna ona text");if(t)open("https://translate.google.com/?sl=auto&tl=si&text="+encodeURIComponent(t),"_blank","noopener")}],
@@ -1486,8 +1487,6 @@ const F=[
 ["🔒 App lock",async()=>{if(get("pin")){if(confirm("PIN lock eka off karannada?"))set("pin",null);return}const p=prompt("Aluth PIN (ankha 4+)");if(/^\d{4,}$/.test(p||""))set("pin",await hash(p))}],
 ["🙈 Privacy blur",()=>set("blur",document.body.classList.toggle("fxBlur"))],
 ["📍 My location",()=>navigator.geolocation?.getCurrentPosition(p=>put("https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude),()=>alert("Location permission naha"))],
-["🎲 Dice",()=>put("🎲 "+(1+Math.floor(Math.random()*6)))],
-["🪙 Coin flip",()=>put(Math.random()<.5?"🪙 Head":"🪙 Tail")],
 ["⬆️ Chat top",()=>chat.scrollTo({top:0,behavior:"smooth"})]
 ];
 const hash=async p=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p)))].join(".");
@@ -1536,6 +1535,7 @@ new MutationObserver(()=>{const w=document.createTreeWalker(chat,NodeFilter.SHOW
 /* back button */
 const shown=id=>{const el=g(id);return el&&getComputedStyle(el).display!=="none"};
 const back=()=>{
+ if(shown("aiPage")){g("aiBack").click();return true}
  if(shown("apiPage")){g("apiClose").click();return true}
  if(shown("dlPage")){g("dlClose").click();return true}
  if(shown("fxPanel")){g("fxPanel").style.display="none";return true}
@@ -1584,36 +1584,33 @@ const panel=document.getElementById("fxPanel");
 ["⛶ Fullscreen",()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()],
 ["📤 Share app",()=>navigator.share?navigator.share({title:"SAYVO Messenger",url:location.origin+location.pathname}):navigator.clipboard.writeText(location.href)],
 ["💡 Screen on",async()=>{if(wake){await wake.release();wake=null;alert("Off")}else{wake=await navigator.wakeLock.request("screen");alert("On")}}],
-["🔋 Battery saver",()=>document.body.classList.toggle("saver")],
-["🧮 Calculator",()=>{const e=prompt("Udaharana: (25+5)*3");if(e&&/^[\d+\-*/(). ]+$/.test(e))try{alert(e+" = "+Function("return ("+e+")")())}catch{alert("Waradiyi")}}],
-["⏱️ Stopwatch",()=>{if(window.swStart){alert("Thappara "+((Date.now()-window.swStart)/1000).toFixed(1));window.swStart=0}else{window.swStart=Date.now();alert("Patan gaththa. Nawaththanna aye obanna")}}],
-["🔑 Password maker",()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";prompt("Copy karaganna",[...crypto.getRandomValues(new Uint32Array(16))].map(n=>c[n%c.length]).join(""))}]
+["🔋 Battery saver",()=>document.body.classList.toggle("saver")]
 ].forEach(([n,f])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{panel.style.display="none";f()};panel?.insertBefore(b,panel.lastElementChild)});
 })();
 </script>
 <style>
-body.ly{--bg:#f6f0fd;--card:#fbf8ff;--input:#efe7fb;--text:#1f1430;--muted:#6d627c;--line:#e3d7f5;--other:#fff;--chatBg:var(--wallChoice,#f6f0fd);background:#f6f0fd!important;color:var(--text)}
-body.ly :is(#appBox,.screen,.box,#chatBox,#chatHead,.top){background-color:#f6f0fd!important;color:var(--text);border-color:var(--line)}
-body.ly .brand,body.ly .brand i{color:#6d28d9;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+body.ly{--bg:#0b0b20;--card:#15152b;--input:#14162b;--text:#f7f3ff;--muted:#9290ad;--line:#30234e;--other:#191a31;--chatBg:var(--wallChoice,#0b0b20);background:#0b0b20!important;color:var(--text)}
+body.ly :is(#appBox,.screen,.box,#chatBox,#chatHead,.top){background-color:#0b0b20!important;color:var(--text);border-color:var(--line)}
+body.ly .brand,body.ly .brand i{color:#b57aff;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
 body.ly .brandMark{display:none}
 #lyHello{display:none}
 body.ly #lyHello{display:block;padding:0 18px 8px;font-size:22px;font-weight:800;color:var(--text)}
 body.ly #searchPanel .row{background:var(--input);border-radius:999px;padding:4px 6px 4px 14px;box-shadow:0 4px 14px #6d28d91f}
 body.ly #search{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--text)}
 body.ly .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px}
-body.ly .chip{flex:none;padding:10px 20px;border-radius:999px!important;background:#f1eafc!important;color:#584d68!important;border:1px solid var(--line)!important;box-shadow:0 3px 8px #6d28d914}
-body.ly .chip.on{background:#ddccfa!important;color:#4c1d95!important}
+body.ly .chip{flex:none;padding:10px 20px;border-radius:999px!important;background:#16172f!important;color:#d7d2e5!important;border:1px solid var(--line)!important;box-shadow:0 3px 8px #6d28d914}
+body.ly .chip.on{background:#42206e!important;color:#ffffff!important}
 body.ly #chatList .chatItem{display:flex;align-items:center;gap:14px;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:11px 6px!important;margin:0!important;color:var(--text)}
-body.ly #chatList .chatItem:active{background:#e9ddfc!important}
+body.ly #chatList .chatItem:active{background:#291747!important}
 body.ly #chatList :is(.pfp,.av){width:56px;height:56px;border-radius:50%;object-fit:cover;box-shadow:0 2px 8px #6d28d933;flex:none}
 body.ly #bottomNav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;border-radius:999px!important;background:#efe7fbf2!important;border:1px solid var(--line)!important;box-shadow:0 8px 26px #6d28d933!important;padding:6px!important}
-body.ly .navBtn{border-radius:999px;color:#584d68!important;background:transparent}
-body.ly .navBtn.active{background:#ddccfa!important;color:#5b21b6!important;font-weight:700}
-body.ly #bottomNav .plus{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;background:#e6dafb;color:#6d28d9;border:1px solid #c9b2f5;box-shadow:0 8px 20px #6d28d940}
+body.ly .navBtn{border-radius:999px;color:#d7d2e5!important;background:transparent}
+body.ly .navBtn.active{background:#42206e!important;color:#ffffff!important;font-weight:700}
+body.ly #bottomNav .plus{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;background:#8a38f5;color:#b57aff;border:1px solid #c9b2f5;box-shadow:0 8px 20px #6d28d940}
 </style>
 <script>
 (()=>{
-if(localStorage.getItem("ay_ly")!=="0")document.body.classList.add("ly");
+document.body.classList.add("ly");
 const top=document.querySelector("#appBox .top"),h=document.createElement("div");h.id="lyHello";top?.after(h);
 setInterval(()=>{const t="Hello, "+(window.ayName||"");if(h.textContent!==t)h.textContent=t},1000);
 const set=on=>{document.body.classList.toggle("ly",on);localStorage.setItem("ay_ly",on?"1":"0")};
@@ -2165,6 +2162,158 @@ add(document.querySelector("#more>div"));
 add(document.getElementById("fxPanel"));
 const anchor=[...document.querySelectorAll("details.group")].find(d=>/More features|Appearance/.test(d.querySelector("summary")?.textContent||""));
 if(anchor){const r=el("div","Social Download","item"),b=el("button","Open","mini");b.onclick=window.openSocialDownload;r.append(b);const d=el("details","","group");d.append(el("summary","⬇️ Downloader"),r);anchor.before(d)}
+})();
+</script>
+
+<style>
+body.ly.ly{--bg:#111113;--card:#1c1c1f;--input:#1f1f22;--text:#ececee;--muted:#8d8d93;--line:#2a2a2d;--accent:#2a9df4;--other:#1f1f22;--chatBg:var(--wallChoice,#111113)}
+body.ly,body.ly :is(#appBox,.screen,.box,#chatBox,#chatHead,.top){background:#111113!important}
+body.ly .top .brandMark,body.ly .top .brand i,body.ly #lyHello{display:none!important}
+body.ly .top .brand{font-size:27px!important;font-weight:800;letter-spacing:0;text-transform:none;color:#ececee!important}
+body.ly .top .icon{background:none!important;border:0!important;box-shadow:none!important;color:#ececee!important}
+body.ly #screen-chats #searchPanel{display:block!important;padding:4px 10px 8px}
+body.ly #searchPanel .row{background:#1f1f22!important;border-radius:20px!important;padding:8px 18px!important;box-shadow:none!important;align-items:center}
+body.ly #searchPanel .row:before{content:"🔍";filter:grayscale(1)}
+body.ly #searchPanel .row button{display:none}
+body.ly #screen-chats .chips{display:flex!important;gap:0;margin:0 10px 6px;padding:5px!important;background:#1c1c1f;border-radius:22px;overflow:hidden}
+body.ly #screen-chats .chips .chip{display:none;flex:1;border:0!important;background:transparent!important;color:#8d8d93!important;box-shadow:none!important;border-radius:18px!important;padding:11px 4px!important;margin:0!important;font-weight:700}
+body.ly #screen-chats .chips .chip.tab{display:block}
+body.ly #screen-chats .chips .chip.on{background:#1e3348!important;color:#2a9df4!important}
+body.ly #screen-chats :is(.wvHide,#svFold){display:none!important}
+body.ly .top button[aria-label="Search"]{display:none!important}
+body.ly #chatList .mid b>svg{display:inline;vertical-align:middle}
+#aiPage .who b{color:#fff!important}
+#wvArch{display:none}body.ly #wvArch{display:block;margin:14px auto 110px;background:none;border:0;color:#8d8d93;box-shadow:none}
+body.ly #chatList :is(.pfp,.av){width:58px;height:58px;box-shadow:none}
+body.ly #chatList div.av{background:#79c960!important;color:#fff!important;font-weight:700}
+body.ly #chatList .chatItem:active{background:#1f1f22!important}
+body.ly #chatList .badge{background:#2a9df4!important;color:#fff!important}
+body.ly #bottomNav{background:#1c1c1f!important;border:0!important;box-shadow:0 8px 24px #0008!important}
+body.ly .navBtn{color:#8d8d93!important}
+body.ly .navBtn.active{background:#1e3348!important;color:#2a9df4!important}
+body.ly #bottomNav .plus{background:#2a9df4!important;border:0!important;border-radius:50%!important;color:#fff!important;box-shadow:0 8px 20px #0007!important;display:grid;place-items:center;padding:0}
+body.ly .msg.me{background:#1f4a6e!important;color:#fff!important}
+body.ly .msg:not(.me){background:#1f1f22!important}
+</style>
+<style>
+#aiPage{display:none;position:fixed;inset:0;z-index:500;background:#0b0b0c;color:#eee;text-align:left}
+#aiPage .wv{max-width:520px;height:100%;margin:auto;display:flex;flex-direction:column}
+#aiPage button{font:inherit;border:0;background:none;color:#eee;padding:0;margin:0;box-shadow:none;cursor:pointer}
+#aiPage header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#111113;border-bottom:1px solid #2a2a2d}
+#aiPage header>button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+#aiPage header svg{width:24px;height:24px}
+#aiPage .who{flex:1;min-width:0}#aiPage .who b{display:flex;align-items:center;gap:5px;font-size:18px}#aiPage .who svg{width:18px;height:18px}#aiPage .who small{color:#8d8d93}
+#aiPage #aiThink.on{background:#1e3348;color:#4db1ff}
+#aiPage .orb{display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#2cc6c4,#6268ef 50%,#c94cf0);flex:none}
+#aiPage .orb.sm{width:44px;height:44px}#aiPage .orb.sm svg{width:28px;height:28px}
+#aiPage .orb.big{width:120px;height:120px;margin:0 auto 22px}#aiPage .orb.big svg{width:76px;height:76px}
+#aiPage .mid{flex:1;min-height:0;display:flex;flex-direction:column;background:#0b0b0c url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27240%27%20fill%3D%27none%27%20stroke%3D%27%2314382f%27%20stroke-width%3D%271.6%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M30%2038c-7-12-24-2-12%2010l12%2011%2012-11c12-12-5-22-12-10z%27/%3E%3Cpath%20d%3D%27M96%2016l5%2011%2012%201-9%208%203%2012-11-7-11%207%203-12-9-8%2012-1z%27/%3E%3Cpath%20d%3D%27M152%2028h34v23h-34zM152%2028l17%2013%2017-13%27/%3E%3Cpath%20d%3D%27M218%2020l-10%2020h10l-6%2018%27/%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%27110%27%20r%3D%279%27/%3E%3Cpath%20d%3D%27M50%2093v-6M50%20133v-6M33%20110h-6M73%20110h-6M38%2098l-4-4M66%20126l-4-4M62%2098l4-4M34%20126l4-4%27/%3E%3Cpath%20d%3D%27M108%20118V92l22-5v26%27/%3E%3Ccircle%20cx%3D%27103%27%20cy%3D%27118%27%20r%3D%275%27/%3E%3Ccircle%20cx%3D%27125%27%20cy%3D%27113%27%20r%3D%275%27/%3E%3Cpath%20d%3D%27M170%20108l40-18-12%2038-9-13zM189%20115l21-25%27/%3E%3Cpath%20d%3D%27M18%20190l16-16%2016%2016M22%20187v18h24v-18%27/%3E%3Cpath%20d%3D%27M90%20180h10l5-7h16l5%207h10v26H90z%27/%3E%3Ccircle%20cx%3D%27113%27%20cy%3D%27192%27%20r%3D%278%27/%3E%3Cpath%20d%3D%27M165%20205c0-22%2014-34%2038-34%200%2024-12%2036-34%2034l20-20%27/%3E%3C/svg%3E")}
+#aiHome{flex:1;overflow:auto;display:flex;flex-direction:column;padding:32px 14px 12px}
+#aiHome>*{flex:none}
+#aiHome h1{font-size:23px;font-weight:500;text-align:center;margin:0}#aiHome p{text-align:center;color:#8d8d93;margin:4px 0 30px}
+#aiPage .card{display:flex;align-items:center;gap:18px;width:100%;margin-bottom:10px;padding:19px 20px;border-radius:22px;background:#1c1c1f;font-size:15px}
+#aiPage .card svg{width:22px;height:22px;color:#6a6cf0;flex:none}
+#aiPage .chatview{display:none;flex:1;overflow:auto;padding:12px 14px}#aiPage .chatview.show{display:block}
+#aiPage .chatbubble{max-width:86%;width:fit-content;padding:11px 14px;border-radius:18px;background:#1c1c1f;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+#aiPage .chatbubble.user{margin-left:auto;background:#4a4fc4}
+#aiPage .aiCopy{margin-top:6px;color:#8d8d93;font-size:12px}
+#aiStatus{text-align:center;font-size:12px;color:#aaa;min-height:0}
+#aiPage footer{display:flex;gap:10px;align-items:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#111113}
+#aiPage .pill{flex:1;min-width:0;display:flex;align-items:center;background:#1c1c1f;border-radius:99px;padding:0 10px 0 20px;height:52px}
+#aiPage .pill input{flex:1;min-width:0;background:transparent;border:0;outline:0;box-shadow:none;color:#eee;font:inherit;font-size:16px;margin:0;padding:0}
+#aiPage .pill button{width:34px;height:34px;font-size:18px;color:#8d8d93}
+#aiSend{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:50%!important;background:linear-gradient(135deg,#2cc6c4,#6268ef 50%,#c94cf0)!important}
+#aiSend svg{width:26px;height:26px;color:#fff}
+</style>
+<div id="aiPage" role="dialog" aria-label="SAYVO AI"><div class="wv">
+<header><button id="aiBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><span class="orb sm"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z"/></svg></span>
+<div class="who"><b>SAYVO AI <svg width="19" height="19" viewBox="0 0 24 24" aria-label="Verified"><path d="M23.5 12.0L21.3 14.5L22.0 17.8L18.8 18.8L17.8 22.0L14.5 21.3L12.0 23.5L9.5 21.3L6.3 22.0L5.2 18.8L2.0 17.8L2.7 14.5L0.5 12.0L2.7 9.5L2.0 6.3L5.2 5.2L6.2 2.0L9.5 2.7L12.0 0.5L14.5 2.7L17.8 2.0L18.8 5.2L22.0 6.2L21.3 9.5Z" fill="#0a95ff" stroke="#0a95ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small>Your AI assistant</small></div>
+<button id="aiThink" aria-label="Deep Think" title="Deep Think"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z"/></svg></button>
+<button id="aiNew" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></header>
+<div class="mid">
+<main id="aiHome"><span class="orb big"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z"/></svg></span><h1 id="aiHello">Hello</h1><p>How can I help you today?</p>
+<button class="card" data-prompt="Write a birthday wish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg><span>Write a birthday wish</span></button><button class="card" data-prompt="Tell me a joke"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9h0M15 9h0"/></svg><span>Tell me a joke</span></button><button class="card" data-prompt="Create a study schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Create a study schedule</span></button><button class="card" data-prompt="How to avoid burnout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20S3 14 3 8.5C3 4 9 3 12 7c3-4 9-3 9 1.500C21 14 12 20 12 20z" fill="currentColor"/></svg><span>How to avoid burnout</span></button></main>
+<section id="aiChat" class="chatview" aria-live="polite"></section>
+</div>
+<div id="aiStatus" role="status"></div>
+<footer><div class="pill"><input id="aiInput" placeholder="Message" autocomplete="off"><button id="aiAdd" aria-label="Add photo">＋</button><button id="aiMic" aria-label="Voice input">🎙</button></div>
+<button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l19 8-19 8 3-8zM6 12h9" fill="currentColor"/></svg></button></footer>
+<input type="file" id="aiFile" accept="image/*" hidden></div></div>
+<script>
+(()=>{
+const g=id=>document.getElementById(id),page=g("aiPage"),chat=g("aiChat"),home=g("aiHome"),input=g("aiInput");
+const MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
+let history=[],image=null,busy=false,key="",unsub=null,session=0;
+const note=t=>{const s=g("aiStatus");s.textContent=t;clearTimeout(note.t);note.t=setTimeout(()=>s.textContent="",3500)};
+const sync=()=>{if(unsub||!window.ayAI)return;unsub=window.ayAI.watch(k=>key=k,e=>{unsub=null;note("AI settings load karanna bari: "+e.code)})};
+const bubble=(text,user)=>{const d=document.createElement("div");d.className="chatbubble"+(user?" user":"");d.textContent=text;chat.append(d);chat.scrollTop=chat.scrollHeight;return d};
+const show=on=>{home.style.display=on?"none":"flex";chat.classList.toggle("show",on)};
+async function ask(contents,deep){
+ let last;
+ for(const m of MODELS){
+  const body={systemInstruction:{parts:[{text:"You are SAYVO AI, the assistant inside SAYVO Messenger. Reply in the user's language, including Sinhala written in English letters. Use plain text without markdown."}]},contents};
+  if(deep)body.generationConfig={thinkingConfig:{thinkingLevel:"high"}};
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),90000);
+  try{
+   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok){last=Error(r.status===429?"Free limit eka iwarai. Tikakin aye try karanna.":"HTTP "+r.status+": "+(j.error?.message||""));if([404,429,500,503].includes(r.status))continue;throw last}
+   const text=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought&&p.text).map(p=>p.text).join("");
+   if(!text)throw Error("Me ekata reply ekak denna bari una");
+   return text;
+  }catch(e){if(e.name==="AbortError")throw Error("Time out una");throw e}finally{clearTimeout(t)}
+ }
+ throw last}
+async function send(){
+ const v=input.value.trim();if(busy||(!v&&!image)){input.focus();return}
+ if(!key){note(window.ayAI?.isAdmin()?"Admin Panel → 🤖 AI key eken key eka danna":"AI eka thama on karala naha");return}
+ busy=true;const me=session,img=image,parts=[];if(img)parts.push({inline_data:{mime_type:"image/jpeg",data:img}});parts.push({text:v||"Me photo eka gana kiyanna"});
+ show(true);bubble((img?"🖼️ ":"")+v,true);const a=bubble("✦ Hithanawa...");input.value="";image=null;g("aiAdd").textContent="＋";
+ try{const text=await ask([...history.slice(-20),{role:"user",parts}],g("aiThink").classList.contains("on"));
+  if(me!==session)return;
+  history.push({role:"user",parts:[{text:(img?"[photo] ":"")+parts.at(-1).text}]},{role:"model",parts:[{text}]});
+  a.textContent=text;const c=document.createElement("button");c.className="aiCopy";c.textContent="⧉ Copy";c.onclick=()=>navigator.clipboard.writeText(text).then(()=>note("Copy una"),()=>note("Copy karanna bari una"));a.append(document.createElement("br"),c)}
+ catch(e){if(me!==session)return;a.textContent="⚠️ "+e.message;input.value=v;image=img;if(img)g("aiAdd").textContent="✓"}
+ finally{if(me===session){busy=false;chat.scrollTop=chat.scrollHeight}}}
+g("aiSend").onclick=send;
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)send()});
+page.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;send()});
+g("aiNew").onclick=()=>{session++;busy=false;history=[];image=null;chat.textContent="";show(false);input.value="";g("aiAdd").textContent="＋"};
+g("aiThink").onclick=e=>e.currentTarget.classList.toggle("on");
+g("aiAdd").onclick=()=>g("aiFile").click();
+g("aiFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const b=await createImageBitmap(f),k=Math.min(1,1024/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+  image=c.toDataURL("image/jpeg",.85).split(",")[1];g("aiAdd").textContent="✓";note("Photo eka lasthi")}catch{note("Photo eka open karanna bari")}};
+g("aiMic").onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return note("Me browser eke voice support naha");
+ const r=new R();r.lang="si-LK";r.onresult=e=>input.value=e.results[0][0].transcript;r.onerror=()=>note("Mic eka wada kare naha");r.start();note("Ahagena innawa...")};
+g("aiBack").onclick=()=>page.style.display="none";
+window.openAI=()=>{sync();const n=window.ayName;const h=new Date().getHours();g("aiHello").textContent="Good "+(h<12?"morning":h<17?"afternoon":"evening")+(n?", "+n:"");page.style.display="block"};
+const nav=document.getElementById("bottomNav");
+if(nav){const b=document.createElement("button");b.className="navBtn";b.innerHTML='<span style="display:block;font-size:20px;line-height:22px">✦</span>AI';b.onclick=window.openAI;nav.insertBefore(b,nav.lastElementChild)}
+})();
+</script>
+<script>
+(()=>{
+const scr=document.getElementById("screen-chats"),chips=scr?.querySelector(".chips"),list=document.getElementById("chatList"),nav=document.getElementById("bottomNav");
+if(chips&&list){
+ const all=chips.querySelector('[data-f="all"]'),unread=[...chips.children].find(c=>c.textContent==="Unread");
+ const pin=document.createElement("button");pin.className="chip";pin.textContent="Pinned";chips.append(pin);
+ [all,unread,pin].forEach(c=>c?.classList.add("tab"));
+ let only=false;const apply=()=>{if(only)list.querySelectorAll(".chatItem").forEach(c=>c.hidden=!c.querySelector("b>svg"))};
+ chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;
+  if(b===pin){only=false;all.click();only=true;chips.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===pin));apply()}
+  else if(only&&!e.isTrusted&&b===all)return;else{only=false;if(b!==unread)list.querySelectorAll(".chatItem").forEach(c=>c.hidden=false)}});
+ new MutationObserver(()=>setTimeout(apply)).observe(list,{childList:true,subtree:true});
+ for(let e=chips.nextElementSibling;e&&e!==list;e=e.nextElementSibling)if(e.id!=="pinnedBanner")e.classList.add("wvHide");
+ const arch=document.createElement("button");arch.id="wvArch";arch.textContent="📦 Archived chats";arch.onclick=()=>chips.querySelector('[data-f="arch"]').click();list.after(arch);
+}
+const search=document.getElementById("search");
+if(search){search.placeholder="Search username";search.addEventListener("keydown",e=>{if(e.key==="Enter")window.searchUser()})}
+const top=document.querySelector("#appBox .top");
+if(top){const brand=top.querySelector(".brand");const t=[...brand.childNodes].find(n=>n.nodeType===3&&n.textContent.includes("SAYVO"));if(t)t.textContent="SAYVO";
+ const cam=document.createElement("button");cam.className="icon";cam.setAttribute("aria-label","Status camera");cam.innerHTML="<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8h4l2-3h4l2 3h4v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg>";cam.onclick=()=>window.showScreen("status",[...nav.querySelectorAll(".navBtn")].find(b=>/status/i.test(b.textContent)));top.append(cam)}
+if(nav){const find=r=>[...nav.querySelectorAll(".navBtn")].find(b=>r.test(b.textContent));const s=find(/Status/),gr=find(/Groups/);if(s&&gr)nav.insertBefore(s,gr);
+ const plus=nav.querySelector(".plus");if(plus)plus.innerHTML="<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 4H5v15h15v-6M9 15l1-4 8-8 3 3-8 8z\"/></svg>"}
 })();
 </script>
 </body>
