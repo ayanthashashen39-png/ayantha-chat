@@ -1095,7 +1095,7 @@ function addAdminTools(box,d){
  const nm=id=>users.find(x=>x.id===id)?.username||id;
  const when=t=>t?new Date(t).toLocaleString():"-";
  const wrap=document.createElement("div"),grid=document.createElement("div"),out=document.createElement("pre");
- wrap.innerHTML='<div class="adminSection"><h3>Admin Tools</h3><small>24 tools</small></div>';
+ wrap.innerHTML='<div class="adminSection" data-pg="tools"><h3>Admin Tools</h3><small>24 tools</small></div>';
  grid.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
  out.style.cssText="white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto";
  const show=a=>out.textContent=[].concat(a).join("\n")||"Nothing here";
@@ -1256,17 +1256,18 @@ async function adminPanel(q=""){
    <div class="adminHero"><div class="adminEyebrow">SYSTEM OVERVIEW</div><strong>Welcome back, Owner</strong><p>Manage members, review reports and keep your community safe from one place.</p></div>
    <div style="margin:12px 0">${btn("lock","",locked?"Unlock app":"Lock app (read-only)","danger")}</div>
     <div class="adminStats"><div class="adminStat"><span>${svgIcon("users",14)} Total users</span><b>${u.length}</b></div><div class="adminStat"><span>${svgIcon("activity",14)} Online now</span><b>${online}</b></div><div class="adminStat"><span>${svgIcon("flag",14)} Reports</span><b>${r.length}</b></div><div class="adminStat"><span>${svgIcon("ban",14)} Blocked users</span><b>${banned.size}</b></div></div>
-   <div class="adminSection"><h3>${svgIcon("flag",16)} Report Center</h3><small>${r.length} reports</small></div>
+   <div data-pg="reports" class="adminSection"><h3>${svgIcon("flag",16)} Report Center</h3><small>${r.length} reports</small></div>
    ${r.map(d=>{const x=d.data();return row(`@${esc(names[x.from]||"Unknown")} → @${esc(names[x.against]||"Unknown")}`,new Date(x.at||Date.now()).toLocaleString(),btn("ban",x.against,banned.has(x.against)?"Unblock":"Block","danger")+btn("delReport",d.id,"Dismiss"),"flag")}).join("")||empty("No reports to review.")}
-   <div class="adminSection"><h3>Status Center</h3><small>${st.length} posts</small></div>
+   <div data-pg="status" class="adminSection"><h3>Status Center</h3><small>${st.length} posts</small></div>
    ${st.slice(0,12).map(d=>{const x=d.data();return row(esc(x.name||names[x.uid]||"Member"),esc(x.text||"Status update")+" · "+new Date(x.at||Date.now()).toLocaleString(),btn("delStatus",d.id,"Delete","danger"),"activity")}).join("")||empty("No status posts yet.")}
-   <div class="adminSection"><h3>${svgIcon("users",16)} Member Management</h3><small>${u.length} accounts</small></div>
+   <div data-pg="users" class="adminSection"><h3>${svgIcon("users",16)} Member Management</h3><small>${u.length} accounts</small></div>
    <input id="adminQ" class="adminSearch" placeholder="Search username..." value="${esc(q)}">
    <div id="adminUserRows">${u.map(d=>{const x=d.data();return row(`@${esc(x.username||"unknown")}${vf(x)} ${banned.has(d.id)?"(Blocked)":""}`,`${esc(x.loginType||"Account")} · ${x.online?"Online":"Offline"} · ${x.lastSeen?new Date(x.lastSeen).toLocaleString():"Last seen hidden"}`,btn("verify",d.id,x.verified?"Remove verification":"Verify")+(d.id===me.uid?"":btn("ban",d.id,banned.has(d.id)?"Unblock":"Ban",banned.has(d.id)?"":"danger")),"users")}).join("")||empty("No registered users.")}</div>
-   <div class="adminSection diagHeading"><h3>${svgIcon("bug",17)} Runtime Error Monitor</h3><small>${errors.length} captured errors · last 100 stored on this device</small></div>
+   <div data-pg="errors" class="adminSection diagHeading"><h3>${svgIcon("bug",17)} Runtime Error Monitor</h3><small>${errors.length} captured errors · last 100 stored on this device</small></div>
    <div class="diagTools">${btn("refreshErrors","",svgIcon("refresh",14)+" Refresh")}${btn("copyAllErrors","",svgIcon("copy",14)+" Copy all")}${btn("clearErrors","",svgIcon("trash",14)+" Clear logs","danger")}</div>
    <div id="diagList">${errorRows||empty("No runtime errors captured. Monitoring is active while this page is open.")}</div>
    <p class="adminSub" style="text-align:center;margin:20px 0 4px">SAYVO MESSENGER · OWNER ACCESS</p>`;
+  window.ayAdminData={u,r,st,bn,errors};
   addAdminTools(box,{u,r,st,bn});
    const find=()=>{const v=$("adminQ").value.toLowerCase();box.querySelectorAll("#adminUserRows .adminRow").forEach(e=>e.style.display=e.textContent.toLowerCase().includes(v)?"":"none");};
   $("adminQ").oninput=find;find();
@@ -1536,6 +1537,7 @@ new MutationObserver(()=>{const w=document.createTreeWalker(chat,NodeFilter.SHOW
 /* back button */
 const shown=id=>{const el=g(id);return el&&getComputedStyle(el).display!=="none"};
 const back=()=>{
+ if(shown("ayAdm")){g("ayAdm").style.display="none";return true}
  if(shown("aiPage")){g("aiBack").click();return true}
  if(shown("apiPage")){g("apiClose").click();return true}
  if(shown("dlPage")){g("dlClose").click();return true}
@@ -2602,7 +2604,8 @@ async function test(c,a){
  res.set(id(a),r);log.unshift(new Date().toLocaleTimeString()+"  "+a.name+": "+r);draw()}
 function draw(){
  if(editing)return;w.textContent="";
- mk("h2",w,"API Dashboard");
+ const bk=mk("button",w,"← Back");bk.id="ayAdmClose";bk.onclick=()=>{pg.style.display="none"};
+ mk("h2",w,"API Manager");
  const all=Object.keys(CATS).flatMap(items),st=mk("div",w,"","stats"),v=all.map(a=>res.get(id(a))||"");
  [["Total APIs",all.length],["Working",v.filter(x=>x.startsWith("🟢")).length],["Failed",v.filter(x=>x.startsWith("🔴")).length]].forEach(([t,n])=>{const c=mk("div",st,t);mk("b",c,String(n))});
  Object.entries(CATS).forEach(([k,t])=>{const b=mk("button",w,t+" ("+items(k).length+")",k===cat?"on":"");b.onclick=()=>{cat=k;draw()}});
@@ -2624,11 +2627,8 @@ function form(old){
   else{n.type=cat;if(cat!=="edit"&&!u.includes("{prompt}"))return alert("The address needs {prompt}")}
   save(cat,old,n)};
  mk("button",w,"Cancel").onclick=()=>{editing=null;draw()}}
-const box=document.getElementById("groupInfo");
-const embed=()=>{if(!admin()||!box.querySelector(".adminHead")||pg.parentNode===box)return;
- A().sync();D().sync();editing=null;const head=box.querySelector(".adminHead");head.after(pg);pg.style.display="block";draw();
- clearInterval(timer);timer=setInterval(()=>{if(!box.querySelector(".adminHead")){clearInterval(timer);return}if(!pg.contains(document.activeElement))draw()},3000)};
-new MutationObserver(embed).observe(box,{childList:true});
+window.openApiManager=()=>{if(!admin())return;A().sync();D().sync();editing=null;pg.style.display="block";draw();
+ clearInterval(timer);timer=setInterval(()=>{if(pg.style.display==="none")clearInterval(timer);else if(!pg.contains(document.activeElement))draw()},3000)};
 window.openApiAdmin=()=>window.ayOpenAdmin?.();
 const burger=document.getElementById("ayBurger"),nav=document.querySelector("#ayDrawer nav");
 if(burger&&nav){const b=mk("button",nav,"⬡ Admin Panel");b.style.display="none";b.onclick=()=>{document.body.classList.remove("ayOpen");window.openApiAdmin()};
@@ -2644,5 +2644,114 @@ if(burger&&nav){const b=mk("button",nav,"⬡ Admin Panel");b.style.display="none
 #groupInfo:has(.adminHead) button.mini{background:#141b3d;border:1px solid #4f46e588;border-radius:12px;color:#e6e9ff}
 #groupInfo:has(.adminHead) .adminSearch{background:#0a0f26;border:1px solid #4f46e588;color:#fff}
 </style>
+<style>
+#groupInfo:has(.adminHead){background:radial-gradient(600px 400px at 90% -5%,#312e8155,transparent),#070b1f!important;padding-left:12px;padding-right:12px}
+#groupInfo .adminHead{position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:5;background:#070b1f;margin:0 -12px 12px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;flex-wrap:nowrap}
+#groupInfo .adminHead .adminBrand{flex:1;min-width:0}#groupInfo .adminHead .adminBrand>.adminShield,#groupInfo .adminHead .adminSub{display:none}
+#groupInfo .adminHead .adminRefresh{font-size:0!important}
+#groupInfo button.axBurger{flex:none;width:42px;height:42px;margin:0;border-radius:14px;border:1px solid #4f46e588;background:#141b3d;color:#fff;font-size:20px}
+.axPage{display:none}.axPage.on{display:block;animation:axIn .22s ease-out}@keyframes axIn{from{opacity:0;translate:0 8px}}
+.axShade{position:fixed;inset:0;z-index:20;background:#000a;display:none}
+.axDrawer{position:fixed;top:0;bottom:0;left:0;z-index:21;width:min(82vw,310px);overflow:auto;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 16px) 14px 30px;background:#080d19;border-right:1px solid #22d3ee33;text-align:left;translate:-105% 0;transition:translate .25s}
+.axOpen .axDrawer{translate:0 0}.axOpen .axShade{display:block}
+.axDrawer h4{margin:18px 4px 10px;font-size:11px;letter-spacing:.18em;color:#64748b}
+#groupInfo .axDrawer button{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 9px;padding:15px 16px;border-radius:18px;border:1px solid #ffffff17;background:#111827;color:#dbe7f5;font:600 15px Outfit,sans-serif;text-align:left}
+#groupInfo .axDrawer button.on{border-color:#22d3ee;background:#0b2b36;color:#67e8f9}
+.axDrawer i{margin-left:auto;font-style:normal;font-size:11px;border:1px solid #ffffff1f;border-radius:99px;padding:3px 9px}
+.axGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;text-align:left}
+.axCard{min-width:0;background:#0f1533;border:1px solid #6366f155;border-radius:18px;padding:14px;color:#e6e9ff;text-align:left;margin-bottom:10px}
+.axGrid .axCard{margin:0}.axCard small{display:block;color:#98a2d6;font-size:11px}.axCard b.big{display:block;font-size:28px;line-height:1.3}
+.axCard.hi{background:linear-gradient(135deg,#0ea5e9,#8b5cf6);box-shadow:0 0 22px #3b82f655;border-color:#7dd3fc}.axCard.hi small{color:#fff}
+.axCard svg{display:block;width:100%}
+.axDonut{display:flex;align-items:center;gap:18px;margin-top:10px}.axRing{width:104px;height:104px;flex:none;border-radius:50%;display:grid;place-items:center}
+.axRing:after{content:"";width:62px;height:62px;border-radius:50%;background:#0f1533}
+.axKey div{font-size:13px;margin:4px 0}.axKey span{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.axRings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:10px}
+.axRings .axRing{width:74px;height:74px;margin:auto}.axRings .axRing:after{content:attr(data-v);width:58px;height:58px;display:grid;place-items:center;font-size:14px;font-weight:700}
+.axLine{position:relative;margin-top:12px;padding-left:24px}.axLine:before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:#3b82f666}
+.axEv{position:relative;background:#171f45;border:1px solid #6366f144;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13px;overflow-wrap:anywhere}
+.axEv:before{content:"";position:absolute;left:-23px;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:var(--c)}
+
+/* ---------- Settings ---------- */
+#appBox #screen-settings .box{padding-left:12px;padding-right:12px;padding-bottom:120px}
+#appBox #screen-settings h2{font-size:28px;margin:6px 4px 14px;text-align:left}
+#appBox #screen-settings .myCard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:24px 16px;margin:0 0 16px;border:0;border-radius:28px;background:linear-gradient(135deg,#0ea5e9,#6366f1 55%,#a855f7)!important;box-shadow:0 14px 32px #6366f155}
+body #appBox #screen-settings .myCard :is(b,small,div){color:#fff!important}
+#appBox #screen-settings .myCard .pfp{width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid #fff8}
+#appBox #screen-settings .myCard b{font-size:20px}
+#appBox #screen-settings details,#appBox #screen-settings .box>.item{margin:0 0 10px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 6px 18px #0002}
+#appBox #screen-settings summary{display:flex;align-items:center;gap:14px;list-style:none;cursor:pointer;padding:14px}
+#appBox #screen-settings summary::-webkit-details-marker{display:none}
+#appBox #screen-settings summary:before{content:none!important}
+#appBox #screen-settings summary:after{content:"›"!important;border:0!important;background:none!important;width:auto!important;height:auto!important;transform:none!important;position:static!important;margin:0 0 0 auto!important;font-size:24px;line-height:1;opacity:.5;rotate:0deg;transition:rotate .2s}
+#appBox #screen-settings details[open]>summary:after{rotate:90deg}
+#appBox #screen-settings details[open]>summary{border-bottom:1px solid var(--line)}
+#appBox #screen-settings summary svg{box-sizing:content-box;width:20px;height:20px;flex:none;padding:10px;border-radius:14px;background:var(--c,#6366f1);stroke:#fff;fill:none}
+#screen-settings details:nth-of-type(1){--c:#0ea5e9}#screen-settings details:nth-of-type(2){--c:#a855f7}#screen-settings details:nth-of-type(3){--c:#22c55e}#screen-settings details:nth-of-type(4){--c:#f59e0b}#screen-settings details:nth-of-type(5){--c:#ef4444}#screen-settings details:nth-of-type(6){--c:#64748b}
+#appBox #screen-settings details>.item+.item{border-top:1px solid var(--line)}
+#appBox #screen-settings .box>.item{padding:16px;font-weight:700}
+#appBox #screen-settings .premiumPanel{margin:10px}
+#appBox #screen-settings .box>button.wide{border-radius:18px;padding:15px;margin:6px 0}
+</style>
+<script>
+(()=>{
+const box=document.getElementById("groupInfo");if(!box)return;
+const mk=(t,p,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;p.append(e);return e};
+const PAGES=[["home","📊","Dashboard"],["users","👥","Members"],["reports","🚩","Reports"],["status","🟢","Status"],["tools","🛠","Admin Tools"],["errors","🐞","Errors"]];
+const COL=["#38bdf8","#a855f7","#4ade80","#facc15","#f472b6"];
+let tab="home",drawer;
+const close=()=>box.classList.remove("axOpen");
+function show(k){tab=k;close();box.querySelectorAll(".axPage").forEach(p=>p.classList.toggle("on",p.dataset.p===k));
+ drawer.querySelectorAll("[data-k]").forEach(b=>b.classList.toggle("on",b.dataset.k===k));box.scrollTop=0}
+function spark(vals){const max=Math.max(1,...vals),pts=vals.map((v,i)=>(i*100/(vals.length-1)).toFixed(1)+","+(36-v/max*32).toFixed(1)).join(" ");
+ return '<svg viewBox="0 0 100 40" preserveAspectRatio="none" height="44" aria-hidden="true"><polygon points="0,40 '+pts+' 100,40" fill="#ffffff1f"/><polyline points="'+pts+'" fill="none" stroke="#7dd3fc" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+function dashboard(el,d){
+ const users=d.u.map(x=>x.data()),now=Date.now(),day=864e5,n=users.length;
+ const name=id=>d.u.find(x=>x.id===id)?.data().username||"unknown";
+ /* users lastSeen eken: dawas 7 ta adala */
+ const seen=[6,5,4,3,2,1,0].map(i=>users.filter(x=>x.lastSeen&&Math.floor((now-x.lastSeen)/day)===i).length);
+ const online=users.filter(x=>x.online&&now-x.lastSeen<9e4).length,active=users.filter(x=>x.lastSeen>now-day).length;
+ const posts=[6,5,4,3,2,1,0].map(i=>d.st.filter(s=>Math.floor((now-s.data().at)/day)===i).length);
+ const top=mk("div",el,"","axGrid");
+ [["Total users",n,seen,"axCard hi"],["Active 24h",active,posts,"axCard"]].forEach(([t,v,s,c])=>{const k=mk("div",top,"",c);mk("small",k,t);mk("b",k,String(v),"big");k.insertAdjacentHTML("beforeend",spark(s))});
+ const eng=mk("div",el,"","axCard");mk("b",eng,"Last seen · past 7 days");const max=Math.max(1,...seen);
+ eng.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 280 110" aria-label="Users by last seen day">'+seen.map((v,i)=>{const h=v/max*76,x=i*40+8;return '<rect x="'+x+'" y="'+(90-h)+'" width="24" height="'+Math.max(h,2)+'" rx="5" fill="'+(i%2?"#8b5cf6":"#38bdf8")+'"/><text x="'+(x+12)+'" y="'+(85-h)+'" fill="#e6e9ff" font-size="10" text-anchor="middle">'+v+'</text><text x="'+(x+12)+'" y="104" fill="#98a2d6" font-size="9" text-anchor="middle">'+new Date(now-(6-i)*day).toLocaleDateString("en",{weekday:"short"})+'</text>'}).join("")+'</svg>');
+ const lg=mk("div",el,"","axCard");mk("b",lg,"Login types");const dn=mk("div",lg,"","axDonut"),ring=mk("div",dn,"","axRing"),key=mk("div",dn,"","axKey");
+ const types={};users.forEach(x=>types[x.loginType||"other"]=(types[x.loginType||"other"]||0)+1);let at=0;
+ ring.style.background=n?"conic-gradient("+Object.values(types).map((v,i)=>{const a=at;at+=v/n*100;return COL[i%5]+" "+a+"% "+at+"%"}).join(",")+")":"#263056";
+ Object.entries(types).forEach(([t,v],i)=>{const r=mk("div",key);mk("span",r).style.background=COL[i%5];r.append(t+" · "+v)});
+ const rs=mk("div",el,"","axCard axRings");
+ [["Online",online],["Verified",users.filter(x=>x.verified).length],["Blocked",d.bn.length]].forEach(([t,v],i)=>{const p=n?Math.round(v/n*100):0,c=mk("div",rs),r=mk("div",c,"","axRing");r.dataset.v=p+"%";r.style.background="conic-gradient("+COL[i]+" "+p+"%,#263056 0)";mk("small",c,t+" ("+v+")")});
+ const tl=mk("div",el,"","axCard");mk("b",tl,"Activity Timeline");const line=mk("div",tl,"","axLine");
+ const ev=[...d.r.map(x=>x.data()).map(x=>[x.at,"#f472b6","🚩 @"+name(x.from)+" reported @"+name(x.against)]),...d.st.map(x=>x.data()).map(x=>[x.at,"#4ade80","🟢 @"+(x.name||name(x.uid))+" posted a status"]),...(d.errors||[]).map(x=>[new Date(x.time).getTime(),"#facc15","🐞 "+String(x.message).slice(0,70)])]
+  .filter(e=>e[0]).sort((a,b)=>b[0]-a[0]).slice(0,8);
+ ev.forEach(([t,c,text])=>{const e=mk("div",line,text,"axEv");e.style.setProperty("--c",c);mk("small",e,new Date(t).toLocaleString())});
+ if(!ev.length){line.remove();mk("small",tl,"No activity yet.")}
+}
+function build(){
+ const head=box.querySelector(":scope>.adminHead"),d=window.ayAdminData;
+ if(!head||!d||box.querySelector(":scope>.axPage"))return;
+ close();const pages={};PAGES.forEach(([k])=>{const p=document.createElement("div");p.className="axPage";p.dataset.p=k;pages[k]=p});
+ /* thiyena admin kotas tika adala page ekata */
+ let cur="home";
+ [...box.children].forEach(n=>{if(n===head)return;
+  if(n.classList.contains("adminStats")||n.id==="ayAdm"){n.remove();return}
+  const tools=n.querySelector(':scope>[data-pg="tools"]');if(tools){pages.tools.append(n);return}
+  cur=n.dataset.pg||cur;
+  pages[cur].append(n)});
+ dashboard(pages.home,d);
+ box.append(...Object.values(pages));
+ const burger=document.createElement("button");burger.className="axBurger";burger.textContent="☰";burger.setAttribute("aria-label","Admin menu");burger.onclick=()=>box.classList.add("axOpen");head.prepend(burger);
+ const shade=mk("div",box,"","axShade");shade.onclick=close;
+ drawer=mk("aside",box,"","axDrawer");mk("h4",drawer,"ADMIN SECTIONS");
+ const count={users:d.u.length,reports:d.r.length,status:d.st.length,errors:(d.errors||[]).length};
+ PAGES.forEach(([k,ic,label])=>{const b=mk("button",drawer,ic+" "+label);b.dataset.k=k;if(k in count)mk("i",b,String(count[k]));b.onclick=()=>show(k)});
+ mk("h4",drawer,"SEPARATE PAGES");
+ mk("button",drawer,"⬡ API Manager").onclick=()=>{close();window.openApiManager?.()};
+ show(tab);
+}
+new MutationObserver(build).observe(box,{childList:true});
+})();
+</script>
 </body>
 </html>
