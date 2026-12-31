@@ -666,7 +666,8 @@ function start(user){
   if(first){first=false;beat();setTimeout(()=>refreshSecurityCenter(),700);const invite=new URLSearchParams(location.search).get("join");if(invite){showScreen("groups");$("groupInviteInput").value=invite;}}});
  loadChatList();loadStatus();watchFriendRequests();watchAnnouncement();watchModeration();watchMaintenance();chatExtras();if(!document.getElementById("gxBtn"))groupExtras();
  onSnapshot(doc(db,"banned",me.uid),async b=>{if(!b.exists())return;alert("Your account has been blocked by the admin.");await signOut(auth);location.reload();},()=>{});
- if(isAdmin()&&!$("adminBtn")){const b=document.createElement("button");b.id="adminBtn";b.className="icon";b.innerHTML=svgIcon("shield",19);b.setAttribute("aria-label","Admin panel");b.onclick=()=>adminPanel();document.querySelector("#appBox>.top").appendChild(b);}
+ window.ayOpenAdmin=()=>adminPanel();
+  if(false){const b=document.createElement("button");b.id="adminBtn";b.className="icon";b.innerHTML=svgIcon("shield",19);b.setAttribute("aria-label","Admin panel");b.onclick=()=>adminPanel();document.querySelector("#appBox>.top").appendChild(b);}
  setInterval(()=>{beat();renderMsgs();drawChats();},30000);}
 
 function beat(){
@@ -1137,8 +1138,8 @@ function addAdminTools(box,d){
   else if(!confirm("Maintenance off karannada?"))return;
   await setDoc(ref,{on,text});await log("maintenance "+(on?"on":"off"));show("Maintenance: "+(on?"ON":"OFF"));
  }]);
- tools.unshift(["🤖 AI API",()=>window.openApiAdmin()]);
- tools.unshift(["🔌 Download APIs",()=>window.openApiAdmin()]);
+ 
+ 
  tools.forEach(([label,fn])=>{const b=document.createElement("button");b.className="mini";b.textContent=label;b.onclick=async()=>{try{await fn()}catch(e){show("Error: "+e.message)}};grid.appendChild(b)});
  wrap.append(grid,out);
  const before=box.querySelector("#adminQ")?.previousElementSibling;before?before.before(wrap):box.appendChild(wrap);
@@ -2147,6 +2148,7 @@ g("dlCancel").onclick=clear;
 g("dlReset").onclick=async()=>{if(confirm("Switch to the default APIs? Added keys will be removed.")&&await commit(defaults(),"Default APIs restored"))clear()};
 g("apiClose").onclick=()=>{g("apiPage").style.display="none"};
 g("apiTheme").onclick=()=>g("apiPage").classList.toggle("day");
+window.ayDlAdmin={sync:()=>sync(),list:()=>apis,commit,call,has,TEST,pickLink,platform};
 window.openApiAdmin=()=>{if(!adm())return;g("apiPage").style.display="block";net();sync();draw();window.aiPanel?.()};
 g("dlClose").onclick=()=>{page.style.display="none"};
 window.openSocialDownload=()=>{const m=document.getElementById("more");if(m)m.open=false;page.style.display="block";sync()};
@@ -2275,6 +2277,7 @@ async function call(u,opt){
   throw e;
  }finally{clearTimeout(t)}}
 window.aiPanel=()=>{sync();panel()};
+window.ayAIAdmin={sync,list,call,image,fill};
 let attached=null;
 const pick=document.createElement("input"),plus=document.createElement("button"),tag=document.createElement("button");
 pick.type="file";pick.accept="image/*";pick.hidden=true;plus.id="aiPlus";plus.textContent="+";plus.setAttribute("aria-label","Attach photo");tag.id="aiTag";tag.hidden=true;
@@ -2512,5 +2515,134 @@ mk("h4",d,"MAIN SECTIONS");const nav=mk("nav",d);
 burger.onclick=()=>{who.textContent=window.ayNick||(window.ayName?"@"+window.ayName:"My account");document.body.classList.add("ayOpen")};
 addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();
 </script>
+<style>#appBox .top .moreBtn{display:none!important}</style>
+<script>
+(()=>{const burger=document.getElementById("ayBurger"),d=document.getElementById("ayDrawer"),panel=document.getElementById("fxPanel");if(!burger||!d||!panel)return;
+const h=document.createElement("h4");h.textContent="TOOLS";const nav=document.createElement("nav");d.append(h,nav);
+burger.addEventListener("click",()=>{nav.textContent="";
+ const mine=[...d.querySelectorAll("nav button")].map(b=>b.textContent);
+ panel.querySelectorAll("button").forEach(b=>{const t=b.textContent.trim();
+  if(!t||b.style.display==="none"||/^close$/i.test(t)||mine.some(m=>m.includes(t)))return;
+  const c=b.cloneNode(true);c.removeAttribute("id");c.removeAttribute("class");c.removeAttribute("style");
+  c.onclick=()=>{document.body.classList.remove("ayOpen");setTimeout(()=>b.click())};nav.append(c)})})})();
+</script>
+<style>
+.ayFind{display:none;position:fixed;inset:0;z-index:600;overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px 40px;background:radial-gradient(500px 340px at 50% 0,#155e75aa,transparent),#080d19;color:#e8f6ff;font-family:Outfit,sans-serif}
+.ayFind>div{max-width:480px;margin:auto;text-align:center}
+.ayFind .x{float:left;background:#ffffff12;color:#fff;border:0;border-radius:99px;padding:8px 14px}
+.ayOrb{position:relative;width:110px;height:110px;margin:20px auto;border-radius:50%;background:radial-gradient(circle,#fff 0 4%,#a5f3fc 12%,#0891b2 40%,#082f49 66%,transparent 72%);box-shadow:0 0 50px #22d3ee88;animation:ayPulse 3s ease-in-out infinite;clear:both}
+.ayOrb:before,.ayOrb:after{content:"";position:absolute;inset:4px;border-radius:50%;border:2px solid transparent;border-top-color:#cffafe;border-bottom-color:#3b82f6;animation:ayRing 5s linear infinite}
+.ayOrb:after{inset:14px;animation-duration:3s;animation-direction:reverse}
+@keyframes ayRing{from{transform:rotate(0) scaleY(.55)}50%{transform:rotate(180deg) scaleY(1)}to{transform:rotate(360deg) scaleY(.55)}}
+@keyframes ayPulse{50%{transform:scale(1.06)}}
+.ayFind input{box-sizing:border-box;width:100%;padding:15px 20px;border-radius:99px;border:1px solid #22d3ee88;background:#111827;color:#fff;font:inherit}
+.ayFind .go{width:100%;margin:12px 0;padding:14px;border:0;border-radius:18px;font:700 16px Outfit,sans-serif;color:#04101c;background:linear-gradient(90deg,#22d3ee,#3b82f6)}
+.ayFind .r{margin:12px 0;padding:14px;border-radius:20px;background:#111827;border:1px solid #22d3ee2e;text-align:left;animation:ayIn .4s both}
+.ayFind .r img{width:64px;height:64px;border-radius:14px;float:left;margin-right:12px}
+.ayFind audio{width:100%;margin-top:10px;clear:both}
+.ayFind a{display:inline-block;margin:10px 8px 0 0;padding:8px 14px;border-radius:99px;border:1px solid #22d3ee66;color:#67e8f9;text-decoration:none}
+@keyframes ayIn{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.ayOrb,.ayOrb:before,.ayOrb:after,.ayFind .r{animation:none}}
+</style>
+<script>
+(()=>{const nav=document.querySelector("#ayDrawer nav");
+const mk=(t,p,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;p.append(e);return e};
+const link=(p,t,u)=>{const a=mk("a",p,t);a.href=u;a.target="_blank";a.rel="noopener noreferrer"};
+const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+function page(icon,title,hint,search){
+ const pg=mk("div",document.body,"","ayFind"),w=mk("div",pg),x=mk("button",w,"Close","x");x.onclick=()=>{pg.style.display="none";pg.querySelectorAll("audio").forEach(a=>a.pause())};
+ mk("div",w,"","ayOrb");mk("h2",w,title);const i=mk("input",w);i.placeholder=hint;const go=mk("button",w,"Search","go"),out=mk("div",w);
+ go.onclick=()=>{const q=i.value.trim();out.textContent="";if(q)search(q,out)};i.onkeydown=e=>{if(e.key==="Enter")go.click()};
+ if(nav){const b=mk("button",nav,icon+" "+title);b.onclick=()=>{document.body.classList.remove("ayOpen");pg.style.display="block"}}}
+page("🎤","Song Search","Song name",async(q,out)=>{
+ const status=mk("p",out,"Searching...");
+ try{const r=await fetch("https://itunes.apple.com/search?media=music&limit=8&country=us&term="+encodeURIComponent(q)),j=await r.json();
+  status.textContent=j.results.length?"":"No preview found. Try YouTube.";
+  j.results.forEach(t=>{const c=mk("div",out,"","r");const im=mk("img",c);im.src=t.artworkUrl100;im.alt="";mk("b",c,t.trackName);mk("div",c,t.artistName);
+   if(t.previewUrl){const a=mk("audio",c);a.controls=true;a.preload="none";a.src=t.previewUrl}
+   link(c,"Full song on YouTube",yt(t.trackName+" "+t.artistName))})}
+ catch{status.textContent="Could not search right now."}
+ link(out,"Search YouTube",yt(q))});
+page("▷","Movie Search","Film name",(q,out)=>{const c=mk("div",out,"","r");mk("b",c,q);mk("div",c,"Trailer and legal places to watch");
+ link(c,"Trailer",yt(q+" official trailer"));link(c,"Where to watch","https://www.justwatch.com/lk/search?q="+encodeURIComponent(q))});
+const lead=document.querySelector("#dlPage .dlTitle");if(lead){const o=document.createElement("div");o.className="ayOrb";lead.before(o)}})();
+</script>
+<style>
+#ayAdm{display:none;position:fixed;inset:0;z-index:700;overflow:auto;background:#070b1f;color:#e6e9ff;font-family:Outfit,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 14px 40px}
+#ayAdm .w{max-width:760px;margin:auto}
+#ayAdm button{font:600 13px Outfit,sans-serif;color:#e6e9ff;background:#141b3d;border:1px solid #4f46e566;border-radius:12px;padding:9px 13px;margin:0 6px 6px 0}
+#ayAdm button.on,#ayAdm button.pri{background:linear-gradient(90deg,#0ea5e9,#8b5cf6);border-color:transparent;color:#fff}
+#ayAdm .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+#ayAdm .stats div,#ayAdm .box{background:#0f1533;border:1px solid #6366f155;border-radius:18px;padding:14px}
+#ayAdm .stats div:first-child{background:linear-gradient(135deg,#0ea5e9,#8b5cf6)}
+#ayAdm .stats b{display:block;font-size:28px}
+#ayAdm .box{margin:10px 0;overflow-wrap:anywhere}
+#ayAdm small{display:block;color:#98a2d6;margin:4px 0 10px}
+#ayAdm input,#ayAdm select,#ayAdm textarea{box-sizing:border-box;width:100%;margin:0 0 8px;padding:11px;border-radius:12px;border:1px solid #4f46e566;background:#0a0f26;color:#fff;font:inherit}
+#ayAdm .log p{margin:0;padding:6px 0 6px 14px;border-left:2px solid #3b82f6;font-size:13px}
+</style>
+<script>
+(()=>{const mk=(t,p,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;p.append(e);return e};
+const pg=mk("div",document.body);pg.id="ayAdm";const w=mk("div",pg,"","w");
+const CATS={text:"AI Chat",image:"AI Image",edit:"Photo Edit",dl:"Downloader"},res=new Map(),log=[];let cat="text",editing=null,timer;
+const A=()=>window.ayAIAdmin,D=()=>window.ayDlAdmin,admin=()=>window.ayDl?.isAdmin();
+const items=c=>c==="dl"?D().list():A().list().filter(a=>a.type===c),id=a=>a.name+"|"+(a.url||a.ep);
+async function save(c,old,next){
+ try{const all=(c==="dl"?D().list():A().list()).slice(),n=old?all.findIndex(a=>id(a)===id(old)):-1;
+  if(next&&n>=0)all[n]=next;else if(next)all.unshift(next);else if(n>=0)all.splice(n,1);
+  if(c==="dl"){if(!await D().commit(all,"Saved"))throw Error("Save failed")}else await window.ayAI.save(all);
+  editing=null;setTimeout(draw,400)}catch(e){alert("Could not save: "+e.message)}}
+async function test(c,a){
+ res.set(id(a),"Checking...");draw();let r;
+ try{if(c==="text")await A().call(A().fill(a.url,"Hello"));
+  else if(c==="image")await A().image(A().fill(a.url,"a boy under the stars"));
+  else if(c==="edit")throw Error("Attach a photo in the AI chat to test this one");
+  else{const k=Object.keys(D().TEST).find(k=>D().has(a,k));if(!k)throw Error("No sample link for this platform");await D().call(a,D().TEST[k])}
+  r="🟢 Working"}catch(e){r="🔴 "+e.message}
+ res.set(id(a),r);log.unshift(new Date().toLocaleTimeString()+"  "+a.name+": "+r);draw()}
+function draw(){
+ if(editing)return;w.textContent="";
+ mk("h2",w,"API Dashboard");
+ const all=Object.keys(CATS).flatMap(items),st=mk("div",w,"","stats"),v=all.map(a=>res.get(id(a))||"");
+ [["Total APIs",all.length],["Working",v.filter(x=>x.startsWith("🟢")).length],["Failed",v.filter(x=>x.startsWith("🔴")).length]].forEach(([t,n])=>{const c=mk("div",st,t);mk("b",c,String(n))});
+ Object.entries(CATS).forEach(([k,t])=>{const b=mk("button",w,t+" ("+items(k).length+")",k===cat?"on":"");b.onclick=()=>{cat=k;draw()}});
+ mk("button",w,"+ Add API","pri").onclick=()=>form(null);
+ mk("button",w,"Test all").onclick=async()=>{for(const a of items(cat))await test(cat,a)};
+ items(cat).forEach(a=>{const c=mk("div",w,"","box");mk("b",c,a.name);mk("small",c,a.url||a.ep);mk("small",c,res.get(id(a))||"Not tested yet");
+  mk("button",c,"Test","pri").onclick=()=>test(cat,a);mk("button",c,"Edit").onclick=()=>form(a);
+  mk("button",c,"Remove").onclick=()=>{if(confirm("Remove "+a.name+"?"))save(cat,a,null)}});
+ const l=mk("div",w,"","box log");mk("b",l,"Activity");(log.length?log.slice(0,8):["No tests yet"]).forEach(t=>mk("p",l,t))}
+function form(old){
+ editing=true;w.textContent="";mk("h2",w,(old?"Edit ":"New ")+CATS[cat]+" API");const f={};
+ const field=(k,label,val,tag="input")=>{mk("small",w,label);const e=mk(tag,w);e.value=old?.[k]??val??"";f[k]=e};
+ field("name","Name");
+ if(cat==="dl"){field("ep","API address (https://…{url})");field("pf","Platforms: tt, fb, ig, ttq","tt,fb,ig");field("method","Method: GET or POST","GET");field("host","RapidAPI host (optional)");field("key","API key (optional)");field("body","POST body (optional)","","textarea")}
+ else field("url",cat==="edit"?"API address (https://)":"API address (https://…{prompt})");
+ mk("button",w,"Save","pri").onclick=()=>{const n={...(old||{})};for(const k in f)n[k]=f[k].value.trim();
+  const u=n.url||n.ep||"";if(!n.name||!u.startsWith("https://"))return alert("Enter a name and an https:// address");
+  if(cat==="dl"){n.method=n.method.toUpperCase()==="POST"?"POST":"GET";if(n.method==="GET"&&!u.includes("{url}"))return alert("The address needs {url}")}
+  else{n.type=cat;if(cat!=="edit"&&!u.includes("{prompt}"))return alert("The address needs {prompt}")}
+  save(cat,old,n)};
+ mk("button",w,"Cancel").onclick=()=>{editing=null;draw()}}
+const box=document.getElementById("groupInfo");
+const embed=()=>{if(!admin()||!box.querySelector(".adminHead")||pg.parentNode===box)return;
+ A().sync();D().sync();editing=null;const head=box.querySelector(".adminHead");head.after(pg);pg.style.display="block";draw();
+ clearInterval(timer);timer=setInterval(()=>{if(!box.querySelector(".adminHead")){clearInterval(timer);return}if(!pg.contains(document.activeElement))draw()},3000)};
+new MutationObserver(embed).observe(box,{childList:true});
+window.openApiAdmin=()=>window.ayOpenAdmin?.();
+const burger=document.getElementById("ayBurger"),nav=document.querySelector("#ayDrawer nav");
+if(burger&&nav){const b=mk("button",nav,"⬡ Admin Panel");b.style.display="none";b.onclick=()=>{document.body.classList.remove("ayOpen");window.openApiAdmin()};
+ burger.addEventListener("click",()=>b.style.display=admin()?"flex":"none")}
+})();
+</script>
+<style>
+#groupInfo #ayAdm{position:static;z-index:auto;overflow:visible;background:none;padding:0;margin:12px 0}
+#groupInfo:has(.adminHead){background:#070b1f;color:#e6e9ff;font-family:Outfit,sans-serif}
+#groupInfo:has(.adminHead) :is(.adminStat,.adminRow,.diagItem){background:#0f1533;border:1px solid #6366f155;border-radius:18px;color:#e6e9ff}
+#groupInfo:has(.adminHead) .adminStats .adminStat:first-child,#groupInfo:has(.adminHead) .adminHero{background:linear-gradient(135deg,#0ea5e9,#8b5cf6);border-radius:18px;color:#fff}
+#groupInfo:has(.adminHead) .adminSection{border-left:3px solid #38bdf8;padding-left:10px}
+#groupInfo:has(.adminHead) button.mini{background:#141b3d;border:1px solid #4f46e588;border-radius:12px;color:#e6e9ff}
+#groupInfo:has(.adminHead) .adminSearch{background:#0a0f26;border:1px solid #4f46e588;color:#fff}
+</style>
 </body>
 </html>
