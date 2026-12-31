@@ -335,7 +335,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="box">
 <div id="searchPanel"><div class="row"><input id="search" placeholder="Username search" autocapitalize="none"><button onclick="searchUser()">Search</button></div>
 <div id="result"></div></div>
-<div class="chips"><button class="chip on" data-f="all">All Chats</button><button class="chip" data-f="direct">Friends</button><button class="chip" data-f="arch">Archived</button><button class="chip" data-f="group">Groups</button></div>
+<div class="chips"><button class="chip on" data-f="all">All Chats</button><button class="chip" data-f="arch">Archived</button></div>
 <div id="chatList"></div>
 </div>
 <div id="chatBox">
@@ -386,11 +386,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 <div class="item">SAYVO tools <button class="mini" onclick="sayvoTools()">Open</button></div>
 <details class="group"><summary><svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10"/></svg>Appearance</summary>
-<div class="item">Theme<span class="seg"><button onclick="setUi('theme','dark')">Dark</button><button onclick="setUi('theme','light')">Light</button><button onclick="setUi('theme','amoled')">Black</button></span></div>
 <div class="item">Color<span class="seg"><button class="dotBtn" style="background:#8b12ff" aria-label="#8b12ff" onclick="setUi('accent','#8b12ff')"></button><button class="dotBtn" style="background:#0a84ff" aria-label="#0a84ff" onclick="setUi('accent','#0a84ff')"></button><button class="dotBtn" style="background:#00a884" aria-label="#00a884" onclick="setUi('accent','#00a884')"></button><button class="dotBtn" style="background:#ec4899" aria-label="#ec4899" onclick="setUi('accent','#ec4899')"></button><button class="dotBtn" style="background:#f97316" aria-label="#f97316" onclick="setUi('accent','#f97316')"></button></span></div>
 <div class="item">Akuru size<span class="seg"><button onclick="setUi('font','14px')">S</button><button onclick="setUi('font','16px')">M</button><button onclick="setUi('font','19px')">L</button></span></div>
 <label class="item">Chat wallpaper<input type="file" accept="image/*" hidden onchange="setBgPhoto(event)"><span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label>
-<div class="item">Premium style <span class="seg"><button onclick="setPremiumStyle('glass')">Glass</button><button onclick="setPremiumStyle('classic')">Classic</button></span></div>
 <div class="item">Profile accent <input type="color" id="profileAccent" value="#8b12ff" onchange="setProfileAccent(this.value)" style="width:58px;padding:4px"></div>
 <div class="item">Language / භාෂාව<button class="mini langBtn" onclick="toggleLang()"></button></div>
 <div class="item">Design eka reset karanna<button class="mini" onclick="resetDesign()">Reset</button></div></details>
@@ -1084,7 +1082,7 @@ function svgIcon(name,size=18){
 
 /* ---------- Admin ---------- */
 const isAdmin=()=>me?.emailVerified&&me.email?.toLowerCase()==="shashenayantha@gmail.com";
-window.ayAI={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","ai"),d=>ok(d.data()?.key||""),fail)};
+window.ayAI={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","ai"),d=>ok(d.data()?.url||""),fail)};
 window.ayDl={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","downloadApis"),s=>ok(s.exists()?s.data().list:null),fail),save:list=>setDoc(doc(db,"config","downloadApis"),{list,at:Date.now()})};
 function addAdminTools(box,d){
  const all=async(...p)=>(await getDocs(collection(db,...p))).docs;
@@ -1135,7 +1133,7 @@ function addAdminTools(box,d){
   else if(!confirm("Maintenance off karannada?"))return;
   await setDoc(ref,{on,text});await log("maintenance "+(on?"on":"off"));show("Maintenance: "+(on?"ON":"OFF"));
  }]);
- tools.unshift(["🤖 AI key",async()=>{const k=prompt("Gemini API key (ain karanna '-' danna)");if(!k)return;await setDoc(doc(db,"config","ai"),{key:k.trim()==="-"?"":k.trim()});await log("ai key");show("AI key eka save una")}]);
+ tools.unshift(["🤖 AI API",async()=>{const u=prompt("AI API URL (message eka yana thanata {prompt}). Default ekata '-'");if(!u)return;const url=u.trim()==="-"?"":u.trim();if(url&&!(url.startsWith("https://")&&url.includes("{prompt}")))return show("https:// URL ekak {prompt} ekka danna");await setDoc(doc(db,"config","ai"),{url});await log("ai api");show("AI API eka save una")}]);
  tools.unshift(["🔌 Download APIs",()=>window.openApiAdmin()]);
  tools.forEach(([label,fn])=>{const b=document.createElement("button");b.className="mini";b.textContent=label;b.onclick=async()=>{try{await fn()}catch(e){show("Error: "+e.message)}};grid.appendChild(b)});
  wrap.append(grid,out);
@@ -1483,10 +1481,8 @@ const F=[
 ["🔊 Read aloud",()=>{const m=msgs().pop();if(m&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(m.innerText))}],
 ["🌐 Translate",()=>{const t=text.value||prompt("Translate karanna ona text");if(t)open("https://translate.google.com/?sl=auto&tl=si&text="+encodeURIComponent(t),"_blank","noopener")}],
 ["📊 Chat stats",()=>{if(needChat())alert("Penena messages: "+msgs().length+"\nWachana: "+msgs().reduce((n,m)=>n+m.innerText.split(/\s+/).length,0))}],
-["💾 Export chat",()=>{if(!needChat())return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([chat.innerText],{type:"text/plain"}));a.download="chat.txt";a.click()}],
 ["🔒 App lock",async()=>{if(get("pin")){if(confirm("PIN lock eka off karannada?"))set("pin",null);return}const p=prompt("Aluth PIN (ankha 4+)");if(/^\d{4,}$/.test(p||""))set("pin",await hash(p))}],
 ["🙈 Privacy blur",()=>set("blur",document.body.classList.toggle("fxBlur"))],
-["📍 My location",()=>navigator.geolocation?.getCurrentPosition(p=>put("https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude),()=>alert("Location permission naha"))],
 ["⬆️ Chat top",()=>chat.scrollTo({top:0,behavior:"smooth"})]
 ];
 const hash=async p=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p)))].join(".");
@@ -1582,7 +1578,6 @@ const panel=document.getElementById("fxPanel");
 ["🌙 Quiet 1 hour",()=>{localStorage.setItem("ay_quiet",Date.now()+36e5);alert("Paya 1k notification naha")}],
 ["📲 Install app",()=>install?install.prompt():alert("Chrome menu → Add to Home screen")],
 ["⛶ Fullscreen",()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()],
-["📤 Share app",()=>navigator.share?navigator.share({title:"SAYVO Messenger",url:location.origin+location.pathname}):navigator.clipboard.writeText(location.href)],
 ["💡 Screen on",async()=>{if(wake){await wake.release();wake=null;alert("Off")}else{wake=await navigator.wakeLock.request("screen");alert("On")}}],
 ["🔋 Battery saver",()=>document.body.classList.toggle("saver")]
 ].forEach(([n,f])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{panel.style.display="none";f()};panel?.insertBefore(b,panel.lastElementChild)});
@@ -1613,10 +1608,9 @@ body.ly #bottomNav .plus{position:fixed;right:18px;bottom:calc(92px + env(safe-a
 document.body.classList.add("ly");
 const top=document.querySelector("#appBox .top"),h=document.createElement("div");h.id="lyHello";top?.after(h);
 setInterval(()=>{const t="Hello, "+(window.ayName||"");if(h.textContent!==t)h.textContent=t},1000);
-const set=on=>{document.body.classList.toggle("ly",on);localStorage.setItem("ay_ly",on?"1":"0")};
+const set=on=>{document.body.classList.add("ly");localStorage.setItem("ay_ly",on?"1":"0")};
 const panel=document.getElementById("fxPanel"),b=document.createElement("button");
 b.textContent="🎨 Lavender UI on/off";b.onclick=()=>{panel.style.display="none";set(!document.body.classList.contains("ly"))};
-panel?.insertBefore(b,panel.firstChild);
 document.addEventListener("click",e=>{if(e.target.closest('[onclick^="setUi(\'theme\'"]'))set(false)},true);
 })();
 </script>
@@ -1883,7 +1877,7 @@ const reset=()=>{end();count.textContent="";down.style.display="none"};new Mutat
 addEventListener("DOMContentLoaded",()=>{
 const $=i=>document.getElementById(i),get=k=>localStorage.getItem(k),put=(k,v)=>localStorage.setItem(k,v),mq=matchMedia("(prefers-color-scheme: light)");
 /* one theme system */
-const light=on=>{document.body.classList.toggle("ly",on);put("ay_ly",on?"1":"0")};
+const light=on=>{document.body.classList.add("ly");put("ay_ly",on?"1":"0")};
 const base=window.setUi;window.setUi=(k,v)=>{if(!base)return;base(k,v);if(k==="theme"){put("sv_auto","0");light(v==="light")}};
 const auto=()=>{if(get("sv_auto")!=="1"||!base)return;base("theme",mq.matches?"light":"dark");light(mq.matches)};mq.addEventListener("change",auto);auto();
 const anchor=[...document.querySelectorAll("details.group")].find(d=>d.querySelector("summary").textContent.includes("Appearance"));if(!anchor)return;
@@ -1891,16 +1885,12 @@ const group=document.createElement("details");group.className="group";group.inne
 const item=(name,label,fn)=>{const r=document.createElement("div"),b=document.createElement("button");r.className="item";r.append(name);b.className="mini";b.textContent=label;b.onclick=()=>fn(b);r.append(b);group.append(r);return b};
 const flag=(name,key,apply)=>{const show=b=>{const on=get(key)==="1";b.textContent=on?"On":"Off";apply(on)};show(item(name,"",b=>{put(key,get(key)==="1"?"0":"1");show(b)}))};
 const url=location.origin+location.pathname;
-item("Theme follows phone","Use",()=>{put("sv_auto","1");auto()});
 flag("Show unread chats only","sv_unread",on=>$("chatList")?.classList.toggle("unreadOnly",on));
 flag("Data saver (blur photos until tapped)","sv_saver",on=>document.body.classList.toggle("saver",on));
 document.addEventListener("click",e=>{const i=e.target.closest("#chat [data-id] img");if(document.body.classList.contains("saver")&&i&&!i.classList.contains("seenImg")){e.stopPropagation();e.preventDefault();i.classList.add("seenImg")}},true);
 flag("Ask before opening links","sv_links",()=>{});
 document.addEventListener("click",e=>{const a=e.target.closest("#chat a[href^=http]");if(a&&get("sv_links")==="1"&&!confirm("Open this link?\n"+a.href)){e.preventDefault();e.stopPropagation()}},true);
-item("Invite friends","Share",()=>{const d={title:"SAYVO Messenger",text:"Chat with me on SAYVO Messenger",url};navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>alert("Link copied"))});
-item("Change password","Email me",()=>window.svReset?.());
 item("Send feedback","Write",()=>location.href="mailto:shashenayantha@gmail.com?subject=SAYVO%20feedback");
-item("Full screen","Toggle",()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.());
 item("Update app","Refresh",async()=>{if(!navigator.onLine)return alert("No internet connection");try{for(const k of await caches.keys())await caches.delete(k)}catch{}location.reload()});
 item("Help","View",()=>alert("Hold a message for options.\nUse the menu at the top of a chat for chat tools.\nSettings > Appearance changes theme and colors."));
 });
@@ -1939,7 +1929,6 @@ const swatch=(k,colors)=>{const d=document.createElement("div");d.style.cssText=
 /* chat list: long-press for favourite, folder, unread */
 const fold=document.createElement("div");fold.id="svFold";list.before(fold);let cur="";const marks={fav:"⭐",work:"💼",family:"🏠",unread:"🔵"};
 const paint=()=>{const m=load("marks");list.querySelectorAll("[data-chat]").forEach(i=>{const v=m[i.dataset.chat];v?i.dataset.mark=marks[v]:delete i.dataset.mark;i.classList.toggle("svHide",!!cur&&v!==cur)})};
-[["All",""],["⭐ Favourites","fav"],["💼 Work","work"],["🏠 Family","family"]].forEach(([t,v])=>btn(fold,t,()=>{cur=v;paint()}));
 new MutationObserver(paint).observe(list,{childList:true,subtree:true});paint();
 list.addEventListener("contextmenu",e=>{const i=e.target.closest("[data-chat]");if(!i)return;e.preventDefault();const k=prompt("1 Favourite, 2 Work, 3 Family, 4 Unread, 0 Clear");const v={1:"fav",2:"work",3:"family",4:"unread",0:""}[k];if(v===undefined)return;const m=load("marks");m[i.dataset.chat]=v;save("marks",m);paint()});
 list.addEventListener("click",e=>{const i=e.target.closest("[data-chat]"),m=load("marks");if(i&&m[i.dataset.chat]==="unread"){delete m[i.dataset.chat];save("marks",m);paint()}},true);
@@ -2158,15 +2147,12 @@ window.openApiAdmin=()=>{if(!adm())return;g("apiPage").style.display="block";net
 g("dlClose").onclick=()=>{page.style.display="none"};
 window.openSocialDownload=()=>{const m=document.getElementById("more");if(m)m.open=false;page.style.display="block";sync()};
 const add=parent=>{if(!parent)return;const b=el("button","⬇️ Social Download");b.onclick=()=>setTimeout(window.openSocialDownload);parent.append(b)};
-add(document.querySelector("#more>div"));
 add(document.getElementById("fxPanel"));
-const anchor=[...document.querySelectorAll("details.group")].find(d=>/More features|Appearance/.test(d.querySelector("summary")?.textContent||""));
-if(anchor){const r=el("div","Social Download","item"),b=el("button","Open","mini");b.onclick=window.openSocialDownload;r.append(b);const d=el("details","","group");d.append(el("summary","⬇️ Downloader"),r);anchor.before(d)}
 })();
 </script>
 
 <style>
-body.ly.ly{--bg:#111113;--card:#1c1c1f;--input:#1f1f22;--text:#ececee;--muted:#8d8d93;--line:#2a2a2d;--accent:#2a9df4;--other:#1f1f22;--chatBg:var(--wallChoice,#111113)}
+body.ly.ly{--bg:#111113!important;--card:#1c1c1f!important;--input:#1f1f22!important;--text:#ececee!important;--muted:#8d8d93!important;--line:#2a2a2d!important;--accent:#2a9df4!important;--other:#1f1f22!important;--chatBg:var(--wallChoice,#111113)}
 body.ly,body.ly :is(#appBox,.screen,.box,#chatBox,#chatHead,.top){background:#111113!important}
 body.ly .top .brandMark,body.ly .top .brand i,body.ly #lyHello{display:none!important}
 body.ly .top .brand{font-size:27px!important;font-weight:800;letter-spacing:0;text-transform:none;color:#ececee!important}
@@ -2228,7 +2214,6 @@ body.ly .msg:not(.me){background:#1f1f22!important}
 <div id="aiPage" role="dialog" aria-label="SAYVO AI"><div class="wv">
 <header><button id="aiBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><span class="orb sm"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z"/></svg></span>
 <div class="who"><b>SAYVO AI <svg width="19" height="19" viewBox="0 0 24 24" aria-label="Verified"><path d="M23.5 12.0L21.3 14.5L22.0 17.8L18.8 18.8L17.8 22.0L14.5 21.3L12.0 23.5L9.5 21.3L6.3 22.0L5.2 18.8L2.0 17.8L2.7 14.5L0.5 12.0L2.7 9.5L2.0 6.3L5.2 5.2L6.2 2.0L9.5 2.7L12.0 0.5L14.5 2.7L17.8 2.0L18.8 5.2L22.0 6.2L21.3 9.5Z" fill="#0a95ff" stroke="#0a95ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small>Your AI assistant</small></div>
-<button id="aiThink" aria-label="Deep Think" title="Deep Think"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z"/></svg></button>
 <button id="aiNew" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></header>
 <div class="mid">
 <main id="aiHome"><span class="orb big"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z"/></svg></span><h1 id="aiHello">Hello</h1><p>How can I help you today?</p>
@@ -2236,54 +2221,48 @@ body.ly .msg:not(.me){background:#1f1f22!important}
 <section id="aiChat" class="chatview" aria-live="polite"></section>
 </div>
 <div id="aiStatus" role="status"></div>
-<footer><div class="pill"><input id="aiInput" placeholder="Message" autocomplete="off"><button id="aiAdd" aria-label="Add photo">＋</button><button id="aiMic" aria-label="Voice input">🎙</button></div>
+<footer><div class="pill"><input id="aiInput" placeholder="Message" autocomplete="off"><button id="aiMic" aria-label="Voice input">🎙</button></div>
 <button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l19 8-19 8 3-8zM6 12h9" fill="currentColor"/></svg></button></footer>
-<input type="file" id="aiFile" accept="image/*" hidden></div></div>
+</div></div>
 <script>
 (()=>{
 const g=id=>document.getElementById(id),page=g("aiPage"),chat=g("aiChat"),home=g("aiHome"),input=g("aiInput");
-const MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
-let history=[],image=null,busy=false,key="",unsub=null,session=0;
+const DEFAULT="https://supunofc.site/api/ai/deepseek?prompt={prompt}&apikey=supun_1badb6775c4f4b070fb191f4cf65127b";
+let history=[],busy=false,url="",unsub=null,session=0;
 const note=t=>{const s=g("aiStatus");s.textContent=t;clearTimeout(note.t);note.t=setTimeout(()=>s.textContent="",3500)};
-const sync=()=>{if(unsub||!window.ayAI)return;unsub=window.ayAI.watch(k=>key=k,e=>{unsub=null;note("AI settings load karanna bari: "+e.code)})};
+const sync=()=>{if(unsub||!window.ayAI)return;unsub=window.ayAI.watch(u=>url=u,()=>{unsub=null})};
 const bubble=(text,user)=>{const d=document.createElement("div");d.className="chatbubble"+(user?" user":"");d.textContent=text;chat.append(d);chat.scrollTop=chat.scrollHeight;return d};
 const show=on=>{home.style.display=on?"none":"flex";chat.classList.toggle("show",on)};
-async function ask(contents,deep){
- let last;
- for(const m of MODELS){
-  const body={systemInstruction:{parts:[{text:"You are SAYVO AI, the assistant inside SAYVO Messenger. Reply in the user's language, including Sinhala written in English letters. Use plain text without markdown."}]},contents};
-  if(deep)body.generationConfig={thinkingConfig:{thinkingLevel:"high"}};
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),90000);
-  try{
-   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
-   const j=await r.json().catch(()=>({}));
-   if(!r.ok){last=Error(r.status===429?"Free limit eka iwarai. Tikakin aye try karanna.":"HTTP "+r.status+": "+(j.error?.message||""));if([404,429,500,503].includes(r.status))continue;throw last}
-   const text=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought&&p.text).map(p=>p.text).join("");
-   if(!text)throw Error("Me ekata reply ekak denna bari una");
-   return text;
-  }catch(e){if(e.name==="AbortError")throw Error("Time out una");throw e}finally{clearTimeout(t)}
- }
- throw last}
+async function ask(v){
+ const rules="You are SAYVO AI, the assistant in SAYVO Messenger. Reply in the user's language, including Sinhala in English letters. Plain text only.";
+ const past=history.slice(-6).map(h=>h[0]+": "+h[1].slice(0,400)).join("\n");
+ const text=rules+"\n"+past+(past?"\n":"")+"User: "+v+"\nAssistant:";
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
+ try{
+  const r=await fetch((url||DEFAULT).split("{prompt}").join(encodeURIComponent(text)),{signal:ctl.signal});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.success===false)throw Error("API error "+r.status+" "+(j.message||j.error||""));
+  const out=j.result?.text||(typeof j.result==="string"?j.result:"")||j.response||j.text;
+  if(!out)throw Error("API eken reply ekak awe naha");
+  return String(out).trim();
+ }catch(e){
+  if(e.name==="AbortError")throw Error("Time out una");
+  if(e instanceof TypeError)throw Error("API ekata connect wenna bari (down, nathnam browser requests block karanawa)");
+  throw e;
+ }finally{clearTimeout(t)}}
 async function send(){
- const v=input.value.trim();if(busy||(!v&&!image)){input.focus();return}
- if(!key){note(window.ayAI?.isAdmin()?"Admin Panel → 🤖 AI key eken key eka danna":"AI eka thama on karala naha");return}
- busy=true;const me=session,img=image,parts=[];if(img)parts.push({inline_data:{mime_type:"image/jpeg",data:img}});parts.push({text:v||"Me photo eka gana kiyanna"});
- show(true);bubble((img?"🖼️ ":"")+v,true);const a=bubble("✦ Hithanawa...");input.value="";image=null;g("aiAdd").textContent="＋";
- try{const text=await ask([...history.slice(-20),{role:"user",parts}],g("aiThink").classList.contains("on"));
+ const v=input.value.trim().slice(0,1500);if(busy||!v){input.focus();return}
+ busy=true;const me=session;show(true);bubble(v,true);const a=bubble("✦ Hithanawa...");input.value="";
+ try{const text=await ask(v);
   if(me!==session)return;
-  history.push({role:"user",parts:[{text:(img?"[photo] ":"")+parts.at(-1).text}]},{role:"model",parts:[{text}]});
+  history.push(["User",v],["Assistant",text]);
   a.textContent=text;const c=document.createElement("button");c.className="aiCopy";c.textContent="⧉ Copy";c.onclick=()=>navigator.clipboard.writeText(text).then(()=>note("Copy una"),()=>note("Copy karanna bari una"));a.append(document.createElement("br"),c)}
- catch(e){if(me!==session)return;a.textContent="⚠️ "+e.message;input.value=v;image=img;if(img)g("aiAdd").textContent="✓"}
+ catch(e){if(me!==session)return;a.textContent="⚠️ "+e.message;input.value=v}
  finally{if(me===session){busy=false;chat.scrollTop=chat.scrollHeight}}}
 g("aiSend").onclick=send;
 input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)send()});
 page.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;send()});
-g("aiNew").onclick=()=>{session++;busy=false;history=[];image=null;chat.textContent="";show(false);input.value="";g("aiAdd").textContent="＋"};
-g("aiThink").onclick=e=>e.currentTarget.classList.toggle("on");
-g("aiAdd").onclick=()=>g("aiFile").click();
-g("aiFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
- try{const b=await createImageBitmap(f),k=Math.min(1,1024/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);
-  image=c.toDataURL("image/jpeg",.85).split(",")[1];g("aiAdd").textContent="✓";note("Photo eka lasthi")}catch{note("Photo eka open karanna bari")}};
+g("aiNew").onclick=()=>{session++;busy=false;history=[];chat.textContent="";show(false);input.value=""};
 g("aiMic").onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return note("Me browser eke voice support naha");
  const r=new R();r.lang="si-LK";r.onresult=e=>input.value=e.results[0][0].transcript;r.onerror=()=>note("Mic eka wada kare naha");r.start();note("Ahagena innawa...")};
 g("aiBack").onclick=()=>page.style.display="none";
@@ -2294,6 +2273,7 @@ if(nav){const b=document.createElement("button");b.className="navBtn";b.innerHTM
 </script>
 <script>
 (()=>{
+const keep=()=>{if(!document.body.classList.contains("ly"))document.body.classList.add("ly");delete document.body.dataset.premium};keep();new MutationObserver(keep).observe(document.body,{attributes:true,attributeFilter:["class","data-premium"]});
 const scr=document.getElementById("screen-chats"),chips=scr?.querySelector(".chips"),list=document.getElementById("chatList"),nav=document.getElementById("bottomNav");
 if(chips&&list){
  const all=chips.querySelector('[data-f="all"]'),unread=[...chips.children].find(c=>c.textContent==="Unread");
