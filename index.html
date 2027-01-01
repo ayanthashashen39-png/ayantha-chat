@@ -371,7 +371,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div id="screen-groups" class="screen"><div class="box">
 <h2>Groups</h2>
 <input id="groupName" class="wide" placeholder="Group name" maxlength="50">
-<input id="groupUsers" class="wide" placeholder="usernames, comma dala">
+<input id="groupDesc" class="wide" placeholder="Description" maxlength="300">
 <button class="wide" onclick="createGroup()">Create Group</button>
 <div class="premiumPanel"><h3>Group invitations</h3><p class="securityHint">Open an invite link to send a join request to a group.</p><input id="groupInviteInput" class="wide" placeholder="Paste group invite link"><button class="wide" onclick="requestGroupJoin()">Request to Join</button><div id="myJoinRequests"></div></div>
 <p><small>New groups appear in Chats</small></p>
@@ -631,9 +631,19 @@ window.setRemember=v=>{try{localStorage.setItem("remember",v?"1":"0")}catch{}set
 try{if(localStorage.getItem("remember")==="0"){$("remember").checked=false;setRemember(false);}}catch{}
 getRedirectResult(auth).catch(async e=>{if(e.code==="auth/multi-factor-auth-required"){try{await handleMfaRequired(e);}catch(x){alert(x.message||x);}}else alert(authMsg(e));});
 
+function pickUsername(user,suggest,type){return new Promise(done=>{
+ const d=document.createElement("div");d.id="unPick";
+ d.innerHTML='<form><h2>Choose a username</h2><p>Username ekak nathuwa ithuru tikata yanna bae.</p><input autocapitalize="none" autocomplete="off" maxlength="20"><small></small><button>Continue</button><button type="button">Cancel</button></form>';
+ document.body.append(d);$("splash").style.display="none";
+ const f=d.querySelector("form"),i=f.querySelector("input"),m=f.querySelector("small"),[ok,no]=f.querySelectorAll("button");i.value=suggest;i.focus();
+ no.onclick=async()=>{d.remove();await signOut(auth);done(false)};
+ f.onsubmit=async e=>{e.preventDefault();const n=i.value.trim().toLowerCase();
+  if(!/^[a-z0-9._]{3,20}$/.test(n))return m.textContent="3-20: a-z, 0-9, . _ witharai";
+  ok.disabled=true;try{await claim(user,n,type);d.remove();done(true)}catch(x){m.textContent=x.message;ok.disabled=false}};
+});}
 async function ensureProfile(user){
  if((await getDoc(doc(db,"users",user.uid))).exists())return true;
- try{await claim(user,await autoName(user.email),user.providerData[0]?.providerId==="google.com"?"google":user.providerData[0]?.providerId==="github.com"?"github":"email");return true;}
+ try{return await pickUsername(user,await autoName(user.email),user.providerData[0]?.providerId==="google.com"?"google":user.providerData[0]?.providerId==="github.com"?"github":"email");}
  catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);await signOut(auth);return false;}}
 
 const born=Date.now();
@@ -656,7 +666,7 @@ function start(user){
  let first=true;
  onSnapshot(doc(db,"users",me.uid),s=>{myData=s.data();if(!myData)return;
   window.ayName=myData.username;
-  $("myName").textContent=myData.name||"@"+myData.username;window.ayNick=myData.name||"";if($("dispName")&&document.activeElement!==$("dispName"))$("dispName").value=myData.name||"";
+  $("myName").textContent=myData.name||"@"+myData.username;$("myName").insertAdjacentHTML("beforeend",vf(myData));window.ayNick=myData.name||"";if($("dispName")&&document.activeElement!==$("dispName"))$("dispName").value=myData.name||"";
   $("myBio").textContent=myData.bio||"Online";
   if(document.activeElement!==$("bio"))$("bio").value=myData.bio||"";
   $("myPfp").src=/^(data:image\/|https:\/\/)/.test(myData.photo)?myData.photo:DEF;
@@ -738,7 +748,7 @@ window.openFriends=()=>{
  const outgoing=outgoingRequests.filter(x=>x.status==="pending");
  const accepted=[...incomingRequests,...outgoingRequests].filter(x=>x.status==="accepted");
  const unique=new Map();accepted.forEach(x=>unique.set(x.from===me.uid?x.to:x.from,x));
- const userRow=(uid,extra="")=>{const u=friendUser(uid);return `<div class="item" style="display:flex;align-items:center;gap:10px"><span style="flex:1"><b>@${esc(u?.username||"Loading...")}</b>${u?.verified?' <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>':""}<br><small>${u?.online?"Online":"Friend"}</small></span>${extra}</div>`;};
+ const userRow=(uid,extra="")=>{const u=friendUser(uid);return `<div class="item" style="display:flex;align-items:center;gap:10px"><span style="flex:1"><b>@${esc(u?.username||"Loading...")}</b>${vf(u)}<br><small>${u?.online?"Online":"Friend"}</small></span>${extra}</div>`;};
  box.innerHTML=`<div style="text-align:left"><button class="mini" onclick="document.getElementById('groupInfo').style.display='none'"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg> Back</button></div>
  <h2>${svgIcon("users",20)} Friends</h2><h3>Friend requests (${incoming.length})</h3>
  ${incoming.map(x=>userRow(x.from,`<button class="mini" data-friend-accept="${esc(x.id)}">Accept</button> <button class="mini" data-friend-reject="${esc(x.id)}">Decline</button>`)).join("")||"<small>No incoming requests</small>"}
@@ -757,7 +767,7 @@ window.openFriends=()=>{
 
 /* ---------- Search + chat list ---------- */
 window.searchUser=async()=>{
- const n=$("search").value.trim();if(!n)return;
+ const n=$("search").value.trim().replace(/^@/,"");if(!n)return;
  const o=await findUser(n);if(!o)return $("result").innerHTML="User na ";
  const d=o.data();
  if(d.privacy?.privateAcc&&o.id!==me.uid)return $("result").innerHTML="Private account";
@@ -783,16 +793,43 @@ function need(uid){if(!uid||uid in people)return;people[uid]=null;
  onSnapshot(doc(db,"users",uid),s=>{people[uid]=s.data();drawChats();renderMsgs();drawStatus();});}
 const face=u=>u?.photo&&!u.privacy?.hidePhoto?safe(u.photo,/^(data:image\/|https:\/\/)/):"";
 const avatar=(cls,u,letter)=>`<span class="${cls}">${face(u)?`<img src="${face(u)}" alt="">`:esc(letter)}</span>`;
-const vf=u=>u?.verified===true?' <span class="vf"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span>':"";
+const vf=u=>u?.verified===true?' <span class="vf"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Verified"><path d="M23.5 12.0L21.3 14.5L22.0 17.8L18.8 18.8L17.8 22.0L14.5 21.3L12.0 23.5L9.5 21.3L6.3 22.0L5.2 18.8L2.0 17.8L2.7 14.5L0.5 12.0L2.7 9.5L2.0 6.3L5.2 5.2L6.2 2.0L9.5 2.7L12.0 0.5L14.5 2.7L17.8 2.0L18.8 5.2L22.0 6.2L21.3 9.5Z" fill="#0a95ff"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':"";
 window.newChat=()=>{showScreen("chats",document.querySelector(".navBtn"));$("searchPanel").classList.add("show");$("search").focus();};
 document.querySelector(".chips").addEventListener("click",e=>{const f=e.target.dataset.f;if(!f)return;filter=f;
  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===e.target));drawChats();});
 window.groupInfo=()=>{if(!chatData?.isGroup)return;const box=$("groupInfo");chatData.participants.forEach(need);
- box.innerHTML=`<div style="text-align:left"><button class="mini" onclick="this.closest('#groupInfo').style.display='none'"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg> Back</button></div>
-  <div class="av" style="width:110px;height:110px;margin:20px auto 10px;font-size:44px">${esc((chatData.groupName||"G")[0].toUpperCase())}</div>
-  <h2>${esc(chatData.groupName)}</h2><small>${chatData.participants.length} members</small>
-  <div class="group" style="margin-top:20px">${chatData.participants.map(id=>`<div class="item">${avatar("mav",people[id],"•").replace('class="mav"','class="mav" style="position:static"')}@${esc(people[id]?.username||"...")}${vf(people[id])}</div>`).join("")}</div>`;
- box.onclick=null;box.insertAdjacentHTML("beforeend",`<div class="premiumPanel" style="text-align:left"><h3>Group PRO</h3><div class="securityHint">Owner: ${esc(chatData.ownerId||chatData.participants[0]||"")} · Your role: ${chatData.ownerId===me.uid||chatData.participants[0]===me.uid?"Owner":(chatData.admins||[]).includes(me.uid)?"Admin":"Member"}</div><div class="groupActionGrid"><button onclick="copyGroupInvite()">Copy Invite Link</button><button onclick="toggleGroupInvite()">Toggle Invite</button><button onclick="manageGroupRequests()">Join Requests</button><button onclick="editGroupDetails()">Edit Details</button><button onclick="manageGroupRoles()">Manage Roles</button><button onclick="createGroupPoll()">Create Poll</button><button onclick="createGroupEvent()">Create Event</button><button onclick="viewGroupActivity()">Activity</button></div><div id="groupRequestsBox"></div><div id="groupExtrasBox"></div></div><button class="wide" onclick="addMember()">Add member</button><button class="wide danger" onclick="leaveGroup()">Leave group</button>`);
+ const owner=chatData.ownerId||chatData.participants[0],admins=chatData.admins||[];
+ const boss=owner===me.uid||admins.includes(me.uid);
+ const ic=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+ const row=(fn,label,sub="",cls="")=>`<button class="giRow ${cls}" data-fn="${fn}"><span><b>${label}</b>${sub?`<small>${sub}</small>`:""}</span><i>›</i></button>`;
+ const members=chatData.participants.map(id=>{const u=people[id],name=id===me.uid?"You":u?.name||u?.username||"...";
+  return `<div class="giMember">${avatar("giAv",u,(u?.username||"?")[0].toUpperCase())}<span>${esc(name)}${vf(u)}</span>${id===owner?"<em>Owner</em>":admins.includes(id)?"<em>Admin</em>":""}</div>`}).join("");
+ const media=[...document.querySelectorAll("#chat [data-id] img:not(.pfp)")].map(i=>`<img src="${esc(i.src)}" alt="Photo">`).join("");
+ box.innerHTML=`<div class="giPage">
+  <button class="giBack" data-fn="close" aria-label="Back">${ic("M20 12H4M11 5l-7 7 7 7")}</button>
+  <div class="giPhoto">${esc((chatData.groupName||"G")[0].toUpperCase())}</div>
+  <h2>${esc(chatData.groupName||"Group")}</h2>
+  <p>Group, ${chatData.participants.length} members</p><p>${esc(chatData.groupDescription||"No description")}</p>
+  <div class="giActions">
+   <button data-fn="addMember"><i>${ic("M12 5v14M5 12h14")}</i>Add</button>
+   <button data-fn="copyGroupInvite"><i>${ic("M18 8a3 3 0 1 0-.1 0M6 15a3 3 0 1 0-.1 0M18 22a3 3 0 1 0-.1 0M8.6 13.5l6.8 4M15.4 6.5l-6.8 4")}</i>Share</button>
+   <button data-fn="search"><i>${ic("M11 4a7 7 0 1 0 .1 0M16 16l5 5")}</i>Search</button></div>
+  <div class="giTabs"><button class="on" data-tab="m">Members</button><button data-tab="p">Media</button><button data-tab="s">Settings</button></div>
+  <div data-pane="m">${row("addMember","Add members","Add by username","giAdd")}${members}</div>
+  <div data-pane="p" hidden><div class="giMedia">${media||"<p>No media yet</p>"}</div></div>
+  <div data-pane="s" hidden>
+   ${boss?row("editGroupDetails","Edit details","Name and description")+row("manageGroupRoles","Manage roles","Make or remove admins")+row("manageGroupRequests","Join requests")+row("toggleGroupInvite","Invite link","Turn on or off"):""}
+   ${row("createGroupPoll","Create poll")}${row("createGroupEvent","Create event")}${row("viewGroupActivity","Activity")}
+   <div id="groupRequestsBox"></div><div id="groupExtrasBox"></div>
+   ${row("leaveGroup","Leave group","","giDanger")}</div></div>`;
+ box.onclick=e=>{
+  if(!box.querySelector(".giPage"))return;
+  const tab=e.target.closest("[data-tab]");
+  if(tab){box.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b===tab));box.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==tab.dataset.tab);return}
+  if(e.target.matches(".giMedia img")){const v=$("viewer");v.querySelector("img").src=e.target.src;v.style.cssText="display:flex;z-index:260";return}
+  const fn=e.target.closest("[data-fn]")?.dataset.fn;if(!fn)return;
+  if(fn==="close"||fn==="search"){box.style.display="none";if(fn==="search")window.$s();return}
+  window[fn]?.()};
  box.style.display="block";};
 const when=t=>{if(!t)return"";const d=new Date(t);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{month:"short",day:"numeric"});};
 const markRead=id=>{store.set("read_"+id,Date.now());
@@ -809,9 +846,10 @@ function paintChats(){
   const oid=c.isGroup?null:c.participants.find(x=>x!==me.uid)||me.uid,u=people[oid];
   const name=c.isGroup?c.groupName||"Group":c.names?.[oid]||"user";
   const on=u&&!u.privacy?.hideOnline&&isOnline(u);
+  const typing=Object.keys(c.typing||{}).some(k=>k!==me.uid&&c.typing[k]);
   return `<div class="chatItem ${unread?"unread":""}" ${c.isGroup?`data-group="${esc(c.id)}"`:`data-chat="${esc(oid)}"`}>
    ${avatar("av"+(on?" on":""),u,name[0].toUpperCase())}
-   <span class="mid"><b>${p.includes(c.id)?svgIcon("pin",13)+" ":""}${esc(name)}${vf(u)}</b><small>${esc(c.id!==chatId&&store.get("draft_"+c.id)?"Draft: "+store.get("draft_"+c.id):last)}</small></span>
+   <span class="mid"><b>${p.includes(c.id)?svgIcon("pin",13)+" ":""}${esc(name)}${vf(u)}</b><small class="${typing?"isTyping":""}">${esc(typing?"typing...":c.id!==chatId&&store.get("draft_"+c.id)?"Draft: "+store.get("draft_"+c.id):last)}</small></span>
    <span class="end">${last?when(c.updatedAt):""}<br>${unread?`<i class="badge">${Math.min(c.unread?.[me.uid]||1,99)}</i>`:""}</span></div>`;}).join("");
  if(list._h!==html)list.innerHTML=list._h=html;
  const n=chatDocs.filter(c=>c.id!==chatId&&c.lastFrom&&c.lastFrom!==me.uid&&c.updatedAt>(+store.get("read_"+c.id)||0)).length;
@@ -844,7 +882,7 @@ window.openChat=async uid=>{
  const ids=[me.uid,uid].sort(),id=ids.join("_");
  await setDoc(doc(db,"chats",id),{participants:ids,names:{[me.uid]:myData.username,[uid]:d.username}},{merge:true});
  chatId=id;otherId=uid;otherUser=d;
- $("chatWith").innerHTML=`<img class="pfp" src="${pic(d)}" alt=""> ${esc(d.name||"@"+d.username)}`;
+ $("chatWith").innerHTML=`<img class="pfp" src="${pic(d)}" alt=""> ${esc(d.name||"@"+d.username)}${vf(d)}`;
  unsubs.push(onSnapshot(doc(db,"users",uid),s=>{otherUser=s.data();renderStatus();}));
  listenChat();};
 
@@ -857,7 +895,8 @@ window.openGroup=async gid=>{
 
 function renderStatus(){
  const t=chatData?.typing||{};
- if(Object.keys(t).some(k=>k!==me.uid&&t[k]))return $("status").textContent="typing...";
+ if(Object.keys(t).some(k=>k!==me.uid&&t[k]))return $("status").textContent="typing...",$("status").classList.add("isTyping");
+ $("status").classList.remove("isTyping");
  if(!otherId)return $("status").textContent=(chatData?.participants.length||0)+" members";
  const u=otherUser,p=u?.privacy||{};
  $("status").textContent=!u||p.hideOnline?"":isOnline(u)?"Online":
@@ -867,7 +906,7 @@ let pageSize=40,msgUnsub=null,keepPos=0;
 function listenMsgs(){
  msgUnsub?.();
  msgUnsub=onSnapshot(query(collection(db,"chats",chatId,"messages"),orderBy("createdAt"),limitToLast(pageSize)),{includeMetadataChanges:true},
-  s=>{msgSnap=s;renderMsgs();},e=>alert(e.message));
+  s=>{msgSnap=s;window.ayHNY?.check(s.docs);renderMsgs();},e=>alert(e.message));
  unsubs.push(msgUnsub);}
 window.loadOlder=()=>{const b=$("chat");keepPos=b.scrollHeight-b.scrollTop;pageSize+=40;listenMsgs();};
 
@@ -890,10 +929,11 @@ function paintMsgs(){
   if(x.expire&&x.expire<Date.now()){if(mine)deleteDoc(m.ref).catch(()=>{});return;}
   if(x.createdAt.toMillis()<=cleared)return;
   const at=x.createdAt.toDate();if(at.toDateString()!==day){day=at.toDateString();html+=`<div class="day">${day===new Date().toDateString()?"Today":day===new Date(Date.now()-864e5).toDateString()?"Yesterday":at.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}</div>`;}
+  if(x.viewOnce&&!mine&&x.image)voMap[m.id]={ref:m.ref,img:x.image};
   msgTexts[m.id]={raw:x.text,text:x.text||x.fileName||(x.audio?"Voice":"Photo"),from:x.from};
   if(!mine&&!x.seen&&!document.hidden&&$("screen-chats").classList.contains("active"))updateDoc(m.ref,{seen:true}).catch(()=>{});
   const fresh=!shown.has(m.id);if(fresh){shown.add(m.id);added=true;news.push(m.id);}
-  const img=safe(x.image,/^data:image\//),aud=safe(x.audio,/^data:(audio|video)\//);
+  const img=x.viewOnce?"":safe(x.image,/^data:image\//),aud=safe(x.audio,/^data:(audio|video)\//);
   const tick=!mine?"":m.metadata.hasPendingWrites?"…":x.seen?'<span class="seen"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 13 5 5L17 7M12 17l1 1L23 7"/></svg></span>':'<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 13 5 5L17 7M12 17l1 1L23 7"/></svg>';
   const grp=!mine&&chatData?.isGroup;if(grp)need(x.from);const s=people[x.from];
   if(!mine&&chatData?.unread?.[me.uid]&&!document.hidden)markRead(chatId);
@@ -901,7 +941,8 @@ function paintMsgs(){
    (grp?avatar("mav",s,(s?.username||"?")[0].toUpperCase())+`<div class="who">${esc(s?.username||"...")}${vf(s)}</div>`:"")+
    (x.reaction?`<div class="reaction">${RI[x.reaction]?`<svg class="i" viewBox="0 0 24 24"><path d="${RI[x.reaction]}"/></svg>`:esc(x.reaction)}</div>`:"")+
    (x.replyTo?`<div class="quote"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg> ${esc(x.replyTo)}</div>`:"")+
-   (img?`<img class="ph" decoding="async" src="${img}" alt="Photo">`:"")+(aud?`<audio controls src="${aud}"></audio>`:"")+
+   (x.viewOnce?`<button class="vo" data-vo="${esc(m.id)}" ${!mine&&x.image&&!voSeen().includes(m.id)?"":"disabled"}>① ${x.viewed||(!mine&&voSeen().includes(m.id))?"Opened":"View once photo"}</button>`:"")+
+    (img?`<img class="ph" decoding="async" src="${img}" alt="Photo">`:"")+(aud?`<audio controls src="${aud}"></audio>`:"")+
    (x.file?`<a class="file" href="${safe(x.file,/^data:/)}" download="${esc(x.fileName)}">${svgIcon("activity",14)} ${esc(x.fileName)}</a>`:"")+
    esc(x.text).replace(/https?:\/\/[^\s<]+/g,'<a href="$&" target="_blank" rel="noopener noreferrer">$&</a>')+`<small>${x.edited?"Edited ":""}${at.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} ${tick}</small></div>`;});
  if(box._h!==html){const first=!box._h;box._h=html;box.innerHTML=html;searchMsgs();
@@ -943,12 +984,14 @@ window.jumpPinned=()=>{
 /* ---------- Typing + send ---------- */
 const setTyping=v=>{if(chatId)updateDoc(doc(db,"chats",chatId),{[`typing.${me.uid}`]:v}).catch(()=>{});};
 function stopTyping(){clearTimeout(typingTimer);if(amTyping){amTyping=false;setTyping(false);}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopTyping();});
 window.typingNow=()=>{if(!chatId)return;
  if(!amTyping){amTyping=true;setTyping(true);}
  clearTimeout(typingTimer);typingTimer=setTimeout(stopTyping,1500);};
 
 async function pushMsg(data,last,target=chatId){
  if(!target)return alert("Open a chat first"),false;
+ if(chatDocs.find(c=>c.id===target)?.suspended)return alert("⛔ Me group eka suspend karala"),false;
  const gone=!!myData?.privacy?.disappear;
  try{
   await addDoc(collection(db,"chats",target,"messages"),{...data,from:me.uid,seen:false,expire:gone?Date.now()+86400000:null,createdAt:serverTimestamp()});
@@ -960,10 +1003,20 @@ async function pushMsg(data,last,target=chatId){
 window.sendMsg=async()=>{const t=$("text").value.trim();if(!t||!chatId)return;
  const r=replyTo;$("text").value="";cancelReply();stopTyping();
  if(!await pushMsg({text:t,replyTo:r},t))$("text").value=t;};
+const voMap={};
+const voSeen=()=>{try{return JSON.parse(store.get("vo_seen"))||[]}catch{return[]}};
+$("chat").addEventListener("click",async e=>{const b=e.target.closest("[data-vo]");if(!b||b.disabled)return;e.stopPropagation();
+ const it=voMap[b.dataset.vo],src=it&&safe(it.img,/^data:image\//);if(!src)return;
+ b.disabled=true;b.textContent="① Opened";store.set("vo_seen",JSON.stringify([...voSeen(),b.dataset.vo].slice(-300)));delete voMap[b.dataset.vo];
+ const v=$("viewer"),im=v.querySelector("img");im.src=src;im.oncontextmenu=x=>x.preventDefault();v.classList.add("vo");v.style.cssText="display:flex;z-index:260";
+ new MutationObserver((_,o)=>{if(v.style.display==="none"){im.removeAttribute("src");v.classList.remove("vo");o.disconnect()}}).observe(v,{attributes:true,attributeFilter:["style"]});
+ updateDoc(it.ref,{image:"",viewed:true}).catch(err=>diagError("View once cleanup failed",err.message,""));
+},true);
 window.sendPhoto=async e=>{const f=e.target.files[0],target=chatId;e.target.value="";if(!f)return;
  const image=await toBase64(f);
  if(image.length>900000)return alert("The photo is too large");
- await pushMsg({image,text:""},"Photo",target);};
+ const once=window.voOn;window.voOn=false;document.getElementById("voBtn")?.classList.remove("on");
+ await pushMsg(once?{image,text:"",viewOnce:true}:{image,text:""},once?"View once photo":"Photo",target);};
 
 /* ---------- Stickers ---------- */
 ["<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><path fill='#ff375f' d='M50 88C-20 45 20-5 50 28C80-5 120 45 50 88z'/></svg>", "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><path fill='#ffc93c' d='M50 5l13 29 32 3-24 22 7 33-28-17-28 17 7-33L5 37l32-3z'/></svg>", "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#ffd93b'/><circle cx='34' cy='40' r='6'/><circle cx='66' cy='40' r='6'/><path d='M28 60q22 30 44 0z'/></svg>", "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><path fill='#ffc93c' d='M10 30l22 18 18-33 18 33 22-18-9 52H19z'/></svg>", "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'><path fill='#ff7a18' d='M52 5c4 26 32 30 28 60a30 30 0 0 1-60 0c0-22 17-20 16-38 10 7 13 15 13 21 8-10 8-28 3-43z'/></svg>"].forEach(s=>{const src="data:image/svg+xml,"+encodeURIComponent(s),b=document.createElement("button");
@@ -1029,8 +1082,21 @@ window.forwardMsg=()=>{$("bubbleMenu").style.display="none";
   if(!to)return;const data=x.image?{image:x.image,text:""}:x.audio?{audio:x.audio,text:""}:x.file?{file:x.file,fileName:x.fileName,text:""}:{text:x.text};
   if(await pushMsg(data,x.text||(x.image?"Photo":"Voice"),to))alert("Forwarded");};
  box.style.display="block";};
-window.addMember=async()=>{const n=prompt("Username")?.trim();if(!n)return;
- try{const u=await findUser(n);if(!u)return alert("User na ");
+const suspendedNow=async()=>{if(isAdmin())return false;const at=(await getDoc(doc(db,"suspensions",me.uid)).catch(()=>null))?.data()?.at;return !!at&&at.toMillis()+72e5>Date.now()};
+async function badAdd(){
+ if(isAdmin())return alert("User na ");
+ const key="badAdd_"+me.uid,list=[...JSON.parse(store.get(key)||"[]").filter(t=>Date.now()-t<6e5),Date.now()];store.set(key,JSON.stringify(list));
+ if(list.length<5)return alert("User na ("+list.length+"/5). Register wela nathi aya add karanna bae.");
+ store.set(key,"[]");
+ const id=chatId;
+ await updateDoc(doc(db,"chats",id),{suspended:true}).catch(e=>diagError("Suspend group failed",e.message,""));
+ await setDoc(doc(db,"suspensions",me.uid),{at:serverTimestamp(),reason:"register nathi usernames digata add kirima"}).catch(e=>diagError("Suspend user failed",e.message,""));
+ $("groupInfo").style.display="none";alert("⛔ Oyawa saha me group eka suspend kala.");
+}
+window.addMember=async()=>{const n=prompt("Username")?.trim().replace(/^@/,"");if(!n)return;
+ try{if(await suspendedNow())return alert("⛔ You are suspended");
+  if((await getDoc(doc(db,"chats",chatId))).data()?.suspended)return alert("⛔ Me group eka suspend karala");
+  const u=await findUser(n);if(!u)return badAdd();
   if(u.data().groupPrivacy==="friends"){const [a,b]=await Promise.all([getDocs(query(collection(db,"friendRequests"),where("from","==",me.uid))),getDocs(query(collection(db,"friendRequests"),where("to","==",me.uid)))]);const accepted=[...a.docs,...b.docs].some(d=>d.data().status==="accepted"&&(d.data().from===u.id||d.data().to===u.id));if(!accepted)throw Error("This member only accepts group invites from friends");}
   if(chatData.participants.length>=50)return alert("Members 50 i uparima");
   await updateDoc(doc(db,"chats",chatId),{participants:arrayUnion(u.id)});await logGroupActivity("Member added","added a member");$("groupInfo").style.display="none";}catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
@@ -1131,6 +1197,7 @@ function addAdminTools(box,d){
  ];
  tools.push(["🚫 Banned words",async()=>{const old=(await getDoc(doc(db,"config","moderation"))).data()?.words||[],r=prompt("Separate words with commas",old.join(","));if(r===null)return;const words=r.split(",").map(w=>w.trim().toLowerCase()).filter(Boolean),esc2=words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));await setDoc(doc(db,"config","moderation"),{words,pattern:words.length?"(?s)(.*[\\s.,!?])?("+esc2.join("|")+")([\\s.,!?].*)?":""});await log("banned words");show(words)}],
  ["⏱️ Unsuspend",()=>userAct("Unsuspend",x=>deleteDoc(doc(db,"suspensions",x.id)))]);
+ tools.push(["🔓 Unsuspend group",async()=>{const l=(await getDocs(query(collection(db,"chats"),where("suspended","==",true)))).docs;if(!l.length)return show("Suspended groups na");for(const g of l)if(confirm("Unsuspend "+g.data().groupName+"?")){await updateDoc(g.ref,{suspended:false});await log("unsuspend group "+g.data().groupName)}show("Done")}]);
  tools.unshift(["🚧 Maintenance ON/OFF",async()=>{
   const ref=doc(db,"config","maintenance"),on=!(await getDoc(ref)).data()?.on;
   let text="";
@@ -1385,21 +1452,16 @@ function loadStatus(){
 
 /* ---------- Groups ---------- */
 window.createGroup=async()=>{
- const names=$("groupUsers").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
- const ids=new Set([me.uid]),missing=[];
+ const name=$("groupName").value.trim(),desc=$("groupDesc").value.trim().slice(0,300);
+ if(!name)return alert("Group name ekak danna");
  try{
-  const [sentReq,receivedReq]=await Promise.all([getDocs(query(collection(db,"friendRequests"),where("from","==",me.uid))),getDocs(query(collection(db,"friendRequests"),where("to","==",me.uid)))]);
-  const friendIds=new Set([...sentReq.docs,...receivedReq.docs].filter(d=>d.data().status==="accepted").map(d=>d.data().from===me.uid?d.data().to:d.data().from));
-  for(const n of names){const u=await findUser(n);if(!u){missing.push(n);continue;}if(u.data().groupPrivacy==="friends"&&!friendIds.has(u.id)){missing.push(n+" (group privacy)");continue;}ids.add(u.id);}
-  if(ids.size<2)return alert("Enter other usernames");
-  if(ids.size>50)return alert("Members 50 i uparima");
   const gid=`group_${Date.now()}_${me.uid}`,inviteCode=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));
-  await setDoc(doc(db,"chats",gid),{participants:[...ids],isGroup:true,ownerId:me.uid,admins:[],inviteCode,inviteEnabled:true,groupDescription:"",groupName:$("groupName").value.trim()||"Group",createdAt:Date.now(),updatedAt:Date.now(),lastMessage:"Group created "});
+  await setDoc(doc(db,"chats",gid),{participants:[me.uid],isGroup:true,ownerId:me.uid,admins:[],inviteCode,inviteEnabled:true,groupDescription:desc,groupName:name.slice(0,50),createdAt:Date.now(),updatedAt:Date.now(),lastMessage:"Group created "});
   await setDoc(doc(db,"groupInvites",inviteCode),{chatId:gid,enabled:true,createdBy:me.uid,createdAt:Date.now()});
   await addDoc(collection(db,"chats",gid,"activity"),{type:"Group created",details:"created this group",actor:me.uid,at:Date.now()}).catch(()=>{});
-  $("groupName").value=$("groupUsers").value="";
-  alert("Group haduwa "+(missing.length?" (hambune na: "+missing.join(", ")+")":""));
- }catch(e){if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e?.code))diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
+  $("groupName").value=$("groupDesc").value="";
+  showScreen("chats",document.querySelectorAll(".navBtn")[0]);await openGroup(gid);groupInfo();
+ }catch(e){diagError("Handled application error",e?.message||String(e),e?.stack||"");alert(e.message);}};
 
 /* ---------- V2.5 Groups PRO / Security / Themes ---------- */
 const isGroupAdmin=()=>!!chatData?.isGroup&&(chatData.ownerId===me.uid||chatData.participants?.[0]===me.uid||(chatData.admins||[]).includes(me.uid));
@@ -2306,7 +2368,7 @@ async function ask(v){
  return call(FREE,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages})})}
 async function send(){
  const v=input.value.trim().slice(0,1500);if(busy||!v){input.focus();return}
- busy=true;const me=session;show(true);bubble(v,true);const a=bubble("✦ Thinking...");input.value="";
+ window.ayHNY?.say(v);busy=true;const me=session;show(true);bubble(v,true);const a=bubble("✦ Thinking...");input.value="";
  try{
    const photo=attached;
    if(photo){const eds=list().filter(x=>x.type==="edit");if(!eds.length)throw Error("Photo editing needs an image-editing API. The admin can add one in AI APIs (type: Photo edit).");
@@ -2751,6 +2813,112 @@ function build(){
  show(tab);
 }
 new MutationObserver(build).observe(box,{childList:true});
+})();
+</script>
+<style>
+#svAiRow{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;margin:0;padding:10px 16px;border:0;background:none;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+#svAiRow .orb{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#2cc6c4,#6268ef 50%,#c94cf0)}
+#svAiRow b{display:flex;align-items:center;gap:6px;font-size:17px}#svAiRow small{display:block;margin-top:3px;font-size:14px;color:var(--muted)}
+#groupInfo:has(.giPage){background:#000!important;color:#eee;padding:calc(env(safe-area-inset-top) + 8px) 0 30px}
+.giPage h2{margin:16px 12px 8px;overflow-wrap:anywhere}.giPage p{color:#8d8d93;margin:8px 12px}
+#groupInfo .giPage button{font:inherit;border:0;background:none;color:#eee;margin:0;padding:0;box-shadow:none;border-radius:0;cursor:pointer}
+#groupInfo .giPage .giBack{display:block;padding:10px 18px}
+.giPhoto{width:150px;height:150px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:62px;font-weight:700;color:#fff;background:#79c960}
+.giActions{display:flex;justify-content:center;gap:28px;margin:22px 0}
+#groupInfo .giPage .giActions button{display:grid;justify-items:center;gap:8px;font-size:14px}
+.giActions i{display:grid;place-items:center;width:78px;height:58px;border-radius:30px;background:#494458}
+.giTabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #333}
+#groupInfo .giPage .giTabs button{padding:15px 0;color:#22a861;font-weight:600;border-bottom:3px solid transparent}
+#groupInfo .giPage .giTabs button.on{border-bottom-color:#22a861}
+#groupInfo .giPage .giRow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 20px;text-align:left}
+.giRow span{flex:1}.giRow b{display:block;font-weight:500}.giRow small{display:block;color:#8d8d93}.giRow i{font-style:normal;font-size:24px;color:#666}
+.giRow.giAdd:before{content:"+";display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#0a7cff;font-size:28px}
+#groupInfo .giPage .giRow.giDanger b{color:#ff5a5a}
+.giMember{display:flex;align-items:center;gap:18px;padding:11px 24px;text-align:left}.giMember>span:not(.giAv){flex:1;min-width:0;overflow-wrap:anywhere}
+.giMember .giAv{position:static;width:52px;height:52px;flex:none;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#5fa8dc;color:#fff;font-weight:700}
+.giMember em{font-style:normal;font-size:13px;padding:8px 16px;border-radius:10px;background:#1c1c1f}
+.giMedia{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.giMedia img{width:100%;aspect-ratio:1;object-fit:cover}.giMedia p{grid-column:1/-1}
+</style>
+<script>
+(()=>{const list=document.getElementById("chatList");if(!list)return;
+const b=document.createElement("button");b.id="svAiRow";
+b.innerHTML='<span class="orb"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z"/></svg></span><span><b>SAYVO AI <svg width="18" height="18" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#0a95ff"/><path d="M7 12.3l3.3 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small>Ask me anything</small></span>';
+b.onclick=()=>window.openAI?.();list.before(b)})();
+</script>
+<style>
+.vf{display:inline-block;vertical-align:middle;line-height:0;background:none!important;padding:0!important;border:0!important;width:auto!important;height:auto!important;box-shadow:none!important}
+.vf svg{display:inline!important;width:16px;height:16px}
+body #appBox .isTyping,body #appBox small.isTyping{color:#25d366!important;font-weight:700}
+</style>
+<script>
+(()=>{const row=document.querySelector("#svAiRow b svg");if(row)row.outerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-label="Verified"><path d="M23.5 12.0L21.3 14.5L22.0 17.8L18.8 18.8L17.8 22.0L14.5 21.3L12.0 23.5L9.5 21.3L6.3 22.0L5.2 18.8L2.0 17.8L2.7 14.5L0.5 12.0L2.7 9.5L2.0 6.3L5.2 5.2L6.2 2.0L9.5 2.7L12.0 0.5L14.5 2.7L17.8 2.0L18.8 5.2L22.0 6.2L21.3 9.5Z" fill="#0a95ff"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'})();
+</script>
+<style>
+#hny{position:fixed;inset:0;z-index:2000;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1b1450ee,#05040fee 70%);cursor:pointer;animation:hnyFade 8s forwards}
+#hny canvas{position:absolute;inset:0;width:100%;height:100%}
+#hny .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Outfit,system-ui,sans-serif;font-weight:900;line-height:1.1}
+#hny .t span{font-size:clamp(40px,13vw,90px);background:linear-gradient(90deg,#2cc6c4,#6268ef,#c94cf0,#ffc93c,#2cc6c4);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #8b5cf6aa);animation:hnyPop .9s cubic-bezier(.2,1.6,.4,1) both,hnyShine 3s linear infinite}
+#hny .t span:nth-child(2){animation-delay:.25s,0s}#hny .t span:nth-child(3){animation-delay:.5s,0s}
+#hny .t em{font-style:normal;font-size:clamp(54px,18vw,130px);color:#ffd766;text-shadow:0 0 14px #ffb300,0 0 40px #ff7a00;animation:hnyPop 1s .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hnyPop{from{opacity:0;transform:translateY(60px) scale(.3)}}@keyframes hnyShine{to{background-position:300% 0}}@keyframes hnyFade{0%{opacity:0}4%,90%{opacity:1}100%{opacity:0}}
+</style>
+<script>
+(()=>{
+const RE=/happy\s*new\s*year|\bhny\b|සුබ\s*අලුත්\s*අවුරුද්|\bsuba?\s*aluth\s*a[wv]urud/i;
+let done=[];try{done=JSON.parse(localStorage.getItem("ay_hny"))||[]}catch{}
+function play(){
+ if(document.getElementById("hny"))return;
+ const box=document.createElement("div"),c=document.createElement("canvas"),t=document.createElement("div");
+ box.id="hny";t.className="t";t.innerHTML="<span>Happy</span><span>New</span><span>Year</span><em>"+new Date().getFullYear()+"</em>";
+ box.append(c,t);document.body.append(box);
+ const x=c.getContext("2d"),w=c.width=innerWidth,h=c.height=innerHeight;let parts=[],rockets=[],f=0,id;
+ const COL=["#2cc6c4","#6268ef","#c94cf0","#ffc93c","#ff5d8f","#4ade80"],rnd=(a,b)=>a+Math.random()*(b-a),pick=()=>COL[Math.random()*COL.length|0];
+ const snow=Array.from({length:70},()=>({x:rnd(0,w),y:rnd(-h,0),v:rnd(1,3),s:rnd(3,8),c:pick(),a:rnd(0,6)}));
+ const stop=()=>{cancelAnimationFrame(id);clearTimeout(timer);box.remove()};
+ const timer=setTimeout(stop,8000);box.onclick=stop;
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const draw=()=>{
+  x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.22)";x.fillRect(0,0,w,h);x.globalCompositeOperation="source-over";
+  if(f++%18===0&&f<400)rockets.push({x:rnd(w*.1,w*.9),y:h,ty:rnd(h*.1,h*.5),c:pick()});
+  rockets=rockets.filter(r=>{r.y-=12;x.fillStyle=r.c;x.fillRect(r.x,r.y,3,12);if(r.y>r.ty)return true;
+   for(let i=0;i<60;i++){const a=i/60*6.283,s=rnd(1.5,6);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:r.c})}return false});
+  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.07;p.l-=.015;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.4,0,6.283);x.fill();return p.l>0});
+  x.globalAlpha=1;
+  snow.forEach(p=>{p.y+=p.v;p.a+=.1;x.fillStyle=p.c;x.fillRect(p.x+Math.sin(p.a)*8,p.y,p.s,p.s*.5)});
+  id=requestAnimationFrame(draw)};
+ draw();
+}
+window.ayHNY={
+ say:text=>{if(RE.test(text||""))play()},
+ /* aluth (vinadi 10kata adu) messages, ek parak witharai */
+ check:docs=>{let hit=false;docs.forEach(d=>{const m=d.data({serverTimestamps:"estimate"}),at=m.createdAt?.toMillis?.()||0;
+  if(done.includes(d.id)||!RE.test(m.text||"")||Date.now()-at>6e5)return;done.push(d.id);hit=true});
+  if(hit){done=done.slice(-100);try{localStorage.setItem("ay_hny",JSON.stringify(done))}catch{}play()}}
+};
+})();
+</script>
+<style>
+/* 1: Google + GitHub witharai */
+#authBox :is(.aTabs,.aField,.aRow,#goBtn,.aOr){display:none!important}
+#authBox .aSocial{display:grid!important;grid-template-columns:1fr!important;gap:12px;margin-top:18px}
+#unPick{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:20px;background:#0b0b20}
+#unPick form{display:grid;gap:10px;width:100%;max-width:340px;color:#fff;text-align:center}
+#unPick :is(input,button){font:inherit;font-size:16px;padding:13px;border-radius:14px;border:1px solid #4f46e5;background:#14162b;color:#fff}
+#unPick button[type=submit],#unPick input+small+button{background:linear-gradient(90deg,#0ea5e9,#8b5cf6);border:0}#unPick small{color:#ff8a8a;min-height:1em}
+#voBtn{font-size:22px}#voBtn.on{color:#25d366!important}
+#chat .vo{display:block;padding:12px 16px;border-radius:14px;border:1px solid currentColor;background:none;color:inherit;font:600 14px inherit}
+#chat .vo:disabled{opacity:.6}#viewer.vo #savePhoto{display:none}
+</style>
+<script>
+(()=>{
+/* view once toggle */
+const photo=document.querySelector("#composer label[aria-label=Photo]");
+if(photo){const b=document.createElement("button");b.type="button";b.id="voBtn";b.className="icon";b.textContent="①";b.setAttribute("aria-label","View once photo");
+ b.onclick=()=>{window.voOn=!window.voOn;b.classList.toggle("on",window.voOn);if(window.voOn)alert("View once ON: ilanga photo eka ek parak witharai balanna puluwan")};photo.before(b)}
+/* 6: two-step verification row */
+const prof=document.querySelector("#screen-settings .box>.item"),sec=[...document.querySelectorAll("#screen-settings details")].find(d=>d.querySelector("#mfaStatus"));
+if(prof&&sec){const row=document.createElement("div");row.className="item";row.innerHTML='🔐 Two-step verification<button class="mini">Set up</button>';
+ row.querySelector("button").onclick=()=>{sec.open=true;sec.scrollIntoView({behavior:"smooth"})};prof.before(row)}
 })();
 </script>
 </body>
