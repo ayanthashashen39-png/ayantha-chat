@@ -844,7 +844,7 @@ function paintChats(){
   const last=(+store.get("cleared_"+c.id)||0)>=(c.updatedAt||0)?"":c.lastMessage||"";
   const unread=c.id!==chatId&&c.lastFrom&&c.lastFrom!==me.uid&&c.updatedAt>(+store.get("read_"+c.id)||0);
   const oid=c.isGroup?null:c.participants.find(x=>x!==me.uid)||me.uid,u=people[oid];
-  const name=c.isGroup?c.groupName||"Group":c.names?.[oid]||"user";
+  const name=c.isGroup?c.groupName||"Group":u?.name||c.names?.[oid]||"user";
   const on=u&&!u.privacy?.hideOnline&&isOnline(u);
   const typing=Object.keys(c.typing||{}).some(k=>k!==me.uid&&c.typing[k]);
   return `<div class="chatItem ${unread?"unread":""}" ${c.isGroup?`data-group="${esc(c.id)}"`:`data-chat="${esc(oid)}"`}>
@@ -883,7 +883,7 @@ window.openChat=async uid=>{
  await setDoc(doc(db,"chats",id),{participants:ids,names:{[me.uid]:myData.username,[uid]:d.username}},{merge:true});
  chatId=id;otherId=uid;otherUser=d;
  $("chatWith").innerHTML=`<img class="pfp" src="${pic(d)}" alt=""> ${esc(d.name||"@"+d.username)}${vf(d)}`;
- unsubs.push(onSnapshot(doc(db,"users",uid),s=>{otherUser=s.data();renderStatus();}));
+ unsubs.push(onSnapshot(doc(db,"users",uid),s=>{otherUser=s.data();if(otherUser)$("chatWith").innerHTML=`<img class="pfp" src="${pic(otherUser)}" alt=""> ${esc(otherUser.name||"@"+otherUser.username)}${vf(otherUser)}`;renderStatus();}));
  listenChat();};
 
 window.openGroup=async gid=>{
@@ -938,7 +938,7 @@ function paintMsgs(){
   const grp=!mine&&chatData?.isGroup;if(grp)need(x.from);const s=people[x.from];
   if(!mine&&chatData?.unread?.[me.uid]&&!document.hidden)markRead(chatId);
   html+=`<div class="msg ${mine?"me":""} ${grp?"g":""} " data-id="${esc(m.id)}">`+
-   (grp?avatar("mav",s,(s?.username||"?")[0].toUpperCase())+`<div class="who">${esc(s?.username||"...")}${vf(s)}</div>`:"")+
+   (grp?avatar("mav",s,(s?.username||"?")[0].toUpperCase())+`<div class="who">${esc(s?.name||s?.username||"...")}${vf(s)}</div>`:"")+
    (x.reaction?`<div class="reaction">${RI[x.reaction]?`<svg class="i" viewBox="0 0 24 24"><path d="${RI[x.reaction]}"/></svg>`:esc(x.reaction)}</div>`:"")+
    (x.replyTo?`<div class="quote"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg> ${esc(x.replyTo)}</div>`:"")+
    (x.viewOnce?`<button class="vo" data-vo="${esc(m.id)}" ${!mine&&x.image&&!voSeen().includes(m.id)?"":"disabled"}>① ${x.viewed||(!mine&&voSeen().includes(m.id))?"Opened":"View once photo"}</button>`:"")+
@@ -1077,7 +1077,7 @@ $("bubbleMenu").addEventListener("click",async e=>{const r=e.target.closest("[da
 window.forwardMsg=()=>{$("bubbleMenu").style.display="none";
  const x=msgSnap?.docs.find(d=>d.id===selectedMsg)?.data();if(!x)return;
  const box=$("groupInfo");
- box.innerHTML='<button class="mini">Cancel</button><h2>Forward</h2>'+chatDocs.map(c=>`<button class="mini wide" data-to="${esc(c.id)}">${esc(c.isGroup?c.groupName||"Group":c.names?.[c.participants.find(u=>u!==me.uid)]||"user")}</button>`).join("");
+ box.innerHTML='<button class="mini">Cancel</button><h2>Forward</h2>'+chatDocs.map(c=>`<button class="mini wide" data-to="${esc(c.id)}">${esc(c.isGroup?c.groupName||"Group":people[c.participants.find(u=>u!==me.uid)]?.name||c.names?.[c.participants.find(u=>u!==me.uid)]||"user")}</button>`).join("");
  box.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const to=b.dataset.to;box.style.display="none";box.onclick=null;
   if(!to)return;const data=x.image?{image:x.image,text:""}:x.audio?{audio:x.audio,text:""}:x.file?{file:x.file,fileName:x.fileName,text:""}:{text:x.text};
   if(await pushMsg(data,x.text||(x.image?"Photo":"Voice"),to))alert("Forwarded");};
@@ -1277,7 +1277,7 @@ function chatExtras(){
   clear();await Promise.all(mine.map(m=>deleteDoc(doc(db,"chats",id,"messages",m)))).catch(e=>alert(e.message));});
  button("Forward",()=>{const t=texts().join("\n").slice(0,2000);if(!t)return;const box=$("groupInfo"),old=box.style.display;box.innerHTML="<h2>Forward</h2>";
   const done=()=>{box.style.display="none";box.innerHTML=""};
-  [{name:"✕ Cancel"},...chatDocs.map(c=>({id:c.id,name:c.isGroup?c.groupName||"Group":c.names?.[c.participants.find(x=>x!==me.uid)]||"Chat"}))].forEach(c=>{const b=document.createElement("button");b.className="mini wide";b.textContent=c.name;b.onclick=async e=>{e.stopPropagation();done();if(c.id){await pushMsg({text:t},t,c.id);clear()}};box.appendChild(b)});
+  [{name:"✕ Cancel"},...chatDocs.map(c=>({id:c.id,name:c.isGroup?c.groupName||"Group":people[c.participants.find(x=>x!==me.uid)]?.name||c.names?.[c.participants.find(x=>x!==me.uid)]||"Chat"}))].forEach(c=>{const b=document.createElement("button");b.className="mini wide";b.textContent=c.name;b.onclick=async e=>{e.stopPropagation();done();if(c.id){await pushMsg({text:t},t,c.id);clear()}};box.appendChild(b)});
   box.style.display="block";});
  button("✕",clear);document.body.appendChild(bar);
  const sel=document.createElement("button");sel.className="mini";sel.textContent="Select";sel.onclick=()=>{menu.style.display="none";picked.add(selectedMsg);sync()};menu.appendChild(sel);
@@ -1399,7 +1399,7 @@ function paintStatus(){const list=$("statusList"),seen=seenIds(),g=new Map();
  const html=[...g.values()].map(a=>({a,last:a[a.length-1],done:a.every(s=>seen.includes(s.id))}))
   .sort((x,y)=>(y.last.uid===me.uid)-(x.last.uid===me.uid)||x.done-y.done||y.last.at-x.last.at)
   .map(({a,last,done})=>{need(last.uid);return `<div class="statusRow ${done?"seenAll":""}" data-uid="${esc(last.uid)}">${avatar("av",people[last.uid],(last.name||"u")[0].toUpperCase())}
-   <span class="mid"><b>${last.uid===me.uid?"My status":esc(last.name)}</b><small>${a.length} update · ${ago(last.at)}</small></span></div>`;}).join("");
+   <span class="mid"><b>${last.uid===me.uid?"My status":esc(people[last.uid]?.name||last.name)}</b><small>${a.length} update · ${ago(last.at)}</small></span></div>`;}).join("");
  if(list._h!==html)list.innerHTML=list._h=html;}
 let sv=null,svTimer,svStart=0,svLeft=5000,svDown=0;
 function showStatus(){
@@ -1407,7 +1407,7 @@ function showStatus(){
  const seen=seenIds();if(!seen.includes(s.id))store.set("seenStatus",JSON.stringify([...seen,s.id].slice(-300)));
  $("svBars").innerHTML=sv.items.map((_,n)=>`<i class="${n<sv.i?"done":n===sv.i?"now":""}"><b></b></i>`).join("");
  const mine=s.uid===me.uid,img=safe(s.image,/^data:image\//);
- $("svHead").firstElementChild.innerHTML=`<b>${esc(s.name)}</b><br><small>${ago(s.at)}</small>`;
+ $("svHead").firstElementChild.innerHTML=`<b>${esc(people[s.uid]?.name||s.name)}</b><br><small>${ago(s.at)}</small>`;
  $("svDel").style.display=mine?"":"none";$("svReply").style.display=mine?"none":"flex";
  $("svBody").style.background=!img&&/^#[0-9a-f]{6}$/i.test(s.bg)?s.bg:img?"#000":"#5b16c9";
  $("svBody").innerHTML=(img?`<img src="${img}" alt="Status photo">`:"")+(s.text?`<p>${esc(s.text)}</p>`:"");
@@ -2861,40 +2861,69 @@ body #appBox .isTyping,body #appBox small.isTyping{color:#25d366!important;font-
 #hny .t span:nth-child(2){animation-delay:.25s,0s}#hny .t span:nth-child(3){animation-delay:.5s,0s}
 #hny .t em{font-style:normal;font-size:clamp(54px,18vw,130px);color:#ffd766;text-shadow:0 0 14px #ffb300,0 0 40px #ff7a00;animation:hnyPop 1s .9s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes hnyPop{from{opacity:0;transform:translateY(60px) scale(.3)}}@keyframes hnyShine{to{background-position:300% 0}}@keyframes hnyFade{0%{opacity:0}4%,90%{opacity:1}100%{opacity:0}}
+#hny.congrats .t span{font-size:clamp(28px,10.5vw,80px)}#hny.pew{background:#05010fee}#hny.bday{background:radial-gradient(circle at 50% 40%,#3b1250ee,#0b0618f2 75%)}#hny.love{background:radial-gradient(circle at 50% 40%,#4a0f2cee,#12040cf2 75%)}
+#nyBar{display:block;width:calc(100% - 20px);margin:4px 10px 10px;padding:10px 0;overflow:hidden;border:0;border-radius:16px;cursor:pointer;background:linear-gradient(90deg,#0ea5e9,#8b5cf6,#ec4899,#f59e0b,#0ea5e9);background-size:300% 100%;animation:hnyShine 6s linear infinite}
+#nyBar span{display:inline-block;white-space:nowrap;padding-left:100%;color:#fff;font-weight:800;font-size:16px;text-shadow:0 1px 4px #0008;animation:nyRun 11s linear infinite}
+@keyframes nyRun{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#nyBar span{padding-left:0;display:block;text-align:center}}
 </style>
 <script>
 (()=>{
-const RE=/happy\s*new\s*year|\bhny\b|සුබ\s*අලුත්\s*අවුරුද්|\bsuba?\s*aluth\s*a[wv]urud/i;
+const YEAR=new Date().getFullYear();
+/* wachana -> animation (udin thiyena eka mulinma balanawa) */
+const FX=[
+ ["ny",/happy\s*new\s*year|\bhny\b|සුබ\s*අලුත්\s*අවුරුද්|\bsuba?\s*aluth\s*a[wv]urud/i,["Happy","New","Year"],String(YEAR)],
+ ["bday",/happy\s*b(irth)?\s*day|\bhbd\b|සුබ\s*උපන්\s*දින|\bsuba?\s*upan\s*dina/i,["Happy","Birthday"],"🎂"],
+ ["congrats",/\bcongrat(s|z|ulations?)\b|සුබ\s*පැතුම්|\bsuba?\s*pathum/i,["Congratulations"],"🎉"],
+ ["pew",/\bpew[\s-]*pew\b/i,["PEW","PEW!"],"⚡"],
+ ["love",/\bi\s*love\s*(you|u)\b|ආදරෙයි|\baa?dare[iy]i?\b/i,["Love","You"],"❤️"]];
+const kindOf=t=>FX.find(f=>f[1].test(t||""))?.[0];
 let done=[];try{done=JSON.parse(localStorage.getItem("ay_hny"))||[]}catch{}
-function play(){
- if(document.getElementById("hny"))return;
+function play(kind){
+ const fx=FX.find(f=>f[0]===kind);if(!fx||document.getElementById("hny"))return;
  const box=document.createElement("div"),c=document.createElement("canvas"),t=document.createElement("div");
- box.id="hny";t.className="t";t.innerHTML="<span>Happy</span><span>New</span><span>Year</span><em>"+new Date().getFullYear()+"</em>";
- box.append(c,t);document.body.append(box);
+ box.id="hny";box.className=kind;t.className="t";
+ fx[2].forEach(word=>{const s=document.createElement("span");s.textContent=word;t.append(s)});
+ const em=document.createElement("em");em.textContent=fx[3];t.append(em);box.append(c,t);document.body.append(box);
  const x=c.getContext("2d"),w=c.width=innerWidth,h=c.height=innerHeight;let parts=[],rockets=[],f=0,id;
  const COL=["#2cc6c4","#6268ef","#c94cf0","#ffc93c","#ff5d8f","#4ade80"],rnd=(a,b)=>a+Math.random()*(b-a),pick=()=>COL[Math.random()*COL.length|0];
- const snow=Array.from({length:70},()=>({x:rnd(0,w),y:rnd(-h,0),v:rnd(1,3),s:rnd(3,8),c:pick(),a:rnd(0,6)}));
+ const many=(n,fn)=>Array.from({length:n},fn);
+ const confetti=many(kind==="congrats"?220:70,()=>({x:rnd(0,w),y:rnd(-h,0),v:rnd(2,5),s:rnd(5,11),c:pick(),a:rnd(0,6)}));
+ const balloons=many(22,()=>({x:rnd(0,w),y:h+rnd(40,h),v:rnd(2.5,4.5),r:rnd(22,36),c:pick(),a:rnd(0,6)}));
+ const hearts=many(45,()=>({x:rnd(0,w),y:h+rnd(0,h),v:rnd(2,5),s:rnd(18,48),a:rnd(0,6)}));
  const stop=()=>{cancelAnimationFrame(id);clearTimeout(timer);box.remove()};
  const timer=setTimeout(stop,8000);box.onclick=stop;
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
- const draw=()=>{
-  x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.22)";x.fillRect(0,0,w,h);x.globalCompositeOperation="source-over";
-  if(f++%18===0&&f<400)rockets.push({x:rnd(w*.1,w*.9),y:h,ty:rnd(h*.1,h*.5),c:pick()});
-  rockets=rockets.filter(r=>{r.y-=12;x.fillStyle=r.c;x.fillRect(r.x,r.y,3,12);if(r.y>r.ty)return true;
-   for(let i=0;i<60;i++){const a=i/60*6.283,s=rnd(1.5,6);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:r.c})}return false});
-  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.07;p.l-=.015;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.4,0,6.283);x.fill();return p.l>0});
-  x.globalAlpha=1;
-  snow.forEach(p=>{p.y+=p.v;p.a+=.1;x.fillStyle=p.c;x.fillRect(p.x+Math.sin(p.a)*8,p.y,p.s,p.s*.5)});
-  id=requestAnimationFrame(draw)};
+ const fall=()=>confetti.forEach(p=>{p.y+=p.v;p.a+=.12;x.fillStyle=p.c;x.fillRect(p.x+Math.sin(p.a)*10,p.y,p.s,p.s*.5*Math.abs(Math.cos(p.a))+2)});
+ const DRAW={
+  ny(){if(f%18===0&&f<400)rockets.push({x:rnd(w*.1,w*.9),y:h,ty:rnd(h*.1,h*.5),c:pick()});
+   rockets=rockets.filter(r=>{r.y-=12;x.fillStyle=r.c;x.fillRect(r.x,r.y,3,12);if(r.y>r.ty)return true;
+    for(let i=0;i<60;i++){const a=i/60*6.283,s=rnd(1.5,6);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:r.c})}return false});
+   parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.07;p.l-=.015;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.4,0,6.283);x.fill();return p.l>0});
+   x.globalAlpha=1;fall()},
+  bday(){balloons.forEach(b=>{b.y-=b.v;b.a+=.04;const px=b.x+Math.sin(b.a)*14;x.strokeStyle="#ffffff66";x.lineWidth=1;x.beginPath();x.moveTo(px,b.y+b.r*1.2);x.quadraticCurveTo(px+10,b.y+b.r*2,px,b.y+b.r*3);x.stroke();
+    x.fillStyle=b.c;x.beginPath();x.ellipse(px,b.y,b.r,b.r*1.2,0,0,6.283);x.fill();x.fillStyle="#ffffff55";x.beginPath();x.ellipse(px-b.r*.35,b.y-b.r*.45,b.r*.18,b.r*.3,.5,0,6.283);x.fill()});fall()},
+  congrats(){fall()},
+  pew(){if(f%7===0){const left=(f/7)%2===0;parts.push({x:left?-80:w+80,y:rnd(h*.08,h*.92),vx:left?22:-22,vy:rnd(-4,4),c:pick()})}
+   x.lineCap="round";parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;x.shadowColor=p.c;x.shadowBlur=18;x.strokeStyle=p.c;x.lineWidth=7;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*3.5,p.y-p.vy*3.5);x.stroke();x.shadowBlur=0;return p.x>-200&&p.x<w+200})},
+  love(){hearts.forEach(p=>{p.y-=p.v;p.a+=.05;x.font=p.s+"px serif";x.fillText("❤️",p.x+Math.sin(p.a)*16,p.y)})}
+ };
+ const draw=()=>{f++;
+  x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,"+(kind==="ny"||kind==="pew"?.25:1)+")";x.fillRect(0,0,w,h);x.globalCompositeOperation="source-over";
+  DRAW[kind]();id=requestAnimationFrame(draw)};
  draw();
 }
 window.ayHNY={
- say:text=>{if(RE.test(text||""))play()},
+ say:text=>play(kindOf(text)),
  /* aluth (vinadi 10kata adu) messages, ek parak witharai */
- check:docs=>{let hit=false;docs.forEach(d=>{const m=d.data({serverTimestamps:"estimate"}),at=m.createdAt?.toMillis?.()||0;
-  if(done.includes(d.id)||!RE.test(m.text||"")||Date.now()-at>6e5)return;done.push(d.id);hit=true});
-  if(hit){done=done.slice(-100);try{localStorage.setItem("ay_hny",JSON.stringify(done))}catch{}play()}}
+ check:docs=>{let hit;docs.forEach(d=>{const m=d.data({serverTimestamps:"estimate"}),at=m.createdAt?.toMillis?.()||0,k=kindOf(m.text);
+  if(!k||done.includes(d.id)||Date.now()-at>6e5)return;done.push(d.id);hit=k});
+  if(hit){done=done.slice(-100);try{localStorage.setItem("ay_hny",JSON.stringify(done))}catch{}play(hit)}}
 };
+/* home page live bar - January witharai */
+const home=document.querySelector("#screen-chats .box");
+if(home&&new Date().getMonth()===0){const b=document.createElement("button"),s=document.createElement("span");b.id="nyBar";b.type="button";
+ s.textContent="🎆 Happy New Year "+YEAR+" All! ✨ සුබ අලුත් අවුරුද්දක් වේවා! 🎉";b.append(s);b.onclick=()=>play("ny");home.prepend(b)}
 })();
 </script>
 <style>
@@ -2919,6 +2948,63 @@ if(photo){const b=document.createElement("button");b.type="button";b.id="voBtn";
 const prof=document.querySelector("#screen-settings .box>.item"),sec=[...document.querySelectorAll("#screen-settings details")].find(d=>d.querySelector("#mfaStatus"));
 if(prof&&sec){const row=document.createElement("div");row.className="item";row.innerHTML='🔐 Two-step verification<button class="mini">Set up</button>';
  row.querySelector("button").onclick=()=>{sec.open=true;sec.scrollIntoView({behavior:"smooth"})};prof.before(row)}
+})();
+</script>
+<style>
+#legal{display:none;position:fixed;inset:0;z-index:1600;overflow:auto;background:#0b0b14;color:#e9e9f2;text-align:left;font-family:Outfit,system-ui,sans-serif;line-height:1.65}
+#legal .w{max-width:640px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 18px 60px}
+#legal button{font:inherit;color:#e9e9f2;background:#171729;border:1px solid #3d3d66;border-radius:14px;cursor:pointer}
+#legal .back{padding:8px 16px;margin:0}#legal h2{margin:16px 0 4px}#legal h3{margin:20px 0 4px;font-size:16px}
+#legal .list button{display:flex;justify-content:space-between;width:100%;margin:0 0 10px;padding:16px;text-align:left}
+#legal ul{padding-left:20px}#legal small{color:#9a9ab5}
+.legalLink{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:8px}
+</style>
+<div id="legal" role="dialog" aria-label="Policies"><div class="w"></div></div>
+<script>
+(()=>{
+const MAIL="shashenayantha@gmail.com",DATE="1 January 2027";
+const contact="<h3>Contact</h3><p><a style='color:#7dd3fc' href='mailto:"+MAIL+"'>"+MAIL+"</a></p>";
+const sec=(h,items)=>"<h3>"+h+"</h3><ul>"+items.map(i=>"<li>"+i+"</li>").join("")+"</ul>";
+const DOCS={
+"Privacy Policy":
+ sec("What we collect",["From Google or GitHub sign-in: your email address, account ID and profile photo.","What you add: username, display name, bio, photos, messages, voice notes, files, status posts, groups and friend requests.","Security and diagnostics: sign-in times, browser/device details and app error reports.","Online status and last seen, unless you hide them."])+
+ sec("Who can see it",["Other signed-in users can access profile information. Chat messages are for chat participants.","Messages are <b>not end-to-end encrypted</b>. The app owner can access stored data, including messages, for administration, safety and support."])+
+ sec("Services we rely on",["Google Firebase stores accounts and data. Google and GitHub handle sign-in.","What you type or attach in SAYVO AI, links used in the downloader and text sent to translation are passed to third-party services. Do not share sensitive information there."])+
+ sec("Your choices",["Change your name, bio, photo and privacy settings in Settings.","Delete your account in Settings, or email us to ask for your data to be corrected or removed."]),
+"Terms of Service":
+ sec("Using SAYVO Messenger",["You must be at least 13 years old, and have a parent or guardian's permission if the law where you live requires it.","Keep your Google or GitHub account secure. You are responsible for activity on your account.","Follow the Acceptable Use Policy and Community Guidelines."])+
+ sec("Your content",["You keep ownership of what you post. You allow us to store and deliver it so the app can work."])+
+ sec("Moderation",["We may remove content, suspend or block accounts and groups that break these rules."])+
+ sec("No guarantee",["The service is provided as it is. It may change, stop or contain errors. Keep your own copies of anything important.","To the extent the law allows, we are not liable for losses from using the service.","Using the app after these terms change means you accept the new version."]),
+"Acceptable Use Policy":
+ sec("You must not",["Break the law, scam, phish or impersonate others.","Harass, threaten or exploit anyone. Sexual content involving minors is strictly forbidden.","Share other people's private information or intimate images without consent.","Send spam, mass-add people to groups, or use bots without permission.","Spread malware, probe or attack the service, or try to get into other accounts."])+
+ sec("What happens",["Breaking these rules can lead to content removal, a temporary suspension, a ban, and reports to authorities where required."]),
+"Community Guidelines":
+ sec("Be a good member",["Treat people with respect.","Do not post hate, bullying or violent content.","Ask before adding someone to a group or sharing their photo.","View once does not stop screenshots or another camera. Send only what you are comfortable with.","Report problems to us."]),
+"Data Retention Policy":
+ sec("How long data stays",["Account profile: until you delete your account.","Messages: until deleted. Disappearing messages are set to expire after 24 hours and are removed when the app next processes them.","Status posts: hidden after 24 hours.","View once photos: removed from the message after the recipient opens it.","Login history and error reports: kept until the owner removes them."])+
+ sec("When you delete your account",["Your profile, username, block list and status posts are removed, along with your sign-in account.","Messages you already sent, group records and security logs may remain. Email us to request removal."]),
+"Cookie Policy":
+ sec("Storage on your device",["We and Firebase use browser storage (local storage, IndexedDB and similar) to keep you signed in and remember drafts, pins, settings and seen items.","A service worker may be used for app features such as notifications and installing.","Sign-in providers and other third-party services may set their own cookies.","The app does not add advertising cookies."])+
+ sec("Control",["You can clear storage in your browser settings. You will be signed out and local preferences will be lost."]),
+"Copyright Policy":
+ sec("Respect creators",["Share and download only content you own or have permission to use."])+
+ sec("Reporting infringement",["Email us with: the work you own, where the copy appears in the app, your name and contact details, and a statement that your report is accurate and you are the owner or authorised to act.","We may remove the content and restrict repeat infringers. If your content was removed by mistake, email us to dispute it."])
+};
+const page=document.getElementById("legal"),w=page.firstElementChild;
+const btn=(t,f,c)=>{const b=document.createElement("button");b.textContent=t;b.className=c||"";b.type="button";b.onclick=f;return b};
+function show(name){
+ w.innerHTML="";page.style.display="block";page.scrollTop=0;
+ w.append(btn("← Back",()=>name?show():page.style.display="none","back"));
+ w.insertAdjacentHTML("beforeend","<h2>"+(name||"Policies")+"</h2>");
+ if(!name){const l=document.createElement("div");l.className="list";Object.keys(DOCS).forEach(k=>l.append(btn(k+"  ›",()=>show(k))));w.append(l);return}
+ w.insertAdjacentHTML("beforeend","<small>SAYVO Messenger · Last updated "+DATE+"</small>"+DOCS[name]+contact);
+}
+window.openLegal=show;
+const foot=document.querySelector("#authBox .aFoot");if(foot)foot.append(btn("Privacy, Terms & Policies",()=>show(),"legalLink"));
+const out=document.querySelector("#screen-settings .box>button.wide");
+if(out){const row=document.createElement("div");row.className="item";row.append("📄 Privacy & Policies",btn("Open",()=>show(),"mini"));out.before(row)}
+addEventListener("popstate",()=>page.style.display="none");
 })();
 </script>
 </body>
