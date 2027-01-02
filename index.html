@@ -1236,7 +1236,7 @@ window.ayAI={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config"
 let P={members:{}},watching="";
 const low=()=>myData?.usernameLower||"",until=n=>P.members?.[(n||"").toLowerCase()]||0;
 window.ayPremBadge=n=>until(n)>Date.now()?" "+STAR:"";
-window.ayIsPrem=()=>!!(ayAI.isAdmin()||until(low())>Date.now());
+window.ayIsPrem=()=>!!(ayAI.isAdmin()||myData?.verified===true||until(low())>Date.now());
 const E=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 const page=E("div"),box=E("div");page.id="pm";page.hidden=true;page.append(box);document.body.append(page);
 const THEMES=[["Default",""],["Ocean","linear-gradient(160deg,#0f2027,#2c5364)"],["Royal","linear-gradient(160deg,#20002c,#6a3093)"],["Sunset","linear-gradient(160deg,#42275a,#b34d5a)"],["Forest","linear-gradient(160deg,#0b1d12,#1f5c3a)"],["Gold","linear-gradient(160deg,#1c1605,#6b5410)"]];
@@ -1244,45 +1244,52 @@ const FONTS=[["Default",""],["Serif","Georgia,serif"],["Mono","monospace"],["Rou
 const css=E("style");document.head.append(css);
 const pref=k=>{try{return +localStorage.getItem("pm:"+k)||0}catch{return 0}};
 const FRAMES=[["Gold","#f5b301"],["Diamond","#7de3ff"],["Rose","#ff6ba8"],["Neon","#39ff88"]];
+let yr=0,adminView=false,seen="";window.ayDays=()=>Math.max(0,Math.ceil((until(low())-Date.now())/864e5));
 const tier=()=>P.diamond?.[low()]?"DIAMOND":"GOLD";
 function welcome(){
  const w=E("div","","pmWel"),c=E("div","","card");w.setAttribute("role","dialog");
  c.append(E("small","WELCOME TO PREMIUM"),E("strong","SAYVO"),E("span","MESSENGER"),E("b",myData.name||myData.username),E("em",tier()+" MEMBER"));
  w.append(c,btn("Continue",()=>w.remove(),"go"));document.body.append(w)}
-function greet(){if(!me||!myData)return;const u=until(low());if(!(u>Date.now()))return;
+function greet(){if(!me||!myData)return;const u=until(low());if(!(u>Date.now())&&myData.verified!==true)return;
  const k="pm:wel:"+me.uid,v=String(u||"verified");try{if(localStorage.getItem(k)===v)return;localStorage.setItem(k,v)}catch{}welcome()}
 function apply(){const on=me&&ayIsPrem(),th=on?THEMES[pref("t")]?.[1]:"",f=on?FONTS[pref("f")]?.[1]:"";
  css.textContent=(th?"#chat{background:"+th+"!important}":"")+(f?"#chat,#text{font-family:"+f+"!important}":"")+(on?"#appBox #screen-settings .myCard .pfp{border-color:"+FRAMES[pref("r")%4][1]+"!important;animation:pmGlow 1.6s ease-in-out infinite alternate;color:"+FRAMES[pref("r")%4][1]+"}#myName{animation:pmName 2.5s linear infinite}":"")}
 const btn=(x,f,c)=>{const b=E("button",x,c);b.type="button";b.onclick=f;return b};
 const guard=async f=>{try{await f()}catch(e){alert("Error: "+e.message)}};
 function draw(){box.textContent="";const on=ayIsPrem();
- box.append(btn("Back",()=>page.hidden=true));
+ const hd=E("div","","hd");hd.append(btn("\u2190",()=>page.hidden=true,"circ"),E("b","Premium"),E("i"));box.append(hd);
  const hero=E("div","","hero");hero.innerHTML='<div class="crown"><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></svg></div>';
  hero.append(E("h2","Unlock SAYVO Premium"));box.append(hero);
- const plan=E("div","","plan"),price=E("div","Rs. 150","price"),list=E("div","","list");price.append(E("span"," / month"));
+ const tg=E("div","","tog");["Monthly","Yearly"].forEach((x,i)=>tg.append(btn(x,()=>{yr=i;draw()},yr===i?"sel":"")));box.append(tg);
+ const cards=E("div","","cards"),plan=E("div","","plan"),price=E("div",yr?"Rs. 1,800":"Rs. 150","price"),list=E("div","","list");price.append(E("span",yr?" / year":" / month"));
  ["Gold premium badge","Animated name and profile glow","6 chat themes and 5 fonts","VIP member directory","20 business tools"].forEach(x=>list.append(E("div",x)));
- plan.append(price,list);if(on)plan.append(E("p",until(low())?"Active until "+new Date(until(low())).toLocaleDateString():"Admin access"));box.append(plan);
+ plan.append(price,list);if(on)plan.append(E("p",until(low())>Date.now()?"Active until "+new Date(until(low())).toLocaleDateString():myData.verified?"Verified member":"Admin access"));const dm=E("div","","plan dim");dm.append(E("div","Diamond","price"),E("div","Gold features + Diamond card. Price eka admin gen ahanna.","list"));
+ cards.append(plan,dm);box.append(cards);
  if(on)[["Theme","t",THEMES],["Font","f",FONTS],["Profile frame","r",FRAMES]].forEach(([label,k,list])=>{box.append(E("h3",label));const g=E("div","","chips");list.forEach(([n],i)=>g.append(btn(n,()=>{try{localStorage.setItem("pm:"+k,i)}catch{}apply();draw()},pref(k)===i?"sel":"")));box.append(g)});
- else{const b=btn("Premium ganna - Rs. 150",()=>guard(async()=>{
+ else{const b=btn("GET PREMIUM",()=>guard(async()=>{
    if(!P.adminUid)throw Error("Admin thama setup karala na. Passe try karanna.");
    b.disabled=true;page.hidden=true;await openChat(P.adminUid);
-   const m="Premium request: mata SAYVO Premium (Rs. 150 / masayak) ganna ona. Username: @"+myData.username+". Payment details ewanna.";
+   const m="Premium request: mata SAYVO Premium ("+(yr?"Yearly, Rs. 1800":"Monthly, Rs. 150")+") ganna ona. Username: @"+myData.username+". Payment details ewanna.";
    await pushMsg({text:m},m)}),"buy");box.append(b,E("small","Request eka admin ge inbox ekata yanawa. Payment eka confirm unama premium active wenawa."))}
  if(on){box.append(E("h3","Member"),btn("Mage VIP card",welcome),btn("Profile link copy",()=>guard(async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+"?u="+myData.username);alert("Link copy una")})));
   box.append(E("h3","VIP members"));Object.entries(P.members||{}).filter(([,v])=>v>Date.now()).forEach(([n])=>box.append(btn("@"+n,()=>guard(async()=>{const u=await findUser(n);if(!u)throw Error("User na");page.hidden=true;await openChat(u.id)}))))}
+}
+function adminDraw(){box.textContent="";box.append(btn("Back",()=>page.hidden=true));
  if(ayAI.isAdmin()){box.append(E("h3","Admin: premium denna"));const i=E("input");i.placeholder="username";
   const set=(n,v)=>guard(async()=>{await setDoc(ref,{members:{[n]:v}},{merge:true})});
   box.append(i,btn("+30 days",()=>guard(async()=>{const n=i.value.trim().replace(/^@/,"").toLowerCase();if(!n||!await findUser(n))throw Error("User na");await set(n,Math.max(Date.now(),until(n))+30*864e5)}),"buy"),btn("Diamond on / off",()=>guard(async()=>{const n=i.value.trim().replace(/^@/,"").toLowerCase();if(!n)return;await setDoc(ref,{diamond:{[n]:!P.diamond?.[n]}},{merge:true});alert(n+(P.diamond?.[n]?": Diamond":": Gold"))})));
   Object.entries(P.members||{}).filter(([,v])=>v>Date.now()).forEach(([n,v])=>{const r=E("div","","row");r.append(E("b","@"+n),E("small",new Date(v).toLocaleDateString()+" wenakam"),btn("Remove",()=>set(n,0)));box.append(r)})}}
-window.ayPremium=()=>{if(!me)return;draw();page.hidden=false};
+window.ayPremAdmin=()=>{if(!ayAI.isAdmin())return;adminView=true;adminDraw();page.hidden=false};
+window.ayPremium=()=>{if(!me)return;adminView=false;draw();page.hidden=false};
 setInterval(()=>{if(!me||!myData||watching===me.uid)return;watching=me.uid;
  if(ayAI.isAdmin())setDoc(ref,{adminUid:me.uid},{merge:true}).catch(console.warn);
- onSnapshot(ref,d=>{P={members:{},...d.data()};apply();greet();if(!page.hidden)draw()},e=>{watching="";console.warn(e)})},2000);
+ onSnapshot(ref,d=>{P={members:{},...d.data()};apply();greet();if(!page.hidden)(adminView?adminDraw:draw)()},e=>{watching="";console.warn(e)})},2000);
+setInterval(()=>{if(!me||!myData)return;const k=me.uid+ayIsPrem();if(k!==seen){seen=k;apply();greet()}},3000);
 /* ?u=username link */
 const link=new URLSearchParams(location.search).get("u");let linked=false;
 setInterval(()=>{if(link&&!linked&&me&&myData){linked=true;$("search").value=link;searchUser()}},2000);
 const card=document.querySelector("#screen-settings .myCard");
-if(card)card.after(btn("SAYVO Premium - Rs. 150 / month",()=>ayPremium(),"pmSet"));
+if(card){const bn=E("div","","pmSet");bn.append(E("b","SAYVO Premium Plans"),E("small","Badge, themes saha business tools unlock karanna"),btn("Get Start",()=>ayPremium()));card.after(bn)}
 }
 window.ayDl={isAdmin:()=>!!isAdmin(),watch:(ok,fail)=>onSnapshot(doc(db,"config","downloadApis"),s=>ok(s.exists()?s.data().list:null),fail),save:list=>setDoc(doc(db,"config","downloadApis"),{list,at:Date.now()})};
 function addAdminTools(box,d){
@@ -1325,6 +1332,7 @@ function addAdminTools(box,d){
  ["⬇️ Errors JSON",async()=>save("errors.json",JSON.stringify((await all("errors")).map(e=>e.data()),null,1))],
  ["📜 Admin log",async()=>show((await all("adminLogs")).map(l=>l.data()).sort((a,b)=>b.at-a.at).slice(0,50).map(l=>when(l.at)+" · "+l.action))]
  ];
+ tools.push(["Premium verification",async()=>{$("groupInfo").style.display="none";ayPremAdmin()}]);
  tools.push(["🚫 Banned words",async()=>{const old=(await getDoc(doc(db,"config","moderation"))).data()?.words||[],r=prompt("Separate words with commas",old.join(","));if(r===null)return;const words=r.split(",").map(w=>w.trim().toLowerCase()).filter(Boolean),esc2=words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));await setDoc(doc(db,"config","moderation"),{words,pattern:words.length?"(?s)(.*[\\s.,!?])?("+esc2.join("|")+")([\\s.,!?].*)?":""});await log("banned words");show(words)}],
  ["⏱️ Unsuspend",()=>userAct("Unsuspend",x=>deleteDoc(doc(db,"suspensions",x.id)))]);
  tools.push(["🔓 Unsuspend group",async()=>{const l=(await getDocs(query(collection(db,"chats"),where("suspended","==",true)))).docs;if(!l.length)return show("Suspended groups na");for(const g of l)if(confirm("Unsuspend "+g.data().groupName+"?")){await updateDoc(g.ref,{suspended:false});await log("unsuspend group "+g.data().groupName)}show("Done")}]);
@@ -3315,5 +3323,58 @@ const scan=n=>{if(n.nodeType===3)return fix(n);if(n.nodeType!==1||n.closest(SKIP
 new MutationObserver(l=>l.forEach(m=>m.type==="characterData"?fix(m.target):m.addedNodes.forEach(scan))).observe(document.body,{childList:true,subtree:true,characterData:true});
 scan(document.body)})();
 </script>
+<div id="pf" hidden></div>
+<script>
+/* Profile + Edit Profile screens */
+(()=>{const $=i=>document.getElementById(i),pg=$("pf"),card=document.querySelector("#screen-settings .myCard");if(!card)return;
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const B=(x,f,c)=>{const b=E("button",c,x);b.type="button";b.onclick=f;return b};
+const name=()=>$("myName").textContent.trim(),photo=()=>$("myPfp").src;
+const img=c=>{const i=E("img",c);i.src=photo();i.alt="";return i};
+function view(){pg.textContent="";pg.hidden=false;
+ const cv=E("div","cover");cv.style.backgroundImage='url("'+photo()+'")';
+ cv.append(B("\u2190",()=>pg.hidden=true,"circ l"),B("\u270E",edit,"circ r"),img("mini"),E("h2","",name()),E("small","",$("myUser").textContent));
+ const tabs=E("div","tabs"),body=E("div","stats");
+ const stat=(big,label)=>{const d=E("div","stat");d.append(E("b","",big),E("small","",label));return d};
+ const show=i=>{[...tabs.children].forEach((b,k)=>b.className=k===i?"on":"");body.textContent="";const days=window.ayDays?.()||0;
+  if(i===0)body.append(stat(window.ayIsPrem?.()?"Premium":"Free","Membership"),stat(String(days),"Premium days left"));
+  else{const a=stat($("myBio").textContent||"-","About");a.style.gridColumn="1/-1";body.append(a)}};
+ tabs.append(B("MEMBERSHIP",()=>show(0)),B("ABOUT",()=>show(1)));pg.append(cv,tabs,body);show(0)}
+function edit(){pg.textContent="";
+ const hd=E("div","ehead");hd.append(B("\u2190",view,"circ"),E("b","","Edit Profile"));
+ const sh=E("div","sheet"),ph=E("label","ph"),file=E("input");file.type="file";file.accept="image/*";file.hidden=true;
+ const pic=img("");file.onchange=async e=>{await window.setPfp(e);setTimeout(()=>pic.src=photo(),1500)};
+ ph.append(pic,E("span","","\u270E"),file);
+ const field=(label,val,ro)=>{const c=E("div","field"),i=E("input");i.value=val;i.readOnly=ro;i.maxLength=30;c.append(E("small","",label),i);sh.append(c);return i};
+ sh.append(ph,E("p","","Set New Photo"));
+ const nm=field("Name",$("dispName")?.value||name(),false);field("Username",$("myUser").textContent,true);field("About",$("myBio").textContent,true);
+ sh.append(B("Update Profile Details",async()=>{$("dispName").value=nm.value.trim();await window.saveName();view()},"big"));pg.append(hd,sh)}
+card.style.cursor="pointer";card.onclick=view})();
+</script>
+<style>
+#pf{position:fixed;inset:0;z-index:650;overflow:auto;background:#0b0713;color:#fff;padding-bottom:30px}#pf[hidden]{display:none}
+#pf button,#pm .hd button,#pm .tog button{margin:0;box-shadow:none;width:auto}
+.circ{width:42px!important;height:42px;padding:0!important;border-radius:50%!important;border:1px solid #ffffff44!important;background:#0006!important;color:#fff!important;font-size:18px}
+#pf .cover{position:relative;height:52vh;min-height:320px;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 14px;box-shadow:inset 0 -160px 90px -40px #0b0713}
+#pf .cover .l{position:absolute;top:14px;left:14px}#pf .cover .r{position:absolute;top:14px;right:14px}#pf h2{margin:8px 0 2px}
+#pf .mini{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+#pf .tabs{display:flex;margin:10px 20px;padding:4px;border-radius:16px;background:#1a1524}#pf .tabs button{flex:1;padding:11px;border:0;border-radius:13px;background:none;color:#fff;font-size:12px}
+#pf .tabs .on{background:linear-gradient(90deg,#ff9a8b,#e254d9,#a23cf0)}
+#pf .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 20px}#pf .stat{padding:22px 16px;border-radius:26px;background:#17121f}#pf .stat b{display:block;font-size:28px;word-break:break-word}#pf small{color:#9b93a8}
+#pf .ehead{display:flex;align-items:center;gap:14px;padding:18px 18px 50px;background:linear-gradient(120deg,#6d28d9,#2a1fa8)}
+#pf .sheet{margin-top:-30px;padding:22px 18px;border-radius:32px 32px 0 0;background:#0b0713;text-align:center}
+#pf .ph{position:relative;display:inline-block}#pf .ph img{width:96px;height:96px;border-radius:50%;object-fit:cover}#pf .ph span{position:absolute;right:0;bottom:4px;width:28px;height:28px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center}
+#pf .field{text-align:left;margin-bottom:12px;padding:14px 18px;border-radius:22px;background:#17121f}#pf .field input{width:100%;margin:0;padding:6px 0;background:none;color:#fff;border:0;border-bottom:1px solid #332a42;border-radius:0}
+#pf .big{width:100%;padding:16px;border:0;border-radius:18px;background:linear-gradient(90deg,#8b45e8,#3a2fd6);color:#fff;font-weight:700}
+#pm .hd{display:flex;align-items:center;justify-content:space-between}#pm .hd i{width:42px}
+#pm .tog{display:flex;margin:10px 0 16px;padding:4px;border:1px solid #8a2d8f;border-radius:30px}#pm .tog button{flex:1;border:0;background:none}#pm .tog button.sel{background:linear-gradient(90deg,#b11fd1,#ff3d6e)}
+#pm .cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}#pm .cards .plan{flex:0 0 84%;scroll-snap-align:start;box-sizing:border-box}#pm .plan.dim{background:#1b1722}
+#pm button.buy{background:#fff;color:#15101f;border-radius:30px}
+body div.pmSet{display:flex;flex-direction:column;align-items:flex-start;gap:6px;box-sizing:border-box;padding:18px;background:radial-gradient(circle at 90% 30%,#c44cff88,transparent 45%),linear-gradient(120deg,#2a0b35,#5a1230)}
+body div.pmSet small{font-weight:400;font-size:12px;color:#e8d5ee}body #appBox div.pmSet button{width:auto;margin:4px 0 0;padding:8px 22px;border:0;border-radius:20px;background:linear-gradient(90deg,#b11fd1,#ff3d6e);color:#fff}
+body #appBox #screen-settings summary{display:flex;align-items:center;gap:12px;padding:14px}
+body #appBox #screen-settings summary svg{box-sizing:content-box;width:18px;height:18px;padding:9px;border-radius:50%;background:#2a2236}
+body #appBox #screen-settings summary::after{content:"\203A";margin-left:auto;font-size:22px;color:#9b93a8}
+</style>
 </body>
 </html>
