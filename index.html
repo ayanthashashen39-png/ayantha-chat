@@ -315,6 +315,23 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes pmIn{from{opacity:0;transform:rotateY(80deg) scale(.7)}}
 @keyframes pmShine{from{left:-50%}60%,to{left:130%}}
 #pm input{box-sizing:border-box;width:100%;padding:12px;border-radius:14px;background:#1f2c34;color:#fff;border:1px solid #2a3942}</style>
+<style id="neonUI">
+#pm{background:radial-gradient(420px 300px at 50% 0,#4a1260aa,transparent),#08050d}
+#pm .crown{width:82px;height:82px;margin:6px auto 12px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#c44cff,#ff4d6d);box-shadow:0 0 0 12px #c44cff22,0 0 40px #c44cff88}
+#pm .plan{padding:20px;border-radius:26px;background:linear-gradient(160deg,#8e12c9,#d63384 55%,#ff6a4d);color:#fff;margin-bottom:14px}
+#pm .price{font-size:34px;font-weight:800;text-align:right}#pm .price span{font-size:13px;font-weight:400}
+#pm .list{margin-top:14px;padding:12px 14px;border-radius:18px;background:#ffffff22;border:1px solid #ffffff33}
+#pm .list div{padding:7px 0}#pm .list div::before{content:"";display:inline-block;width:5px;height:9px;margin:0 12px 1px 3px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#pm button.buy,#pm button.sel{background:linear-gradient(90deg,#a23cf0,#3d35d6);color:#fff;border:0}
+body .pmSet{background:linear-gradient(90deg,#b11fd1,#ff4d6d);color:#fff}
+body #appBox #screen-settings{background:radial-gradient(500px 320px at 50% 0,#3b145599,transparent),#08050d}
+body #appBox #screen-settings .myCard{position:relative;padding-top:34px;background:linear-gradient(180deg,#6d28d9 0,#2e1fa8 96px,#17121f 96px)!important;border-radius:28px}
+body #appBox #screen-settings :is(details.group,.item){background:#17121f!important;border-color:#2b2138!important;border-radius:18px;color:#f3effa}
+body #appBox #screen-settings details.group .item{background:transparent!important;border-radius:0}
+body #appBox #screen-settings :is(h2,summary){color:#f3effa}
+body #appBox #screen-settings :is(input,select){background:transparent;color:#fff;border:0;border-bottom:1px solid #3a2e4d;border-radius:0}
+body #appBox #screen-settings button.mini{background:linear-gradient(90deg,#a23cf0,#3d35d6);color:#fff;border:0;border-radius:14px}
+</style>
 </head>
 <body>
 
@@ -1240,9 +1257,11 @@ const btn=(x,f,c)=>{const b=E("button",x,c);b.type="button";b.onclick=f;return b
 const guard=async f=>{try{await f()}catch(e){alert("Error: "+e.message)}};
 function draw(){box.textContent="";const on=ayIsPrem();
  box.append(btn("Back",()=>page.hidden=true));
- const hero=E("div","","hero");hero.innerHTML=STAR.replace('width="15" height="15"','width="64" height="64"');
- hero.append(E("h2","SAYVO Premium"),E("p",on?(until(low())?"Active. Iwara wena dawasa: "+new Date(until(low())).toLocaleDateString():"Admin access"):"Rs. 150 / masayakata"));box.append(hero);
- [["Premium badge","Name eka langa gold star ekak, hamotama penawa"],["Chat themes","Vishesha background 6k"],["Chat fonts","Font styles 5k"],["Gold profile ring","Settings profile photo eka wate"],["Business tools","Invoice, catalog, order tools 20k"]].forEach(([a,b])=>{const r=E("div","","row");r.append(E("b",a),E("small",b));box.append(r)});
+ const hero=E("div","","hero");hero.innerHTML='<div class="crown"><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></svg></div>';
+ hero.append(E("h2","Unlock SAYVO Premium"));box.append(hero);
+ const plan=E("div","","plan"),price=E("div","Rs. 150","price"),list=E("div","","list");price.append(E("span"," / month"));
+ ["Gold premium badge","Animated name and profile glow","6 chat themes and 5 fonts","VIP member directory","20 business tools"].forEach(x=>list.append(E("div",x)));
+ plan.append(price,list);if(on)plan.append(E("p",until(low())?"Active until "+new Date(until(low())).toLocaleDateString():"Admin access"));box.append(plan);
  if(on)[["Theme","t",THEMES],["Font","f",FONTS],["Profile frame","r",FRAMES]].forEach(([label,k,list])=>{box.append(E("h3",label));const g=E("div","","chips");list.forEach(([n],i)=>g.append(btn(n,()=>{try{localStorage.setItem("pm:"+k,i)}catch{}apply();draw()},pref(k)===i?"sel":"")));box.append(g)});
  else{const b=btn("Premium ganna - Rs. 150",()=>guard(async()=>{
    if(!P.adminUid)throw Error("Admin thama setup karala na. Passe try karanna.");
